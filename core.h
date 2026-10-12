@@ -345,10 +345,6 @@ struct mwl_priv {
 
 	bool debug_ampdu;
 	bool rx_decrypt;
-	bool rate_adapt_mode;
-	bool dwds_stamode;
-	bool optimization_level;
-	u32 feature;
 };
 
 struct beacon_info {
