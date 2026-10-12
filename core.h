@@ -365,6 +365,9 @@ struct mwl_priv {
 	u32 feature;
 };
 
+/* Size of the firmware's SET_IES proprietary element buffer */
+#define MWL_IE_LIST_PROPRIETARY_LEN 112
+
 struct beacon_info {
 	bool valid;
 	u16 cap_info;
@@ -385,13 +388,6 @@ struct beacon_info {
 	u8 *ie_meshid_ptr;
 	u8 *ie_meshcfg_ptr;
 	u8 *ie_meshchsw_ptr;
-	u8 *ie_vendor_ptr;
-	u8 *ie_fast_bss_transition_ptr;
-	u8 *ie_neighbor_report_ptr;
-	u8 *ie_measure_request_ptr;
-	u8 *ie_measure_report_ptr;
-	u8 *ie_erp_info_ptr;
-	u8 *ie_mmie_ptr;
 
 	u8 ie_wmm_len;
 	u8 ie_wsc_len;
@@ -405,13 +401,10 @@ struct beacon_info {
 	u8 ie_meshid_len;
 	u8 ie_meshcfg_len;
 	u8 ie_meshchsw_len;
-	u8 ie_vendor_len;
-	u8 ie_fast_bss_transition_len;
-	u8 ie_neighbor_report_len;
-	u8 ie_measure_request_len;
-	u8 ie_measure_report_len;
-	u8 ie_erp_info_len;
-	u8 ie_mmie_len;
+	/* Elements not handled above, passed through to the firmware */
+	u8 ie_list_other[MWL_IE_LIST_PROPRIETARY_LEN];
+	u8 ie_other_len;
+	bool ie_other_dropped;
 };
 
 struct mwl_vif {
