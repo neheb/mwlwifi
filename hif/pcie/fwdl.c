@@ -70,9 +70,9 @@ static void pcie_trigger_pcicmd_bootcode(struct pcie_priv *pcie_priv)
 
 static bool pcie_download_ddr_init(struct mwl_priv *priv)
 {
-	struct pcie_priv *pcie_priv = (struct pcie_priv *)priv->hif.priv;
+	struct pcie_priv *pcie_priv = priv->hif.priv;
 	u32 size_ddr_init = sizeof(sc4_ddr_init);
-	u8 *p = (u8 *)&sc4_ddr_init[0];
+	u8 *p = &sc4_ddr_init[0];
 	u32 size_ddr_init_downloaded = 0;
 	u32 len = 0;
 
@@ -132,6 +132,7 @@ int pcie_download_firmware(struct ieee80211_hw *hw)
 	struct mwl_priv *priv = hw->priv;
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 	const struct firmware *fw = priv->fw_ucode;
+	u16 *pcmd = priv->pcmd_buf;
 	unsigned long timeout;
 	u32 size_fw_downloaded = 0;
 	u32 int_code = 0;
@@ -226,8 +227,8 @@ int pcie_download_firmware(struct ieee80211_hw *hw)
 	 * downloaded fw crashes, this signature checking will fail. This
 	 * part is similar as SC1
 	 */
-	/* pcmd_buf[1] is only 2-byte aligned. */
-	put_unaligned_le32(0, &priv->pcmd_buf[1]);
+	/* pcmd[1] is only 2-byte aligned. */
+	put_unaligned_le32(0, &pcmd[1]);
 	pcie_trigger_pcicmd_bootcode(pcie_priv);
 	timeout = jiffies + msecs_to_jiffies(FW_READY_TIMEOUT_MS);
 	do {
