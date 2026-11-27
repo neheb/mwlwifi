@@ -426,7 +426,7 @@ static void mwl_mac80211_update_wsc_ie(struct ieee80211_hw *hw,
 	if (!skb)
 		return;
 
-	mgmt = (struct ieee80211_mgmt *)skb->data;
+	mgmt = (void *)skb->data;
 	baselen = offsetof(struct ieee80211_mgmt, u.beacon.variable);
 	if (skb->len > baselen)
 		ie = cfg80211_find_vendor_ie(WLAN_OUI_MICROSOFT,
@@ -438,7 +438,7 @@ static void mwl_mac80211_update_wsc_ie(struct ieee80211_hw *hw,
 
 	if (len != mwl_vif->wsc_ie_len ||
 	    (len && memcmp(ie, mwl_vif->wsc_ie, len))) {
-		if (!mwl_fwcmd_set_wsc_ie(hw, len, (u8 *)ie)) {
+		if (!mwl_fwcmd_set_wsc_ie(hw, len, ie)) {
 			memcpy(mwl_vif->wsc_ie, ie, len);
 			mwl_vif->wsc_ie_len = len;
 		}
@@ -785,7 +785,7 @@ static int mwl_mac80211_sta_add(struct ieee80211_hw *hw,
 	mwl_hif_set_sta_id(hw, sta, sta_info->link_sta_mode, true);
 
 	for (i = 0; i < NUM_WEP_KEYS; i++) {
-		key = (struct ieee80211_key_conf *)mwl_vif->wep_key_conf[i].key;
+		key = (void *)mwl_vif->wep_key_conf[i].key;
 
 		if (mwl_vif->wep_key_conf[i].enabled)
 			mwl_mac80211_set_key(hw, SET_KEY, vif, sta, key);
