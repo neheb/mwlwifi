@@ -205,47 +205,7 @@ static int mwl_prepare_cmd_buf(struct mwl_priv *priv)
 	return 0;
 }
 
-/* Calibration and tx power limit data are board specific. Look for
- * "<name>.<board>.<ext>" first, with the board taken from the device tree
- * root compatible ('/' replaced by '_'), then fall back to "<name>.<ext>".
- * Both are optional, so don't warn or wait for userspace when missing.
- */
-static int mwl_request_board_file(struct mwl_priv *priv,
-				  const struct firmware **fw, const char *name)
-{
-	struct device_node *root;
-	const char *board = NULL;
-	const char *ext;
-	char *board_name;
-	int rc = -ENOENT;
-
-	root = of_find_node_by_path("/");
-	if (root) {
-		of_property_read_string_index(root, "compatible", 0, &board);
-		of_node_put(root);
-	}
-
-	ext = strrchr(name, '.');
-	if (board && ext) {
-		board_name = kasprintf(GFP_KERNEL, "%.*s.%s%s",
-				       (int)(ext - name), name, board, ext);
-		if (!board_name)
-			return -ENOMEM;
-		strreplace(board_name + (ext - name) + 1, '/', '_');
-		rc = request_firmware_direct(fw, board_name, priv->dev);
-		if (!rc)
-			wiphy_info(priv->hw->wiphy, "using %s\n", board_name);
-		kfree(board_name);
-	}
-
-	if (rc)
-		rc = firmware_request_nowarn(fw, name, priv->dev);
-
-	return rc;
-}
-
-static int mwl_init_firmware(struct mwl_priv *priv, const char *fw_name,
-			     const char *cal_name, const char *txpwrlmt_name)
+static int mwl_init_firmware(struct mwl_priv *priv, const char *fw_name)
 {
 	int rc;
 
@@ -264,15 +224,7 @@ static int mwl_init_firmware(struct mwl_priv *priv, const char *fw_name,
 		return rc;
 	}
 
-	if (cal_name &&
-	    mwl_request_board_file(priv, &priv->cal_data, cal_name))
-		wiphy_debug(priv->hw->wiphy, "no calibration data\n");
-
-	if (txpwrlmt_name &&
-	    mwl_request_board_file(priv, &priv->txpwrlmt_file, txpwrlmt_name))
-		wiphy_debug(priv->hw->wiphy, "no tx power limit data\n");
-
-	return rc;
+	return 0;
 }
 
 /* The PCI core attaches the device's node, a child of the PCIe port with
@@ -1034,11 +986,8 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	wiphy_info(hw->wiphy,
 		   "firmware version: 0x%x\n", priv->hw_data.fw_release_num);
 
-	if (priv->chip_type == MWL8997) {
-		mwl_fwcmd_set_cfg_data(hw, 2);
-		mwl_fwcmd_set_txpwrlmt_cfg_data(hw);
+	if (priv->chip_type == MWL8997)
 		mwl_fwcmd_get_txpwrlmt_cfg_data(hw);
-	}
 
 	if (priv->chip_type == MWL8964)
 		rc = mwl_fwcmd_get_fw_region_code_sc4(hw,
@@ -1226,8 +1175,7 @@ void mwl_free_hw(struct ieee80211_hw *hw)
 	ieee80211_free_hw(hw);
 }
 
-int mwl_init_hw(struct ieee80211_hw *hw, const char *fw_name,
-		const char *cal_name, const char *txpwrlmt_name)
+int mwl_init_hw(struct ieee80211_hw *hw, const char *fw_name)
 {
 	struct mwl_priv *priv = hw->priv;
 	int rc;
@@ -1246,7 +1194,7 @@ int mwl_init_hw(struct ieee80211_hw *hw, const char *fw_name,
 	if (rc)
 		return rc;
 
-	rc = mwl_init_firmware(priv, fw_name, cal_name, txpwrlmt_name);
+	rc = mwl_init_firmware(priv, fw_name);
 	if (rc)
 		return rc;
 
@@ -1256,13 +1204,6 @@ int mwl_init_hw(struct ieee80211_hw *hw, const char *fw_name,
 	mwl_process_fw_props(priv);
 
 	rc = mwl_wl_init(priv);
-
-	/* only needed during mwl_wl_init() */
-	release_firmware(priv->cal_data);
-	priv->cal_data = NULL;
-	release_firmware(priv->txpwrlmt_file);
-	priv->txpwrlmt_file = NULL;
-
 	if (rc)
 		return rc;
 

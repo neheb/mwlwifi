@@ -18,7 +18,6 @@
  */
 
 #include <linux/etherdevice.h>
-#include <linux/ctype.h>
 #include <linux/hex.h>
 #include <linux/unaligned.h>
 
@@ -54,7 +53,6 @@ char *mwl_fwcmd_get_cmd_string(unsigned short cmd)
 		{ HOSTCMD_CMD_802_11_TX_POWER, "80211TxPower" },
 		{ HOSTCMD_CMD_802_11_RF_ANTENNA, "80211RfAntenna" },
 		{ HOSTCMD_CMD_BROADCAST_SSID_ENABLE, "BroadcastSsidEnable" },
-		{ HOSTCMD_CMD_SET_CFG, "SetCfg" },
 		{ HOSTCMD_CMD_SET_RF_CHANNEL, "SetRfChannel" },
 		{ HOSTCMD_CMD_SET_AID, "SetAid" },
 		{ HOSTCMD_CMD_SET_INFRA_MODE, "SetInfraMode" },
@@ -763,48 +761,6 @@ static int mwl_fwcmd_encryption_set_cmd_info(struct hostcmd_cmd_set_key *cmd,
 	return 0;
 }
 
-/* Parse a text file of hex byte pairs, skipping whitespace and other
- * non-hex characters, into at most max bytes at dst. Returns the number
- * of bytes produced, or -EINVAL for a dangling or malformed pair. The
- * number of source characters consumed is stored in *consumed.
- */
-static int mwl_fwcmd_parse_hex(const u8 *src, size_t len, void *dst,
-			       size_t max, size_t *consumed)
-{
-	const u8 *ptr = src, *end = src + len;
-	u8 *out = dst;
-	size_t n = 0;
-
-	while (ptr < end && n < max) {
-		if (!isxdigit(*ptr)) {
-			ptr++;
-			continue;
-		}
-
-		if (end - ptr < 2 || hex2bin(&out[n], ptr, 1))
-			return -EINVAL;
-		n++;
-		ptr += 2;
-	}
-
-	*consumed = ptr - src;
-	return n;
-}
-
-/* Like mwl_fwcmd_parse_hex(), but fails unless exactly @want bytes are
- * parsed, so the destination is never left partly uninitialised.
- */
-static int mwl_fwcmd_parse_hex_exact(const u8 *src, size_t len, void *dst,
-				     size_t want, size_t *consumed)
-{
-	int n = mwl_fwcmd_parse_hex(src, len, dst, want, consumed);
-
-	if (n < 0)
-		return n;
-
-	return n == want ? 0 : -EINVAL;
-}
-
 int mwl_fwcmd_get_hw_specs(struct ieee80211_hw *hw,
 			   struct hostcmd_get_hw_spec *spec)
 {
@@ -1283,43 +1239,6 @@ int mwl_fwcmd_broadcast_ssid_enable(struct ieee80211_hw *hw,
 		pcmd->hidden_ssid_info = cpu_to_le32(enable ? 0 : 2);
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_BROADCAST_SSID_ENABLE))
-		return -EIO;
-
-	return 0;
-}
-
-int mwl_fwcmd_set_cfg_data(struct ieee80211_hw *hw, u16 type)
-{
-	struct mwl_priv *priv = hw->priv;
-	struct hostcmd_cmd_set_cfg *pcmd = priv->pcmd_buf;
-	size_t max = MWL_CMD_BUF_SIZE - sizeof(*pcmd);
-	size_t consumed;
-	int parsed_len;
-
-	if (!priv->cal_data)
-		return 0;
-
-	guard(mutex)(&priv->fwcmd_mutex);
-
-	memset(pcmd, 0x00, sizeof(*pcmd));
-	parsed_len = mwl_fwcmd_parse_hex(priv->cal_data->data,
-					 priv->cal_data->size, pcmd->data,
-					 max, &consumed);
-	if (parsed_len < 0 ||
-	    (parsed_len == max && consumed < priv->cal_data->size)) {
-		wiphy_err(hw->wiphy, "invalid calibration data\n");
-		return -EIO;
-	}
-	pcmd->data_len = cpu_to_le16(parsed_len);
-	pcmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_SET_CFG);
-	pcmd->cmd_hdr.len = cpu_to_le16(struct_size(pcmd, data, parsed_len));
-	pcmd->action = cpu_to_le16(HOSTCMD_ACT_GEN_SET);
-	pcmd->type = cpu_to_le16(type);
-
-	utils_dump_data_debug("CalData:", pcmd->data,
-			      le16_to_cpu(pcmd->data_len));
-
-	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_SET_CFG))
 		return -EIO;
 
 	return 0;
@@ -3292,107 +3211,6 @@ int mwl_fwcmd_config_EDMACCtrl(struct ieee80211_hw *hw, int EDMAC_Ctrl)
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_EDMAC_CTRL))
 		return -EIO;
-
-	return 0;
-}
-
-int mwl_fwcmd_set_txpwrlmt_cfg_data(struct ieee80211_hw *hw)
-{
-	struct mwl_priv *priv = hw->priv;
-	struct hostcmd_cmd_txpwrlmt_cfg *pcmd;
-	struct mwl_txpwrlmt_cfg_entry_hdr hdr;
-	size_t max = MWL_CMD_BUF_SIZE - sizeof(*pcmd);
-	size_t size, parsed_len;
-	u16 id;
-	bool last;
-	__le32 txpwr_cfg_sig;
-	u8 version[TXPWRLMT_CFG_VERSION_INFO_LEN];
-	const u8 *ptr;
-
-	if (!priv->txpwrlmt_file)
-		return 0;
-
-	ptr = priv->txpwrlmt_file->data;
-	size = priv->txpwrlmt_file->size;
-
-	/* Parsing TxPwrLmit Conf file Signature */
-	if (mwl_fwcmd_parse_hex_exact(ptr, size, &txpwr_cfg_sig,
-				      TXPWRLMT_CFG_SIG_LEN, &parsed_len) < 0)
-		return -EINVAL;
-
-	ptr += parsed_len;
-	size -= parsed_len;
-
-	if (le32_to_cpu(txpwr_cfg_sig) != TXPWRLMT_CFG_SIGNATURE) {
-		wiphy_err(hw->wiphy,
-			  "txpwrlmt config signature mismatch\n");
-		return 0;
-	}
-
-	/* Parsing TxPwrLmit Conf file Version */
-	if (mwl_fwcmd_parse_hex_exact(ptr, size, version,
-				      TXPWRLMT_CFG_VERSION_INFO_LEN, &parsed_len) < 0)
-		return -EINVAL;
-
-	ptr += parsed_len;
-	size -= parsed_len;
-
-	for (id = 0; id < TXPWRLMT_CFG_MAX_SUBBAND_INFO; id++) {
-		u16 data_len;
-
-		/*Parsing tx pwr cfg subband header info*/
-		if (mwl_fwcmd_parse_hex_exact(ptr, size, &hdr,
-					      sizeof(hdr), &parsed_len) < 0)
-			return -EINVAL;
-
-		ptr += parsed_len;
-		size -= parsed_len;
-		if (le16_to_cpu(hdr.len) < sizeof(hdr) ||
-		    le16_to_cpu(hdr.len) - sizeof(hdr) > max) {
-			wiphy_err(hw->wiphy, "invalid txpwrlmt subband length\n");
-			return -EINVAL;
-		}
-		data_len = le16_to_cpu(hdr.len) - sizeof(hdr);
-
-		pcmd = priv->pcmd_buf;
-
-		mutex_lock(&priv->fwcmd_mutex);
-
-		memset(pcmd, 0x00, sizeof(*pcmd));
-		pcmd->action = cpu_to_le16(HOSTCMD_ACT_GEN_SET);
-		pcmd->subband_id = le16_to_cpu(hdr.id);
-		pcmd->data_len = cpu_to_le16(data_len);
-		pcmd->num_entries = hdr.num_entries;
-
-		/* Parsing tx pwr cfg subband header info */
-		if (mwl_fwcmd_parse_hex_exact(ptr, size, pcmd->data, data_len,
-					      &parsed_len) < 0) {
-			mutex_unlock(&priv->fwcmd_mutex);
-			return -EIO;
-		}
-
-		ptr += parsed_len;
-		size -= parsed_len;
-
-		pcmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_TXPWRLMT_CFG);
-		pcmd->cmd_hdr.len = cpu_to_le16(struct_size(pcmd, data,
-							    data_len));
-
-		last = size < sizeof(struct mwl_txpwrlmt_cfg_entry_hdr);
-		if (last)
-			pcmd->cfgComplete = 1;
-
-		if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_TXPWRLMT_CFG)) {
-			mutex_unlock(&priv->fwcmd_mutex);
-			return -EIO;
-		}
-
-		mutex_unlock(&priv->fwcmd_mutex);
-
-		/* Nothing left to parse into another subband header. */
-		if (last)
-			break;
-	}
 
 	return 0;
 }
