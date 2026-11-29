@@ -37,6 +37,12 @@
 
 #define FW_CMD_POLL_US                  50
 #define FW_CMD_TIMEOUT_US               (10 * USEC_PER_SEC)
+/* After this many commands in a row without a response, stop waiting long for
+ * the firmware: callers hold the wiphy mutex, so a hung firmware would stall
+ * everything that configures or queries wireless.
+ */
+#define FW_CMD_HUNG_COUNT               3
+#define FW_CMD_HUNG_TIMEOUT_US          (100 * USEC_PER_MSEC)
 #define CHECK_BA_TRAFFIC_TIME           HZ  /* 1 sec */
 #define CHECK_TX_DONE_TIME              50  /* msec */
 
@@ -127,7 +133,7 @@ static bool pcie_chk_adapter(struct pcie_priv *pcie_priv)
 		return false;
 	}
 
-	if (priv->cmd_timeout)
+	if (priv->cmd_timeouts)
 		wiphy_debug(priv->hw->wiphy, "MACREG_REG_INT_CODE: 0x%04x\n",
 			    regval);
 
@@ -145,14 +151,18 @@ static void pcie_send_cmd(struct pcie_priv *pcie_priv)
 static int pcie_wait_complete(struct mwl_priv *priv, unsigned short cmd)
 {
 	__le16 *pcmd = priv->pcmd_buf;
+	u32 timeout_us = FW_CMD_TIMEOUT_US;
 	u16 int_code;
+
+	if (priv->cmd_timeouts >= FW_CMD_HUNG_COUNT)
+		timeout_us = FW_CMD_HUNG_TIMEOUT_US;
 
 	/* The firmware writes the response code over the command code.
 	 * Most commands take well under a millisecond, so poll finely.
 	 */
 	read_poll_timeout(le16_to_cpu, int_code,
 			  int_code == cmd || READ_ONCE(priv->rmmod),
-			  FW_CMD_POLL_US, FW_CMD_TIMEOUT_US, false,
+			  FW_CMD_POLL_US, timeout_us, false,
 			  READ_ONCE(pcmd[0]));
 	/* Read the response only after its code. */
 	dma_rmb();
@@ -160,9 +170,10 @@ static int pcie_wait_complete(struct mwl_priv *priv, unsigned short cmd)
 	if (int_code != cmd) {
 		if (priv->rmmod)
 			return -ENODEV;
-		wiphy_err(priv->hw->wiphy, "cmd 0x%04x=%s timed out\n",
-			  cmd, mwl_fwcmd_get_cmd_string(cmd));
-		wiphy_err(priv->hw->wiphy, "return code: 0x%04x\n", int_code);
+		wiphy_err_ratelimited(priv->hw->wiphy,
+				      "cmd 0x%04x=%s timed out, return code 0x%04x\n",
+				      cmd, mwl_fwcmd_get_cmd_string(cmd),
+				      int_code);
 		return -EIO;
 	}
 
@@ -459,8 +470,13 @@ static int pcie_exec_cmd(struct ieee80211_hw *hw, unsigned short cmd)
 	rc = pcie_wait_complete(priv, 0x8000 | cmd);
 	priv->in_send_cmd = false;
 	if (rc == -EIO) {
-		wiphy_err(priv->hw->wiphy, "timeout: 0x%04x\n", cmd);
-		priv->cmd_timeout = true;
+		if (++priv->cmd_timeouts == FW_CMD_HUNG_COUNT)
+			wiphy_err(hw->wiphy,
+				  "firmware stopped responding\n");
+	} else if (!rc) {
+		if (priv->cmd_timeouts >= FW_CMD_HUNG_COUNT)
+			wiphy_info(hw->wiphy, "firmware responds again\n");
+		priv->cmd_timeouts = 0;
 	}
 
 	return rc;
@@ -1656,7 +1672,7 @@ static void pcie_remove(struct pci_dev *pdev)
 	 * so only cut commands short now if the firmware has stopped
 	 * answering; mwl_wl_deinit() does it once mac80211 is done.
 	 */
-	if (priv->cmd_timeout) {
+	if (priv->cmd_timeouts) {
 		priv->rmmod = true;
 		while (priv->in_send_cmd)
 			usleep_range(1000, 2000);
