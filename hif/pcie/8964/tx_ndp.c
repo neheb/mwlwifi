@@ -659,6 +659,18 @@ static int pcie_tx_prepare_ndp(struct ieee80211_hw *hw,
 
 	wh = (void *)skb->data;
 
+	/* There is no queue for a station that moved to another BSS. Send
+	 * management frames as to a station the firmware doesn't know.
+	 */
+	if (sta_info && READ_ONCE(sta_info->fw_removed)) {
+		if (!ieee80211_is_mgmt(wh->frame_control)) {
+			ieee80211_free_txskb(hw, skb);
+			return -1;
+		}
+		sta = NULL;
+		sta_info = NULL;
+	}
+
 	if (ieee80211_is_data_qos(wh->frame_control))
 		qos = get_unaligned_le16(ieee80211_get_qos_ctl(wh));
 	else

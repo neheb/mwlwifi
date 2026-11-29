@@ -483,6 +483,10 @@ struct mwl_sta {
 	 * frames like mac80211 sends it.
 	 */
 	bool wds_on_authorize;
+	/* Taken out of the firmware because the station moved to another BSS
+	 * of this radio, while mac80211 still has it on this one.
+	 */
+	bool fw_removed;
 	/* How the station was linked by set_sta_id(), so that removing it
 	 * clears the same slot.
 	 */
