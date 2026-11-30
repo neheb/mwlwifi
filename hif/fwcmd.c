@@ -498,11 +498,17 @@ static int mwl_fwcmd_set_ies(struct mwl_priv *priv, struct mwl_vif *mwl_vif)
 					  beacon->ie_wmm_len);
 	/* The 88W8964 firmware cuts the RSN element from the BSS start
 	 * command of every BSS on the radio to the same length, so pass
-	 * it along with the other elements instead.
+	 * it along with the other elements instead. Without it, the beacon
+	 * would advertise an open network, so fail rather than drop it.
 	 */
-	if (priv->chip_type == MWL8964)
-		ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_rsn48_ptr,
-					  beacon->ie_rsn48_len);
+	if (priv->chip_type == MWL8964 &&
+	    !mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_rsn48_ptr,
+				 beacon->ie_rsn48_len)) {
+		wiphy_err(priv->hw->wiphy,
+			  "RSN element does not fit in the firmware limit of %zu bytes\n",
+			  sizeof(pcmd->ie_list_proprietary));
+		return -EINVAL;
+	}
 	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_mde_ptr,
 				  beacon->ie_mde_len);
 	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_rsnx_ptr,
