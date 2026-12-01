@@ -711,7 +711,7 @@ static int pcie_init_ndp(struct ieee80211_hw *hw)
 	/* The TX work stays disabled until the radio is started. */
 	INIT_WORK(&pcie_priv->tx_work, pcie_tx_skbs_ndp);
 	disable_work(&pcie_priv->tx_work);
-	mwl_hrtimer_setup(&pcie_priv->tx_poll_timer, pcie_tx_poll_timer_ndp,
+	hrtimer_setup(&pcie_priv->tx_poll_timer, pcie_tx_poll_timer_ndp,
 			  CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	pcie_priv->tx_poll_us = TX_POLL_US;
 	spin_lock_init(&pcie_priv->tx_desc_lock);
