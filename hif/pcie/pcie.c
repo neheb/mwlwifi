@@ -1605,8 +1605,6 @@ static int pcie_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	if (!hw)
 		return -ENOMEM;
 
-	pci_set_drvdata(pdev, hw);
-
 	priv = hw->priv;
 	priv->antenna_tx = pcie_chip_tbl[priv->chip_type].antenna_tx;
 	priv->antenna_rx = pcie_chip_tbl[priv->chip_type].antenna_rx;
@@ -1629,28 +1627,24 @@ static int pcie_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	if (rc)
 		goto err_alloc_pci_resource;
 
-	rc = mwl_init_hw(hw, pcie_chip_tbl[priv->chip_type].fw_image);
+	rc = mwl_init_hw(priv, pcie_chip_tbl[priv->chip_type].fw_image);
 	if (rc)
 		goto err_wl_init;
+
+	pci_set_drvdata(pdev, priv);
 
 	return rc;
 
 err_wl_init:
-
 	pcie_reset(hw);
-
 err_alloc_pci_resource:
-
-	pci_set_drvdata(pdev, NULL);
-	mwl_free_hw(hw);
-
+	mwl_free_hw(priv);
 	return rc;
 }
 
 static void pcie_remove(struct pci_dev *pdev)
 {
-	struct ieee80211_hw *hw = pci_get_drvdata(pdev);
-	struct mwl_priv *priv = hw->priv;
+	struct mwl_priv *priv = pci_get_drvdata(pdev);
 
 	/* mac80211 still removes keys and stations while it unregisters,
 	 * so only cut commands short now if the firmware has stopped
@@ -1661,9 +1655,9 @@ static void pcie_remove(struct pci_dev *pdev)
 		while (priv->in_send_cmd)
 			usleep_range(1000, 2000);
 	}
-	mwl_deinit_hw(hw);
+	mwl_deinit_hw(priv);
 	pci_set_drvdata(pdev, NULL);
-	mwl_free_hw(hw);
+	mwl_free_hw(priv);
 }
 
 static struct pci_driver mwl_pcie_driver = {

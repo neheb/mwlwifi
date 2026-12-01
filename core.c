@@ -1119,9 +1119,24 @@ struct ieee80211_hw *mwl_alloc_hw(int bus_type,
 				  const struct mwl_hif_ops *ops,
 				  size_t hif_data_len)
 {
+	struct mwl_ampdu_stream *ampdu;
+	struct mwl_stnid *stnid;
 	struct ieee80211_hw *hw;
 	struct mwl_priv *priv;
+	int stnid_num;
 	int priv_size;
+
+	ampdu = devm_kzalloc_objs(dev, *ampdu, ops->ampdu_num);
+	if (!ampdu)
+		return NULL;
+
+	if (chip_type == MWL8964)
+		stnid_num = SYSADPT_MAX_STA_SC4;
+	else
+		stnid_num = SYSADPT_MAX_STA;
+	stnid = devm_kzalloc_objs(dev, *stnid, stnid_num);
+	if (!stnid)
+		return NULL;
 
 	priv_size = struct_size(priv, hif_data, hif_data_len);
 
@@ -1146,22 +1161,10 @@ struct ieee80211_hw *mwl_alloc_hw(int bus_type,
 	priv->hif.priv = priv->hif_data;
 	priv->debug_ampdu = false;
 	priv->rx_decrypt = false;
-	priv->ampdu_num = mwl_hif_get_ampdu_num(hw);
-	priv->ampdu = devm_kzalloc_objs(dev, *priv->ampdu, priv->ampdu_num);
-	if (!priv->ampdu) {
-		ieee80211_free_hw(hw);
-		return NULL;
-	}
-
-	if (chip_type == MWL8964)
-		priv->stnid_num = SYSADPT_MAX_STA_SC4;
-	else
-		priv->stnid_num = SYSADPT_MAX_STA;
-	priv->stnid = devm_kzalloc_objs(dev, *priv->stnid, priv->stnid_num);
-	if (!priv->stnid) {
-		ieee80211_free_hw(hw);
-		return NULL;
-	}
+	priv->ampdu_num = ops->ampdu_num;
+	priv->ampdu = ampdu;
+	priv->stnid = stnid;
+	priv->stnid_num = stnid_num;
 	priv->available_stnid = 0;
 
 	SET_IEEE80211_DEV(hw, dev);
@@ -1169,20 +1172,17 @@ struct ieee80211_hw *mwl_alloc_hw(int bus_type,
 	return hw;
 }
 
-void mwl_free_hw(struct ieee80211_hw *hw)
+void mwl_free_hw(struct mwl_priv *priv)
 {
-	struct mwl_priv *priv = hw->priv;
-
 	fwnode_handle_put(priv->pwr_node);
 
-	ieee80211_free_hw(hw);
+	ieee80211_free_hw(priv->hw);
 }
 
-int mwl_init_hw(struct ieee80211_hw *hw, const char *fw_name)
+int mwl_init_hw(struct mwl_priv *priv, const char *fw_name)
 {
-	struct mwl_priv *priv = hw->priv;
-	int rc;
 	int tx_num = 4, rx_num = 4;
+	int rc;
 
 	/* mac-address, local-mac-address or an nvmem cell. Read it before
 	 * the firmware download: an nvmem provider that isn't ready defers
@@ -1225,14 +1225,13 @@ int mwl_init_hw(struct ieee80211_hw *hw, const char *fw_name)
 	wiphy_info(priv->hw->wiphy, "%d TX antennas, %d RX antennas\n",
 		   tx_num, rx_num);
 
-	mwl_debugfs_init(hw);
+	mwl_debugfs_init(priv);
 
 	return 0;
 }
 
-void mwl_deinit_hw(struct ieee80211_hw *hw)
+void mwl_deinit_hw(struct mwl_priv *priv)
 {
-	mwl_debugfs_remove(hw);
-
-	mwl_wl_deinit(hw->priv);
+	mwl_debugfs_remove(priv);
+	mwl_wl_deinit(priv);
 }

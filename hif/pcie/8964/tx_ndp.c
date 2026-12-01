@@ -124,10 +124,9 @@ static int pcie_tx_ring_init_ndp(struct mwl_priv *priv)
 /* Unmap a TX buffer that the firmware has returned, or that it will never
  * return, and hand the skb back to mac80211.
  */
-static void pcie_tx_return_skb_ndp(struct ieee80211_hw *hw, u32 index,
+static void pcie_tx_return_skb_ndp(struct mwl_priv *priv, u32 index,
 				   bool dropped)
 {
-	struct mwl_priv *priv = hw->priv;
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 	struct pcie_desc_data_ndp *desc = &pcie_priv->desc_data_ndp;
 	struct sk_buff *skb = desc->tx_vbuflist[index];
@@ -173,12 +172,12 @@ static void pcie_tx_return_skb_ndp(struct ieee80211_hw *hw, u32 index,
 	}
 
 	if (dropped) {
-		ieee80211_free_txskb(hw, skb);
+		ieee80211_free_txskb(priv->hw, skb);
 		return;
 	}
 
 	pcie_tx_prepare_info(priv, 0, tx_info);
-	ieee80211_tx_status_skb(hw, skb);
+	ieee80211_tx_status_skb(priv->hw, skb);
 }
 
 static void pcie_tx_ring_cleanup_ndp(struct mwl_priv *priv)
@@ -195,7 +194,7 @@ static void pcie_tx_ring_cleanup_ndp(struct mwl_priv *priv)
 	 */
 	for (i = 0; i < MAX_TX_RING_SEND_SIZE; i++)
 		if (desc->tx_vbuflist[i])
-			pcie_tx_return_skb_ndp(priv->hw, i, true);
+			pcie_tx_return_skb_ndp(priv, i, true);
 	desc->tx_sent_tail = 0;
 	desc->tx_sent_head = 0;
 	desc->tx_done_tail = 0;
@@ -611,7 +610,7 @@ void pcie_tx_done_ndp(struct ieee80211_hw *hw)
 			wiphy_err_ratelimited(hw->wiphy,
 					      "buffer is NULL for tx done ring\n");
 		} else {
-			pcie_tx_return_skb_ndp(hw, index, false);
+			pcie_tx_return_skb_ndp(priv, index, false);
 		}
 		if (desc->tx_desc_busy_cnt)
 			desc->tx_desc_busy_cnt--;
