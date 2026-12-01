@@ -294,6 +294,7 @@ static inline void pcie_tx_skb(struct mwl_priv *priv, int desc_num,
 	}
 	tx_desc->pkt_ptr = cpu_to_le32(dma);
 	tx_hndl->psk_buff = tx_skb;
+	dma_wmb();
 	tx_desc->status = cpu_to_le32(EAGLE_TXD_STATUS_FW_OWNED);
 	/* make sure all the memory transactions done by cpu were completed */
 	wmb();	/*Data Memory Barrier*/
