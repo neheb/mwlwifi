@@ -1025,6 +1025,11 @@ static int mwl_mac80211_get_survey(struct ieee80211_hw *hw,
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_survey_info *survey_info;
 
+	/* cfg80211 passes an uninitialized struct; stack garbage in
+	 * filled would make it report fields that were never set.
+	 */
+	memset(survey, 0, sizeof(*survey));
+
 	/* The last scan's results stay until the next scan starts, so
 	 * every dump sees them, followed by the operating channel.
 	 */
