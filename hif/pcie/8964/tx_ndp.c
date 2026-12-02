@@ -62,45 +62,27 @@ static int pcie_tx_ring_alloc_ndp(struct mwl_priv *priv)
 {
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 	struct pcie_desc_data_ndp *desc = &pcie_priv->desc_data_ndp;
-	void *mem;
 
-	mem = dmam_alloc_coherent(priv->dev,
-				  MAX_NUM_TX_RING_BYTES,
-				  &desc->pphys_tx_ring,
-				  GFP_KERNEL);
-	if (!mem)
-		goto err_no_mem;
-	desc->ptx_ring = mem;
-
-	mem = dmam_alloc_coherent(priv->dev,
-				  MAX_NUM_TX_RING_DONE_BYTES,
-				  &desc->pphys_tx_ring_done,
-				  GFP_KERNEL);
-	if (!mem)
-		goto err_no_mem;
-	desc->ptx_ring_done = mem;
-
-	mem = dmam_alloc_coherent(priv->dev,
-				  DEFAULT_ACNT_RING_SIZE,
-				  &desc->pphys_acnt_ring,
-				  GFP_KERNEL);
-	if (!mem)
-		goto err_no_mem;
-	desc->pacnt_ring = mem;
-
+	/* All device-managed: nothing to undo on failure. */
+	desc->ptx_ring = dmam_alloc_coherent(priv->dev, MAX_NUM_TX_RING_BYTES,
+					     &desc->pphys_tx_ring, GFP_KERNEL);
+	desc->ptx_ring_done = dmam_alloc_coherent(priv->dev,
+						  MAX_NUM_TX_RING_DONE_BYTES,
+						  &desc->pphys_tx_ring_done,
+						  GFP_KERNEL);
+	desc->pacnt_ring = dmam_alloc_coherent(priv->dev, DEFAULT_ACNT_RING_SIZE,
+					       &desc->pphys_acnt_ring,
+					       GFP_KERNEL);
 	desc->pacnt_buf = devm_kzalloc(priv->dev, DEFAULT_ACNT_RING_SIZE,
 				       GFP_KERNEL);
-	if (!desc->pacnt_buf)
-		goto err_no_mem;
+	if (!desc->ptx_ring || !desc->ptx_ring_done || !desc->pacnt_ring ||
+	    !desc->pacnt_buf) {
+		wiphy_err(priv->hw->wiphy, "cannot alloc TX ring\n");
+		return -ENOMEM;
+	}
 	desc->acnt_ring_size = DEFAULT_ACNT_RING_SIZE;
 
 	return 0;
-
-err_no_mem:
-
-	wiphy_err(priv->hw->wiphy, "cannot alloc TX ring\n");
-
-	return -ENOMEM;
 }
 
 static int pcie_tx_ring_init_ndp(struct mwl_priv *priv)

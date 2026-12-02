@@ -322,36 +322,23 @@ static void mwl_dump_pwr_tbl(struct mwl_priv *priv, struct fwnode_handle *fw,
 	}
 }
 
-/* Replace the power table with the device tree one for the new region.
- * Only complete entries that fit in the table are loaded.
- */
-static void mwl_load_pwr_tbl(struct mwl_priv *priv, const char *alpha2)
+static void mwl_parse_pwr_tbl(struct mwl_priv *priv, struct fwnode_handle *fw)
 {
-	struct fwnode_handle *fw;
+	u32 *cells __free(kfree) = NULL;
 	const u32 *val;
-	u32 *cells;
 	int count, entries, i, j;
-
-	if (priv->chip_type == MWL8997 || !priv->pwr_node)
-		return;
-
-	fw = mwl_find_pwr_node(priv, alpha2);
-	if (!fw)
-		return;
 
 	count = fwnode_property_count_u32(fw, "table");
 	entries = min_t(int, count / MWL_PWR_TBL_ENTRY_CELLS,
 			SYSADPT_MAX_NUM_CHANNELS);
 	if (entries <= 0)
-		goto out;
+		return;
 
 	count = entries * MWL_PWR_TBL_ENTRY_CELLS;
 	cells = kmalloc_array(count, sizeof(*cells), GFP_KERNEL);
-	if (!cells)
-		goto out;
-
-	if (fwnode_property_read_u32_array(fw, "table", cells, count))
-		goto free;
+	if (!cells ||
+	    fwnode_property_read_u32_array(fw, "table", cells, count))
+		return;
 
 	memset(priv->tx_pwr_tbl, 0, sizeof(priv->tx_pwr_tbl));
 
@@ -368,9 +355,23 @@ static void mwl_load_pwr_tbl(struct mwl_priv *priv, const char *alpha2)
 	}
 
 	mwl_dump_pwr_tbl(priv, fw, entries);
-free:
-	kfree(cells);
-out:
+}
+
+/* Replace the power table with the device tree one for the new region.
+ * Only complete entries that fit in the table are loaded.
+ */
+static void mwl_load_pwr_tbl(struct mwl_priv *priv, const char *alpha2)
+{
+	struct fwnode_handle *fw;
+
+	if (priv->chip_type == MWL8997 || !priv->pwr_node)
+		return;
+
+	fw = mwl_find_pwr_node(priv, alpha2);
+	if (!fw)
+		return;
+
+	mwl_parse_pwr_tbl(priv, fw);
 	fwnode_handle_put(fw);
 }
 

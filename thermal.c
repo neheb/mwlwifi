@@ -75,20 +75,16 @@ static ssize_t mwl_thermal_show_temp(struct device *dev,
 				     char *buf)
 {
 	struct mwl_priv *priv = dev_get_drvdata(dev);
-	int ret, temperature;
+	int ret;
 
 	ret = mwl_fwcmd_get_temp(priv->hw, &priv->temperature);
 	if (ret) {
 		wiphy_warn(priv->hw->wiphy, "failed: can't get temperature\n");
-		goto out;
+		return ret;
 	}
 
-	temperature = priv->temperature;
-
 	/* display in millidegrees Celsius */
-	ret = snprintf(buf, PAGE_SIZE, "%d\n", temperature * 1000);
-out:
-	return ret;
+	return sysfs_emit(buf, "%d\n", priv->temperature * 1000);
 }
 
 static SENSOR_DEVICE_ATTR(temp1_input, 0444, mwl_thermal_show_temp,
