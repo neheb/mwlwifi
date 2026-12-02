@@ -53,7 +53,7 @@ static void pcie_tx_remove_dma_header(struct sk_buff *skb, __le16 qos)
 	struct pcie_dma_data *dma_data;
 	int hdrlen;
 
-	dma_data = (struct pcie_dma_data *)skb->data;
+	dma_data = (void *)skb->data;
 	hdrlen = ieee80211_hdrlen(dma_data->wh.frame_control);
 	if (ieee80211_is_data_qos(dma_data->wh.frame_control)) {
 		memmove(dma_data->data - hdrlen, &dma_data->wh, hdrlen - IEEE80211_QOS_CTL_LEN);
@@ -229,7 +229,7 @@ static inline void pcie_tx_skb(struct mwl_priv *priv, int desc_num, struct sk_bu
 	struct ieee80211_key_conf *k_conf;
 
 	tx_info = IEEE80211_SKB_CB(tx_skb);
-	tx_ctrl = (struct pcie_tx_ctrl *)tx_info->driver_data;
+	tx_ctrl = (void *)tx_info->driver_data;
 	k_conf = tx_info->control.hw_key;
 
 	if (k_conf) {
@@ -289,7 +289,7 @@ static inline struct sk_buff *pcie_tx_do_amsdu(struct mwl_priv *priv, int desc_n
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 	struct ieee80211_sta *sta;
 	struct mwl_sta *sta_info;
-	struct pcie_tx_ctrl *tx_ctrl = (struct pcie_tx_ctrl *)tx_info->driver_data;
+	struct pcie_tx_ctrl *tx_ctrl = (void *)tx_info->driver_data;
 	struct ieee80211_tx_info *amsdu_info;
 	struct mwl_amsdu_frag *amsdu;
 	struct ieee80211_hdr *wh;
@@ -311,7 +311,7 @@ static inline struct sk_buff *pcie_tx_do_amsdu(struct mwl_priv *priv, int desc_n
 	/* potential amsdu size, should add amsdu header 14 bytes +
 	 * maximum padding 3.
 	 */
-	wh = (struct ieee80211_hdr *)tx_skb->data;
+	wh = (void *)tx_skb->data;
 	wh_len = ieee80211_hdrlen(wh->frame_control);
 	len = tx_skb->len - wh_len;
 
@@ -434,7 +434,7 @@ static void pcie_non_pfu_tx_done(struct mwl_priv *priv)
 			tx_hndl->psk_buff = NULL;
 			wmb(); /*Data Memory Barrier*/
 
-			dma_data = (struct pcie_dma_data *)done_skb->data;
+			dma_data = (void *)done_skb->data;
 			info = IEEE80211_SKB_CB(done_skb);
 			if (ieee80211_is_data(dma_data->wh.frame_control) ||
 			    ieee80211_is_data_qos(dma_data->wh.frame_control))
@@ -514,7 +514,7 @@ void pcie_8864_tx_skbs(struct work_struct *work)
 				break;
 
 			tx_info = IEEE80211_SKB_CB(tx_skb);
-			tx_ctrl = (struct pcie_tx_ctrl *)tx_info->driver_data;
+			tx_ctrl = (void *)tx_info->driver_data;
 
 			/* An A-MSDU put back on the queue is already
 			 * aggregated.
@@ -608,7 +608,7 @@ void pcie_8864_tx_xmit(struct ieee80211_hw *hw, struct ieee80211_tx_control *con
 	index = skb_get_queue_mapping(skb);
 	sta = control->sta;
 
-	wh = (struct ieee80211_hdr *)skb->data;
+	wh = (void *)skb->data;
 	tx_info = IEEE80211_SKB_CB(skb);
 	mwl_vif = mwl_dev_get_vif(tx_info->control.vif);
 
@@ -619,7 +619,7 @@ void pcie_8864_tx_xmit(struct ieee80211_hw *hw, struct ieee80211_tx_control *con
 
 	if (ieee80211_is_mgmt(wh->frame_control)) {
 		mgmtframe = true;
-		mgmt = (struct ieee80211_mgmt *)skb->data;
+		mgmt = (void *)skb->data;
 	} else {
 		struct mwl_sta *sta_info;
 
@@ -758,7 +758,7 @@ void pcie_8864_tx_xmit(struct ieee80211_hw *hw, struct ieee80211_tx_control *con
 		qos |= IEEE80211_QOS_CTL_ACK_POLICY_NORMAL;
 	}
 
-	tx_ctrl = (struct pcie_tx_ctrl *)tx_info->driver_data;
+	tx_ctrl = (void *)tx_info->driver_data;
 	tx_ctrl->sta = sta;
 	tx_ctrl->tx_priority = txpriority;
 	tx_ctrl->type = (mgmtframe ? IEEE_TYPE_MANAGEMENT : IEEE_TYPE_DATA);
@@ -830,7 +830,7 @@ void pcie_8864_tx_del_pkts_via_sta(struct ieee80211_hw *hw, struct ieee80211_sta
 		spin_lock_irqsave(&pcie_priv->txq[num].lock, flags);
 		skb_queue_walk_safe(&pcie_priv->txq[num], skb, tmp) {
 			tx_info = IEEE80211_SKB_CB(skb);
-			tx_ctrl = (struct pcie_tx_ctrl *)tx_info->driver_data;
+			tx_ctrl = (void *)tx_info->driver_data;
 			if (tx_ctrl->sta == sta) {
 				__skb_unlink(skb, &pcie_priv->txq[num]);
 				__skb_queue_tail(&free_list, skb);
@@ -856,7 +856,7 @@ void pcie_8864_tx_del_ampdu_pkts(struct ieee80211_hw *hw, struct ieee80211_sta *
 	spin_lock_irqsave(&pcie_priv->txq[desc_num].lock, flags);
 	skb_queue_walk_safe(&pcie_priv->txq[desc_num], skb, tmp) {
 		tx_info = IEEE80211_SKB_CB(skb);
-		tx_ctrl = (struct pcie_tx_ctrl *)tx_info->driver_data;
+		tx_ctrl = (void *)tx_info->driver_data;
 		if (tx_ctrl->sta == sta) {
 			__skb_unlink(skb, &pcie_priv->txq[desc_num]);
 			__skb_queue_tail(&free_list, skb);

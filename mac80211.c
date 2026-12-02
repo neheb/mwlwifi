@@ -379,7 +379,7 @@ static void mwl_mac80211_update_wsc_ie(struct ieee80211_hw *hw, struct ieee80211
 	if (!skb)
 		return;
 
-	mgmt = (struct ieee80211_mgmt *)skb->data;
+	mgmt = (void *)skb->data;
 	baselen = offsetof(struct ieee80211_mgmt, u.beacon.variable);
 	if (skb->len > baselen)
 		ie = cfg80211_find_vendor_ie(WLAN_OUI_MICROSOFT, WLAN_OUI_TYPE_MICROSOFT_WPS,
@@ -845,7 +845,7 @@ static int mwl_mac80211_sta_add(struct ieee80211_hw *hw, struct ieee80211_vif *v
 	mwl_hif_set_sta_id(hw, sta, sta_info->link_sta_mode, true);
 
 	for (i = 0; i < NUM_WEP_KEYS; i++) {
-		key = (struct ieee80211_key_conf *)mwl_vif->wep_key_conf[i].key;
+		key = (void *)mwl_vif->wep_key_conf[i].key;
 
 		if (mwl_vif->wep_key_conf[i].enabled)
 			mwl_mac80211_set_key(hw, SET_KEY, vif, sta, key);

@@ -1296,7 +1296,7 @@ static void pcie_process_account(struct ieee80211_hw *hw)
 	pstart = acnt_recds;
 	pend = pstart + read_size;
 	while (pend - pstart >= sizeof(struct acnt_s)) {
-		acnt = (struct acnt_s *)pstart;
+		acnt = (void *)pstart;
 		code = le16_to_cpu(acnt->code);
 		rec_len = acnt->len * 4;
 
@@ -1321,7 +1321,7 @@ static void pcie_process_account(struct ieee80211_hw *hw)
 			pcie_priv->acnt_drop++;
 			break;
 		case ACNT_CODE_TX_ENQUEUE:
-			acnt_tx = (struct acnt_tx_s *)pstart;
+			acnt_tx = (void *)pstart;
 			scoped_guard(spinlock_bh, &priv->sta_lock) {
 				sta_info = utils_find_sta(priv, acnt_tx->hdr.wh.addr1);
 				if (sta_info)
@@ -1329,7 +1329,7 @@ static void pcie_process_account(struct ieee80211_hw *hw)
 			}
 			break;
 		case ACNT_CODE_RX_PPDU:
-			acnt_rx = (struct acnt_rx_s *)pstart;
+			acnt_rx = (void *)pstart;
 			nf_a = FIELD_GET(RXINFO_NF_A, le32_to_cpu(acnt_rx->rx_info.nf_a_b));
 			nf_b = FIELD_GET(RXINFO_NF_B, le32_to_cpu(acnt_rx->rx_info.nf_a_b));
 			nf_c = FIELD_GET(RXINFO_NF_C, le32_to_cpu(acnt_rx->rx_info.nf_c_d));
@@ -1341,7 +1341,7 @@ static void pcie_process_account(struct ieee80211_hw *hw)
 				nf_d = ((4096 - nf_d) >> 4);
 				priv->noise = -((nf_a + nf_b + nf_c + nf_d) / 4);
 			}
-			dma_data = (struct pcie_dma_data *)&acnt_rx->rx_info.hdr[0];
+			dma_data = (void *)&acnt_rx->rx_info.hdr[0];
 			scoped_guard(spinlock_bh, &priv->sta_lock) {
 				sta_info = utils_find_sta(priv, dma_data->wh.addr2);
 				if (sta_info)
@@ -1349,7 +1349,7 @@ static void pcie_process_account(struct ieee80211_hw *hw)
 			}
 			break;
 		case ACNT_CODE_RA_STATS:
-			acnt_ra = (struct acnt_ra_s *)pstart;
+			acnt_ra = (void *)pstart;
 			stnid = le16_to_cpu(acnt_ra->stn_id);
 			if ((stnid > 0) && (stnid <= priv->stnid_num)) {
 				type = acnt_ra->type;
@@ -1376,7 +1376,7 @@ static void pcie_process_account(struct ieee80211_hw *hw)
 			}
 			break;
 		case ACNT_CODE_BA_STATS:
-			acnt_ba = (struct acnt_ba_s *)pstart;
+			acnt_ba = (void *)pstart;
 			if (priv->ba_aid) {
 				scoped_guard(spinlock_bh, &priv->sta_lock) {
 					sta_info = utils_find_sta_by_aid(priv, priv->ba_aid);
@@ -1386,7 +1386,7 @@ static void pcie_process_account(struct ieee80211_hw *hw)
 			}
 			break;
 		case ACNT_CODE_BF_MIMO_CTRL:
-			acnt_bf_mimo_ctrl = (struct acnt_bf_mimo_ctrl_s *)pstart;
+			acnt_bf_mimo_ctrl = (void *)pstart;
 			pcie_bf_mimo_ctrl_decode(priv, acnt_bf_mimo_ctrl);
 			break;
 		default:
