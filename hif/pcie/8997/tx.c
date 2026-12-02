@@ -242,8 +242,10 @@ static inline void pcie_tx_skb(struct mwl_priv *priv,
 		IEEE_TYPE_MANAGEMENT : IEEE_TYPE_DATA;
 	tx_desc->xmit_control = tx_ctrl->xmit_control;
 	tx_desc->sap_pkt_info = 0;
-	dma = dma_map_single(&(pcie_priv->pdev)->dev, tx_skb->data,
-			     tx_skb->len, DMA_TO_DEVICE);
+	tx_desc->pkt_ptr = cpu_to_le32(sizeof(struct pcie_tx_desc));
+	tx_desc->status = cpu_to_le32(EAGLE_TXD_STATUS_FW_OWNED);
+	/* The descriptor is part of the mapping: fill it in first. */
+	dma = dma_map_single(&(pcie_priv->pdev)->dev, tx_skb->data, tx_skb->len, DMA_TO_DEVICE);
 	if (dma_mapping_error(&(pcie_priv->pdev)->dev, dma)) {
 		wiphy_err_ratelimited(priv->hw->wiphy,
 				      "failed to map pci memory!\n");
@@ -251,8 +253,6 @@ static inline void pcie_tx_skb(struct mwl_priv *priv,
 		ieee80211_free_txskb(priv->hw, tx_skb);
 		return;
 	}
-	tx_desc->pkt_ptr = cpu_to_le32(sizeof(struct pcie_tx_desc));
-	tx_desc->status = cpu_to_le32(EAGLE_TXD_STATUS_FW_OWNED);
 
 	wrindx = (pcie_priv->txbd_wrptr & PCIE_TXBD_MASK) >>
 		PCIE_TX_START_PTR;
