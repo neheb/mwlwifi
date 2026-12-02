@@ -1054,12 +1054,11 @@ static int mwl_wl_init(struct mwl_priv *priv)
 
 	mwl_apply_freq_limits(priv);
 
-	rc = ieee80211_register_hw(hw);
-	if (rc) {
-		wiphy_err(hw->wiphy, "fail to register device\n");
-		goto err_register_hw;
-	}
-
+	/* Install the handler before mac80211 can call start(), which
+	 * unmasks the device's interrupts: when the module loads after
+	 * userspace is up, an interface can come up right away. The
+	 * firmware download left them all masked.
+	 */
 	priv->irq = mwl_hif_get_irq_num(hw);
 	rc = request_irq(priv->irq, mwl_isr, IRQF_SHARED,
 			 mwl_hif_get_driver_name(hw), hw);
@@ -1068,6 +1067,16 @@ static int mwl_wl_init(struct mwl_priv *priv)
 		wiphy_err(hw->wiphy, "fail to register IRQ handler\n");
 		goto err_register_irq;
 	}
+
+	rc = ieee80211_register_hw(hw);
+	if (rc) {
+		wiphy_err(hw->wiphy, "fail to register device\n");
+		goto err_register_hw;
+	}
+
+	/* timer_routine() queues work on mac80211's workqueue, which
+	 * ieee80211_register_hw() creates.
+	 */
 	timer_setup(&priv->period_timer, timer_routine, 0);
 	mod_timer(&priv->period_timer, jiffies +
 		  msecs_to_jiffies(SYSADPT_TIMER_WAKEUP_TIME));
@@ -1075,9 +1084,10 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	priv->jiffies_ampdu = jiffies;
 	return rc;
 
-err_register_irq:
-	ieee80211_unregister_hw(hw);
 err_register_hw:
+	free_irq(priv->irq, hw);
+	priv->irq = -1;
+err_register_irq:
 	kfree(hw->wiphy->addresses);
 	hw->wiphy->addresses = NULL;
 	hw->wiphy->n_addresses = 0;
@@ -1095,12 +1105,14 @@ static void mwl_wl_deinit(struct mwl_priv *priv)
 
 	timer_shutdown_sync(&priv->period_timer);
 
+	/* Unregistering stops the interfaces, which masks the device's
+	 * interrupts; only then can the handler go.
+	 */
+	ieee80211_unregister_hw(hw);
 	if (priv->irq != -1) {
 		free_irq(priv->irq, hw);
 		priv->irq = -1;
 	}
-
-	ieee80211_unregister_hw(hw);
 	priv->rmmod = true;
 	kfree(hw->wiphy->addresses);
 	hw->wiphy->addresses = NULL;
