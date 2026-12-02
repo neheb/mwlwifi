@@ -241,8 +241,6 @@ static inline void pcie_tx_skb(struct mwl_priv *priv, struct sk_buff *tx_skb)
 	}
 	tx_desc->pkt_ptr = cpu_to_le32(sizeof(struct pcie_tx_desc));
 	tx_desc->status = cpu_to_le32(EAGLE_TXD_STATUS_FW_OWNED);
-	/* make sure all the memory transactions done by cpu were completed */
-	wmb(); /*Data Memory Barrier*/
 
 	wrindx = (pcie_priv->txbd_wrptr & PCIE_TXBD_MASK) >> PCIE_TX_START_PTR;
 	pcie_priv->tx_buf_list[wrindx] = tx_skb;
@@ -258,7 +256,9 @@ static inline void pcie_tx_skb(struct mwl_priv *priv, struct sk_buff *tx_skb)
 		pcie_priv->txbd_wrptr = ((pcie_priv->txbd_wrptr & PCIE_BD_FLAG_TX_ROLLOVER_IND) ^
 					 PCIE_BD_FLAG_TX_ROLLOVER_IND);
 
-	/* Write the TX ring write pointer in to REG_TXBD_WRPTR */
+	/* Write the TX ring write pointer in to REG_TXBD_WRPTR; writel()
+	 * orders the descriptor writes before it.
+	 */
 	writel(pcie_priv->txbd_wrptr, pcie_priv->iobase1 + REG_TXBD_WRPTR);
 }
 
@@ -405,7 +405,6 @@ static void pcie_pfu_tx_done(struct mwl_priv *priv)
 			tx_desc->pkt_ptr = 0;
 			tx_desc->pkt_len = 0;
 			tx_desc->status = cpu_to_le32(EAGLE_TXD_STATUS_IDLE);
-			wmb(); /* memory barrier */
 
 			info = IEEE80211_SKB_CB(done_skb);
 			tx_ctrl = (void *)info->driver_data;
