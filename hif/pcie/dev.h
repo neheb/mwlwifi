@@ -28,102 +28,92 @@
 #include <net/mac80211.h>
 #include <net/page_pool/helpers.h>
 
-#define PCIE_DRV_NAME    KBUILD_MODNAME
+#define PCIE_DRV_NAME KBUILD_MODNAME
 #define PCIE_DRV_VERSION "10.4.11.0"
 
-#define PCIE_MIN_BYTES_HEADROOM   64
-#define PCIE_RX_HEADROOM          (NET_SKB_PAD + PCIE_MIN_BYTES_HEADROOM)
-#define PCIE_MIN_TX_HEADROOM_KF2  96
-#define PCIE_NUM_OF_DESC_DATA     SYSADPT_TOTAL_TX_QUEUES
-#define PCIE_AMPDU_QUEUES         4
-#define PCIE_MAX_NUM_TX_DESC      256
-#define PCIE_TX_QUEUE_LIMIT       (3 * PCIE_MAX_NUM_TX_DESC)
-#define PCIE_TX_WAKE_Q_THRESHOLD  (2 * PCIE_MAX_NUM_TX_DESC)
-#define PCIE_MAX_NUM_RX_DESC      256
-#define PCIE_RECEIVE_LIMIT        256
+#define PCIE_MIN_BYTES_HEADROOM 64
+#define PCIE_RX_HEADROOM (NET_SKB_PAD + PCIE_MIN_BYTES_HEADROOM)
+#define PCIE_MIN_TX_HEADROOM_KF2 96
+#define PCIE_NUM_OF_DESC_DATA SYSADPT_TOTAL_TX_QUEUES
+#define PCIE_AMPDU_QUEUES 4
+#define PCIE_MAX_NUM_TX_DESC 256
+#define PCIE_TX_QUEUE_LIMIT (3 * PCIE_MAX_NUM_TX_DESC)
+#define PCIE_TX_WAKE_Q_THRESHOLD (2 * PCIE_MAX_NUM_TX_DESC)
+#define PCIE_MAX_NUM_RX_DESC 256
+#define PCIE_RECEIVE_LIMIT 256
 
-enum {
-	IEEE_TYPE_MANAGEMENT = 0,
-	IEEE_TYPE_CONTROL,
-	IEEE_TYPE_DATA
-};
+enum { IEEE_TYPE_MANAGEMENT = 0, IEEE_TYPE_CONTROL, IEEE_TYPE_DATA };
 
-#define MAC_REG_ADDR(offset)      (offset)
-#define MAC_REG_ADDR_PCI(offset)  ((pcie_priv->iobase1 + 0xA000) + offset)
+#define MAC_REG_ADDR(offset) (offset)
+#define MAC_REG_ADDR_PCI(offset) ((pcie_priv->iobase1 + 0xA000) + offset)
 
-#define MCU_CCA_CNT               MAC_REG_ADDR(0x06A0)
-#define MCU_TXPE_CNT              MAC_REG_ADDR(0x06A4)
-#define MCU_LAST_READ             MAC_REG_ADDR(0x06A8)
+#define MCU_CCA_CNT MAC_REG_ADDR(0x06A0)
+#define MCU_TXPE_CNT MAC_REG_ADDR(0x06A4)
+#define MCU_LAST_READ MAC_REG_ADDR(0x06A8)
 
 /* Map to 0x80000000 (Bus control) on BAR0 */
-#define MACREG_REG_H2A_INTERRUPT_EVENTS      0x00000C18 /* (From host to ARM) */
-#define MACREG_REG_H2A_INTERRUPT_CAUSE       0x00000C1C /* (From host to ARM) */
-#define MACREG_REG_H2A_INTERRUPT_MASK        0x00000C20 /* (From host to ARM) */
-#define MACREG_REG_H2A_INTERRUPT_CLEAR_SEL   0x00000C24 /* (From host to ARM) */
+#define MACREG_REG_H2A_INTERRUPT_EVENTS 0x00000C18 /* (From host to ARM) */
+#define MACREG_REG_H2A_INTERRUPT_CAUSE 0x00000C1C /* (From host to ARM) */
+#define MACREG_REG_H2A_INTERRUPT_MASK 0x00000C20 /* (From host to ARM) */
+#define MACREG_REG_H2A_INTERRUPT_CLEAR_SEL 0x00000C24 /* (From host to ARM) */
 #define MACREG_REG_H2A_INTERRUPT_STATUS_MASK 0x00000C28 /* (From host to ARM) */
 
-#define MACREG_REG_A2H_INTERRUPT_EVENTS      0x00000C2C /* (From ARM to host) */
-#define MACREG_REG_A2H_INTERRUPT_CAUSE       0x00000C30 /* (From ARM to host) */
-#define MACREG_REG_A2H_INTERRUPT_MASK        0x00000C34 /* (From ARM to host) */
-#define MACREG_REG_A2H_INTERRUPT_CLEAR_SEL   0x00000C38 /* (From ARM to host) */
+#define MACREG_REG_A2H_INTERRUPT_EVENTS 0x00000C2C /* (From ARM to host) */
+#define MACREG_REG_A2H_INTERRUPT_CAUSE 0x00000C30 /* (From ARM to host) */
+#define MACREG_REG_A2H_INTERRUPT_MASK 0x00000C34 /* (From ARM to host) */
+#define MACREG_REG_A2H_INTERRUPT_CLEAR_SEL 0x00000C38 /* (From ARM to host) */
 #define MACREG_REG_A2H_INTERRUPT_STATUS_MASK 0x00000C3C /* (From ARM to host) */
 
 /* Map to 0x80000000 on BAR1 */
-#define MACREG_REG_GEN_PTR                  0x00000C10
-#define MACREG_REG_INT_CODE                 0x00000C14
+#define MACREG_REG_GEN_PTR 0x00000C10
+#define MACREG_REG_INT_CODE 0x00000C14
 
 /* Bit definition for MACREG_REG_A2H_INTERRUPT_CAUSE (A2HRIC) */
-#define MACREG_A2HRIC_BIT_TX_DONE           BIT(0)
-#define MACREG_A2HRIC_BIT_RX_RDY            BIT(1)
-#define MACREG_A2HRIC_BIT_OPC_DONE          BIT(2)
-#define MACREG_A2HRIC_BIT_MAC_EVENT         BIT(3)
-#define MACREG_A2HRIC_BIT_RX_PROBLEM        BIT(4)
-#define MACREG_A2HRIC_BIT_RADIO_OFF         BIT(5)
-#define MACREG_A2HRIC_BIT_RADIO_ON          BIT(6)
-#define MACREG_A2HRIC_BIT_RADAR_DETECT      BIT(7)
-#define MACREG_A2HRIC_BIT_ICV_ERROR         BIT(8)
-#define MACREG_A2HRIC_BIT_WEAKIV_ERROR      BIT(9)
-#define MACREG_A2HRIC_BIT_QUE_EMPTY         BIT(10)
-#define MACREG_A2HRIC_BIT_QUE_FULL          BIT(11)
-#define MACREG_A2HRIC_BIT_CHAN_SWITCH       BIT(12)
-#define MACREG_A2HRIC_BIT_TX_WATCHDOG       BIT(13)
-#define MACREG_A2HRIC_BA_WATCHDOG           BIT(14)
+#define MACREG_A2HRIC_BIT_TX_DONE BIT(0)
+#define MACREG_A2HRIC_BIT_RX_RDY BIT(1)
+#define MACREG_A2HRIC_BIT_OPC_DONE BIT(2)
+#define MACREG_A2HRIC_BIT_MAC_EVENT BIT(3)
+#define MACREG_A2HRIC_BIT_RX_PROBLEM BIT(4)
+#define MACREG_A2HRIC_BIT_RADIO_OFF BIT(5)
+#define MACREG_A2HRIC_BIT_RADIO_ON BIT(6)
+#define MACREG_A2HRIC_BIT_RADAR_DETECT BIT(7)
+#define MACREG_A2HRIC_BIT_ICV_ERROR BIT(8)
+#define MACREG_A2HRIC_BIT_WEAKIV_ERROR BIT(9)
+#define MACREG_A2HRIC_BIT_QUE_EMPTY BIT(10)
+#define MACREG_A2HRIC_BIT_QUE_FULL BIT(11)
+#define MACREG_A2HRIC_BIT_CHAN_SWITCH BIT(12)
+#define MACREG_A2HRIC_BIT_TX_WATCHDOG BIT(13)
+#define MACREG_A2HRIC_BA_WATCHDOG BIT(14)
 /* 15 taken by ISR_TXACK */
-#define MACREG_A2HRIC_BIT_SSU_DONE          BIT(16)
-#define MACREG_A2HRIC_CONSEC_TXFAIL         BIT(17)
+#define MACREG_A2HRIC_BIT_SSU_DONE BIT(16)
+#define MACREG_A2HRIC_CONSEC_TXFAIL BIT(17)
 
-#define ISR_SRC_BITS        (MACREG_A2HRIC_BIT_RX_RDY | \
-			     MACREG_A2HRIC_BIT_TX_DONE | \
-			     MACREG_A2HRIC_BIT_OPC_DONE | \
-			     MACREG_A2HRIC_BIT_MAC_EVENT | \
-			     MACREG_A2HRIC_BIT_WEAKIV_ERROR | \
-			     MACREG_A2HRIC_BIT_ICV_ERROR | \
-			     MACREG_A2HRIC_BIT_SSU_DONE | \
-			     MACREG_A2HRIC_BIT_RADAR_DETECT | \
-			     MACREG_A2HRIC_BIT_CHAN_SWITCH | \
-			     MACREG_A2HRIC_BIT_TX_WATCHDOG | \
-			     MACREG_A2HRIC_BA_WATCHDOG | \
-			     MACREG_A2HRIC_CONSEC_TXFAIL)
+#define ISR_SRC_BITS                                                                         \
+	(MACREG_A2HRIC_BIT_RX_RDY | MACREG_A2HRIC_BIT_TX_DONE | MACREG_A2HRIC_BIT_OPC_DONE | \
+	 MACREG_A2HRIC_BIT_MAC_EVENT | MACREG_A2HRIC_BIT_WEAKIV_ERROR |                      \
+	 MACREG_A2HRIC_BIT_ICV_ERROR | MACREG_A2HRIC_BIT_SSU_DONE |                          \
+	 MACREG_A2HRIC_BIT_RADAR_DETECT | MACREG_A2HRIC_BIT_CHAN_SWITCH |                    \
+	 MACREG_A2HRIC_BIT_TX_WATCHDOG | MACREG_A2HRIC_BA_WATCHDOG | MACREG_A2HRIC_CONSEC_TXFAIL)
 
-#define MACREG_A2HRIC_BIT_MASK      ISR_SRC_BITS
+#define MACREG_A2HRIC_BIT_MASK ISR_SRC_BITS
 
 /* Bit definition for MACREG_REG_H2A_INTERRUPT_CAUSE (H2ARIC) */
-#define MACREG_H2ARIC_BIT_PPA_READY         BIT(0)
-#define MACREG_H2ARIC_BIT_DOOR_BELL         BIT(1)
-#define MACREG_H2ARIC_BIT_PS                BIT(2)
-#define MACREG_H2ARIC_BIT_PSPOLL            BIT(3)
-#define ISR_RESET                           BIT(15)
-#define ISR_RESET_AP33                      BIT(26)
+#define MACREG_H2ARIC_BIT_PPA_READY BIT(0)
+#define MACREG_H2ARIC_BIT_DOOR_BELL BIT(1)
+#define MACREG_H2ARIC_BIT_PS BIT(2)
+#define MACREG_H2ARIC_BIT_PSPOLL BIT(3)
+#define ISR_RESET BIT(15)
+#define ISR_RESET_AP33 BIT(26)
 
 /* Data descriptor related constants */
-#define EAGLE_RXD_CTRL_DRIVER_OWN           0x00
-#define EAGLE_RXD_CTRL_DMA_OWN              0x80
+#define EAGLE_RXD_CTRL_DRIVER_OWN 0x00
+#define EAGLE_RXD_CTRL_DMA_OWN 0x80
 
-#define EAGLE_RXD_STATUS_OK                 0x01
+#define EAGLE_RXD_STATUS_OK 0x01
 
-#define EAGLE_TXD_STATUS_IDLE               0x00000000
-#define EAGLE_TXD_STATUS_OK                 0x00000001
-#define EAGLE_TXD_STATUS_FW_OWNED           0x80000000
+#define EAGLE_TXD_STATUS_IDLE 0x00000000
+#define EAGLE_TXD_STATUS_OK 0x00000001
+#define EAGLE_TXD_STATUS_FW_OWNED 0x80000000
 
 struct pcie_tx_desc {
 	u8 data_rate;
@@ -136,7 +126,7 @@ struct pcie_tx_desc {
 	__le32 sap_pkt_info;
 	__le32 rate_info;
 	u8 type;
-	u8 xmit_control;     /* bit 0: use rateinfo, bit 1: disable ampdu */
+	u8 xmit_control; /* bit 0: use rateinfo, bit 1: disable ampdu */
 	__le16 reserved;
 	__le32 tcpack_sn;
 	__le32 tcpack_src_dst;
@@ -158,63 +148,63 @@ struct pcie_tx_hndl {
 };
 
 /* Receive rate information constants */
-#define RX_RATE_INFO_FORMAT_11A       0
-#define RX_RATE_INFO_FORMAT_11B       1
-#define RX_RATE_INFO_FORMAT_11N       2
-#define RX_RATE_INFO_FORMAT_11AC      4
+#define RX_RATE_INFO_FORMAT_11A 0
+#define RX_RATE_INFO_FORMAT_11B 1
+#define RX_RATE_INFO_FORMAT_11N 2
+#define RX_RATE_INFO_FORMAT_11AC 4
 
-#define RX_RATE_INFO_HT20             0
-#define RX_RATE_INFO_HT40             1
-#define RX_RATE_INFO_HT80             2
-#define RX_RATE_INFO_HT160            3
+#define RX_RATE_INFO_HT20 0
+#define RX_RATE_INFO_HT40 1
+#define RX_RATE_INFO_HT80 2
+#define RX_RATE_INFO_HT160 3
 
-#define RX_RATE_INFO_LONG_INTERVAL    0
-#define RX_RATE_INFO_SHORT_INTERVAL   1
+#define RX_RATE_INFO_LONG_INTERVAL 0
+#define RX_RATE_INFO_SHORT_INTERVAL 1
 
-#define MWL_RX_RATE_FORMAT_MASK       GENMASK(2, 0)
-#define MWL_RX_RATE_NSS_MASK          GENMASK(4, 3)
-#define MWL_RX_RATE_BW_MASK           GENMASK(6, 5)
-#define MWL_RX_RATE_GI_MASK           BIT(7)
-#define MWL_RX_RATE_RT_MASK           GENMASK(15, 8)
+#define MWL_RX_RATE_FORMAT_MASK GENMASK(2, 0)
+#define MWL_RX_RATE_NSS_MASK GENMASK(4, 3)
+#define MWL_RX_RATE_BW_MASK GENMASK(6, 5)
+#define MWL_RX_RATE_GI_MASK BIT(7)
+#define MWL_RX_RATE_RT_MASK GENMASK(15, 8)
 
 struct pcie_rx_desc {
-	__le16 pkt_len;              /* total length of received data      */
-	__le16 rate;                 /* receive rate information           */
-	__le32 pphys_buff_data;      /* physical address of payload data   */
-	__le32 pphys_next;           /* physical address of next RX desc   */
-	__le16 qos_ctrl;             /* received QosCtrl field variable    */
-	__le16 ht_sig2;              /* like name states                   */
+	__le16 pkt_len; /* total length of received data      */
+	__le16 rate; /* receive rate information           */
+	__le32 pphys_buff_data; /* physical address of payload data   */
+	__le32 pphys_next; /* physical address of next RX desc   */
+	__le16 qos_ctrl; /* received QosCtrl field variable    */
+	__le16 ht_sig2; /* like name states                   */
 	__le32 hw_rssi_info;
 	__le32 hw_noise_floor_info;
 	u8 noise_floor;
 	u8 reserved[3];
-	u8 rssi;                     /* received signal strengt indication */
-	u8 status;                   /* status field containing USED bit   */
-	u8 channel;                  /* channel this pkt was received on   */
-	u8 rx_control;               /* the control element of the desc    */
+	u8 rssi; /* received signal strengt indication */
+	u8 status; /* status field containing USED bit   */
+	u8 channel; /* channel this pkt was received on   */
+	u8 rx_control; /* the control element of the desc    */
 	__le32 reserved1[3];
 } __packed;
 
 struct pcie_rx_hndl {
-	struct page *page;           /* page_pool page holding the buffer  */
+	struct page *page; /* page_pool page holding the buffer  */
 	struct pcie_rx_desc *pdesc;
 	struct pcie_rx_hndl *pnext;
 };
 
 struct pcie_desc_data {
-	dma_addr_t pphys_tx_ring;          /* ptr to first TX desc (phys.)    */
-	struct pcie_tx_desc *ptx_ring;     /* ptr to first TX desc (virt.)    */
+	dma_addr_t pphys_tx_ring; /* ptr to first TX desc (phys.)    */
+	struct pcie_tx_desc *ptx_ring; /* ptr to first TX desc (virt.)    */
 	struct pcie_tx_hndl *tx_hndl;
-	struct pcie_tx_hndl *pnext_tx_hndl;/* next TX handle that can be used */
-	struct pcie_tx_hndl *pstale_tx_hndl;/* the staled TX handle           */
-	dma_addr_t pphys_rx_ring;          /* ptr to first RX desc (phys.)    */
-	struct pcie_rx_desc *prx_ring;     /* ptr to first RX desc (virt.)    */
+	struct pcie_tx_hndl *pnext_tx_hndl; /* next TX handle that can be used */
+	struct pcie_tx_hndl *pstale_tx_hndl; /* the staled TX handle           */
+	dma_addr_t pphys_rx_ring; /* ptr to first RX desc (phys.)    */
+	struct pcie_rx_desc *prx_ring; /* ptr to first RX desc (virt.)    */
 	struct pcie_rx_hndl *rx_hndl;
-	struct pcie_rx_hndl *pnext_rx_hndl;/* next RX handle that can be used */
-	u32 wcb_base;                      /* FW base offset for registers    */
-	u32 rx_desc_write;                 /* FW descriptor write position    */
-	u32 rx_desc_read;                  /* FW descriptor read position     */
-	u32 rx_buf_size;                   /* length of the RX buffers        */
+	struct pcie_rx_hndl *pnext_rx_hndl; /* next RX handle that can be used */
+	u32 wcb_base; /* FW base offset for registers    */
+	u32 rx_desc_write; /* FW descriptor write position    */
+	u32 rx_desc_read; /* FW descriptor read position     */
+	u32 rx_buf_size; /* length of the RX buffers        */
 };
 
 /* DMA header used by firmware and hardware. */
@@ -225,48 +215,46 @@ struct pcie_dma_data {
 } __packed __aligned(2);
 
 /* New Data Path */
-#define MACREG_REG_SCRATCH3                0x00000C44
-#define MACREG_REG_TXSENDHEAD              0x00000CD0
-#define MACREG_REG_TXSEDNTAIL              0x00000CD4
-#define MACREG_REG_TXDONEHEAD              0x00000CD8
-#define MACREG_REG_TXDONETAIL              0x00000CDC
-#define MACREG_REG_RXDESCHEAD              0x00000CE0
-#define MACREG_REG_RXDESCTAIL              0x00000CE4
-#define MACREG_REG_RXDONEHEAD              0x00000CE8
-#define MACREG_REG_RXDONETAIL              0x00000CEC
-#define MACREG_REG_ACNTHEAD                0x00000CF0
-#define MACREG_REG_ACNTTAIL                0x00000CF4
+#define MACREG_REG_SCRATCH3 0x00000C44
+#define MACREG_REG_TXSENDHEAD 0x00000CD0
+#define MACREG_REG_TXSEDNTAIL 0x00000CD4
+#define MACREG_REG_TXDONEHEAD 0x00000CD8
+#define MACREG_REG_TXDONETAIL 0x00000CDC
+#define MACREG_REG_RXDESCHEAD 0x00000CE0
+#define MACREG_REG_RXDESCTAIL 0x00000CE4
+#define MACREG_REG_RXDONEHEAD 0x00000CE8
+#define MACREG_REG_RXDONETAIL 0x00000CEC
+#define MACREG_REG_ACNTHEAD 0x00000CF0
+#define MACREG_REG_ACNTTAIL 0x00000CF4
 
 /* Buff removed from Tx Send Ring */
-#define MACREG_A2HRIC_TX_DESC_TAIL_RDY     (1<<9)
+#define MACREG_A2HRIC_TX_DESC_TAIL_RDY (1 << 9)
 /* Buff added to Tx Done Ring */
-#define MACREG_A2HRIC_TX_DONE_HEAD_RDY     (1<<10)
+#define MACREG_A2HRIC_TX_DONE_HEAD_RDY (1 << 10)
 /* Records added to Accounting Ring */
-#define MACREG_A2HRIC_ACNT_HEAD_RDY        (1<<12)
+#define MACREG_A2HRIC_ACNT_HEAD_RDY (1 << 12)
 /* Buff removed from Rx Desc Ring */
-#define MACREG_A2HRIC_RX_DESC_TAIL_RDY     (1<<17)
+#define MACREG_A2HRIC_RX_DESC_TAIL_RDY (1 << 17)
 /* Buff added to Rx Done Ring */
-#define MACREG_A2HRIC_RX_DONE_HEAD_RDY     (1<<18)
-#define MACREG_A2HRIC_NEWDP_DFS            (1<<19)
-#define MACREG_A2HRIC_NEWDP_CHANNEL_SWITCH (1<<20)
+#define MACREG_A2HRIC_RX_DONE_HEAD_RDY (1 << 18)
+#define MACREG_A2HRIC_NEWDP_DFS (1 << 19)
+#define MACREG_A2HRIC_NEWDP_CHANNEL_SWITCH (1 << 20)
 
-#define ISR_SRC_BITS_NDP     ((MACREG_A2HRIC_ACNT_HEAD_RDY) | \
-			      (MACREG_A2HRIC_RX_DONE_HEAD_RDY) | \
-			      (MACREG_A2HRIC_NEWDP_DFS)     | \
-			      (MACREG_A2HRIC_NEWDP_CHANNEL_SWITCH))
+#define ISR_SRC_BITS_NDP                                                    \
+	((MACREG_A2HRIC_ACNT_HEAD_RDY) | (MACREG_A2HRIC_RX_DONE_HEAD_RDY) | \
+	 (MACREG_A2HRIC_NEWDP_DFS) | (MACREG_A2HRIC_NEWDP_CHANNEL_SWITCH))
 
 #define MACREG_A2HRIC_BIT_MASK_NDP ISR_SRC_BITS_NDP
 
-#define MIN_BYTES_RX_HEADROOM  (64 + 2)
-#define RX_HEADROOM_NDP        (NET_SKB_PAD + MIN_BYTES_RX_HEADROOM)
-#define AMPDU_QUEUES_NDP       (SYSADPT_MAX_STA_SC4 * \
-				SYSADPT_MAX_TID)
-#define MAX_NUM_TX_DESC        1024
-#define MAX_NUM_RX_DESC        (1024 * 16)
-#define MAX_TX_RING_SEND_SIZE  (4 * MAX_NUM_TX_DESC)
-#define MAX_TX_RING_DONE_SIZE  MAX_NUM_TX_DESC
-#define MAX_RX_RING_SEND_SIZE  MAX_NUM_RX_DESC
-#define MAX_RX_RING_DONE_SIZE  MAX_NUM_RX_DESC
+#define MIN_BYTES_RX_HEADROOM (64 + 2)
+#define RX_HEADROOM_NDP (NET_SKB_PAD + MIN_BYTES_RX_HEADROOM)
+#define AMPDU_QUEUES_NDP (SYSADPT_MAX_STA_SC4 * SYSADPT_MAX_TID)
+#define MAX_NUM_TX_DESC 1024
+#define MAX_NUM_RX_DESC (1024 * 16)
+#define MAX_TX_RING_SEND_SIZE (4 * MAX_NUM_TX_DESC)
+#define MAX_TX_RING_DONE_SIZE MAX_NUM_TX_DESC
+#define MAX_RX_RING_SEND_SIZE MAX_NUM_RX_DESC
+#define MAX_RX_RING_DONE_SIZE MAX_NUM_RX_DESC
 #define DEFAULT_ACNT_RING_SIZE 0x10000
 /* The RX descriptors don't tell the firmware the buffer size, so this has
  * to cover the largest frame it writes. The vendor driver uses 2700 but
@@ -274,7 +262,7 @@ struct pcie_dma_data {
  * driver allocates whole pages from a page_pool so we set this to the
  * maximum that fits in one page (also allowing for overhead and headroom).
  */
-#define MAX_AGGR_SIZE          SKB_MAX_ORDER(RX_HEADROOM_NDP, 0)
+#define MAX_AGGR_SIZE SKB_MAX_ORDER(RX_HEADROOM_NDP, 0)
 /* The firmware keeps its own queue per station and TID, behind the send
  * ring, so what it holds adds to the latency under load. Keep it to what
  * full throughput needs, so that the backlog stays in mac80211's TXQs
@@ -283,7 +271,7 @@ struct pcie_dma_data {
  * 128 cut it to 5 ms, at 5-15% less UDP throughput. Both this and the
  * poll interval are tunable in debugfs.
  */
-#define TX_INFLIGHT_MAX        256
+#define TX_INFLIGHT_MAX 256
 /* While it serves more than one station, the firmware sends what it holds
  * in its own order, which dilutes airtime fairness and adds latency. With
  * an MT7612U and an RT3070 at MCS 1 on 2.4 GHz, the slow station took
@@ -294,9 +282,9 @@ struct pcie_dma_data {
  * while frames for different stations were handed over within the last
  * TX_MULTI_STA_HOLD; a single station keeps tx_inflight_max.
  */
-#define TX_INFLIGHT_MULTI      128
-#define TX_MULTI_STA_HOLD      (HZ / 10)
-#define TX_POLL_US             1000 /* TX done ring poll while busy */
+#define TX_INFLIGHT_MULTI 128
+#define TX_MULTI_STA_HOLD (HZ / 10)
+#define TX_POLL_US 1000 /* TX done ring poll while busy */
 
 /* RateCode usage notes:
  * * General
@@ -317,32 +305,32 @@ struct pcie_dma_data {
  *     * MCS8..15 = 1S/1L/2S/2L/5.5S/5.5L/11S/11L;
  *     * BW is used to request legacy duplicate modes;
  */
-#define RATECODE_DEFAULT        0xFFFF  /* Don't override the Rate            */
-#define RATECODE_TYPE_MASK      GENMASK(15, 14) /* Mask  to extract Type */
-#define RATECODE_TYPE_VHT       0x8000  /* Use VHT rates                      */
-#define RATECODE_TYPE_HT        0x4000  /* Use HT rates                       */
-#define RATECODE_TYPE_LEGACY    0x0000  /* Use Legacy (a/b/g) rates           */
-#define RATECODE_MAXPWR         0x2000  /* Send at Max Power / Off Channel    */
-#define RATECODE_RSVD           0x1000  /* Unused                             */
-#define RATECODE_STBC           0x0800  /* Use Space Time Block Codes         */
-#define RATECODE_BFMR           0x0400  /* Use Beamforming                    */
-#define RATECODE_SS_MASK        GENMASK(9, 8)   /* Mask  to extract nSS-1 */
-#define RATECODE_MCS_MASK       GENMASK(7, 4)   /* Mask  to extract MCS rate */
-#define RATECODE_BW_MASK        GENMASK(3, 2)   /* Mask  to extract Channel BW */
-#define RATECODE_BW_160MHZ      0x000C  /* Send 160M wide packet (or 80+80)   */
-#define RATECODE_BW_80MHZ       0x0008  /* Send  80M wide packet              */
-#define RATECODE_BW_40MHZ       0x0004  /* Send  40M wide packet              */
-#define RATECODE_BW_20MHZ       0x0000  /* Send  20M wide packet              */
-#define RATECODE_LDPC           0x0002  /* Use Low Density Parity Codes       */
-#define RATECODE_SGI            0x0001  /* Use Short Guard Interval           */
+#define RATECODE_DEFAULT 0xFFFF /* Don't override the Rate            */
+#define RATECODE_TYPE_MASK GENMASK(15, 14) /* Mask  to extract Type */
+#define RATECODE_TYPE_VHT 0x8000 /* Use VHT rates                      */
+#define RATECODE_TYPE_HT 0x4000 /* Use HT rates                       */
+#define RATECODE_TYPE_LEGACY 0x0000 /* Use Legacy (a/b/g) rates           */
+#define RATECODE_MAXPWR 0x2000 /* Send at Max Power / Off Channel    */
+#define RATECODE_RSVD 0x1000 /* Unused                             */
+#define RATECODE_STBC 0x0800 /* Use Space Time Block Codes         */
+#define RATECODE_BFMR 0x0400 /* Use Beamforming                    */
+#define RATECODE_SS_MASK GENMASK(9, 8) /* Mask  to extract nSS-1 */
+#define RATECODE_MCS_MASK GENMASK(7, 4) /* Mask  to extract MCS rate */
+#define RATECODE_BW_MASK GENMASK(3, 2) /* Mask  to extract Channel BW */
+#define RATECODE_BW_160MHZ 0x000C /* Send 160M wide packet (or 80+80)   */
+#define RATECODE_BW_80MHZ 0x0008 /* Send  80M wide packet              */
+#define RATECODE_BW_40MHZ 0x0004 /* Send  40M wide packet              */
+#define RATECODE_BW_20MHZ 0x0000 /* Send  20M wide packet              */
+#define RATECODE_LDPC 0x0002 /* Use Low Density Parity Codes       */
+#define RATECODE_SGI 0x0001 /* Use Short Guard Interval           */
 
-#define TXRING_CTRL_LEN_MASK    GENMASK(13, 0)  /* PCIe Payload size (Starts w/ SNAP) */
-#define TXRING_CTRL_QID_MASK    GENMASK(25, 14) /* Queue ID (STA*UP, Mcast, MC2UC, etc) */
-#define TXRING_CTRL_TAG_MASK    GENMASK(31, 26) /* Tags for special Processing */
-#define TXRING_CTRL_TAG_MGMT    0x01   /* Has Host generated dot11 Header     */
-#define TXRING_CTRL_TAG_EAP     0x02   /* Tag for EAPOL frames                */
+#define TXRING_CTRL_LEN_MASK GENMASK(13, 0) /* PCIe Payload size (Starts w/ SNAP) */
+#define TXRING_CTRL_QID_MASK GENMASK(25, 14) /* Queue ID (STA*UP, Mcast, MC2UC, etc) */
+#define TXRING_CTRL_TAG_MASK GENMASK(31, 26) /* Tags for special Processing */
+#define TXRING_CTRL_TAG_MGMT 0x01 /* Has Host generated dot11 Header     */
+#define TXRING_CTRL_TAG_EAP 0x02 /* Tag for EAPOL frames                */
 #define TXRING_CTRL_TAG_TCP_ACK 0x4
-#define TXRING_CTRL_TAG_RSVD    0x3C   /* Unused                              */
+#define TXRING_CTRL_TAG_RSVD 0x3C /* Unused                              */
 
 struct tx_info { /* Tx INFO used by MAC HW */
 	__le32 reserved0[10];
@@ -353,13 +341,13 @@ struct tx_info { /* Tx INFO used by MAC HW */
 struct pcie_tx_desc_ndp {
 	union { /* Union for Tx DA/SA or Mgmt Overrides */
 		struct { /* Fields for Data frames     */
-			u8 da[ETH_ALEN];  /* L2 Destination Address         */
-			u8 sa[ETH_ALEN];  /* L2 Source Address              */
+			u8 da[ETH_ALEN]; /* L2 Destination Address         */
+			u8 sa[ETH_ALEN]; /* L2 Source Address              */
 		};
 		struct { /* Fields when marked as Mgmt */
 			__le16 rate_code; /* Rate Code: Table + Index       */
 			u8 max_retry;
-			u8 pad[5];        /* Unused                         */
+			u8 pad[5]; /* Unused                         */
 			__le32 call_back; /* Used for Packet returned to FW */
 		};
 	} u;
@@ -374,13 +362,13 @@ struct tx_ring_done {
 	__le32 user;
 } __packed;
 
-#define RXRING_CTRL_CASE_MASK   GENMASK(4, 0)   /* What is in the buffer(RXRING_CASE_*) */
-#define RXRING_CTRL_STA_MASK    GENMASK(13, 5)  /* STA information (or Mcast group) */
+#define RXRING_CTRL_CASE_MASK GENMASK(4, 0) /* What is in the buffer(RXRING_CASE_*) */
+#define RXRING_CTRL_STA_MASK GENMASK(13, 5) /* STA information (or Mcast group) */
 #define RXRING_CTRL_STA_UNKNOWN 0x1FF /* STA Idx for packets from Unknown STA */
-#define RXRING_CTRL_STA_FROMDS  0x1FE /* STA Idx for packets from DS          */
-#define RXRING_CTRL_TID_MASK    GENMASK(17, 14) /* TID/UP for QoS Data frames */
-#define RXRING_CTRL_KEY_MASK    GENMASK(21, 18) /* Key Type used (KEY_TYPE_*) */
-#define RXRING_CTRL_TRUNC       BIT(31)         /* Packet Truncated                 */
+#define RXRING_CTRL_STA_FROMDS 0x1FE /* STA Idx for packets from DS          */
+#define RXRING_CTRL_TID_MASK GENMASK(17, 14) /* TID/UP for QoS Data frames */
+#define RXRING_CTRL_KEY_MASK GENMASK(21, 18) /* Key Type used (KEY_TYPE_*) */
+#define RXRING_CTRL_TRUNC BIT(31) /* Packet Truncated                 */
 
 /* Rx Buffer Formats
  *    Each Case listed above will indicate the format used, and each format will
@@ -408,7 +396,8 @@ struct tx_ring_done {
  * Endian) after any valid MSDU have been extracted. The header is followed by
  * the first invalid MSDU which will be truncated to 64 bytes.
  */
-enum { /* What is in Rx Buffer and why it was delivered */
+/* What is in Rx Buffer and why it was delivered */
+enum {
 	/* Data for Assoc Clients in Run State on Channel [Fmt1]              */
 	RXRING_CASE_FAST_DATA,
 	RXRING_CASE_FAST_BAD_AMSDU, /* Fast Data with bad AMSDU Header [Fmt2] */
@@ -418,50 +407,51 @@ enum { /* What is in Rx Buffer and why it was delivered */
 	RXRING_CASE_SLOW_NORUN,
 	/* Data for filtered Multicast groups [Fmt0]                          */
 	RXRING_CASE_SLOW_MCAST,
-	RXRING_CASE_SLOW_BAD_STA,   /* Data for Unassoc Clients [Fmt0]        */
-	RXRING_CASE_SLOW_BAD_MIC,   /* Decrypt failure [Fmt0]                 */
-	RXRING_CASE_SLOW_BAD_PN,    /* Decrypt PN replay [Fmt0]               */
-	RXRING_CASE_SLOW_MGMT,      /* Mgmt traffic to this AP or Bcast [Fmt0]*/
-	RXRING_CASE_SLOW_PROMISC,   /* Packets captured promiscuously [Fmt0]  */
-	RXRING_CASE_SLOW_DEL_DONE,  /* Client has been deleted [N/A]          */
-	RXRING_CASE_DROP,           /* Buffer returned to Host [N/A]          */
+	RXRING_CASE_SLOW_BAD_STA, /* Data for Unassoc Clients [Fmt0]        */
+	RXRING_CASE_SLOW_BAD_MIC, /* Decrypt failure [Fmt0]                 */
+	RXRING_CASE_SLOW_BAD_PN, /* Decrypt PN replay [Fmt0]               */
+	RXRING_CASE_SLOW_MGMT, /* Mgmt traffic to this AP or Bcast [Fmt0]*/
+	RXRING_CASE_SLOW_PROMISC, /* Packets captured promiscuously [Fmt0]  */
+	RXRING_CASE_SLOW_DEL_DONE, /* Client has been deleted [N/A]          */
+	RXRING_CASE_DROP, /* Buffer returned to Host [N/A]          */
 };
 
-enum { /* Type of Key */
-	KEY_TYPE_NONE,      /* Bypass (never stored in real keys)     */
-	KEY_TYPE_WEP40,     /* WEP with  40 bit key + 24 bit IV =  64 */
-	KEY_TYPE_WEP104,    /* WEP with 104 bit key + 24 bit IV = 128 */
-	KEY_TYPE_TKIP,      /* TKIP                                   */
-	KEY_TYPE_CCMP128,   /* CCMP with 128 bit Key                  */
-	KEY_TYPE_CCMP256,   /* CCMP with 256 bit Key + 16 byte MIC    */
-	KEY_TYPE_WAPI,      /* WAPI                                   */
-	KEY_TYPE_UNKNOWN,   /* Not known what key was used (Rx Only)  */
-	KEY_TYPE_GCMP128,   /* GCMP with 128 bit Key                  */
-	KEY_TYPE_GCMP256,   /* GCMP with 256 bit Key + 16 byte MIC    */
+/* Type of Key */
+enum {
+	KEY_TYPE_NONE, /* Bypass (never stored in real keys)     */
+	KEY_TYPE_WEP40, /* WEP with  40 bit key + 24 bit IV =  64 */
+	KEY_TYPE_WEP104, /* WEP with 104 bit key + 24 bit IV = 128 */
+	KEY_TYPE_TKIP, /* TKIP                                   */
+	KEY_TYPE_CCMP128, /* CCMP with 128 bit Key                  */
+	KEY_TYPE_CCMP256, /* CCMP with 256 bit Key + 16 byte MIC    */
+	KEY_TYPE_WAPI, /* WAPI                                   */
+	KEY_TYPE_UNKNOWN, /* Not known what key was used (Rx Only)  */
+	KEY_TYPE_GCMP128, /* GCMP with 128 bit Key                  */
+	KEY_TYPE_GCMP256, /* GCMP with 256 bit Key + 16 byte MIC    */
 };
 
-#define RXINFO_RSSI_X           GENMASK(31, 24)
-#define RXINFO_HT_SIG1          GENMASK(23, 0)
-#define RXINFO_HT_SIG2          GENMASK(17, 0)
-#define RXINFO_RATE             GENMASK(31, 24)
-#define RXINFO_NF_A             GENMASK(23, 12)
-#define RXINFO_NF_B             GENMASK(11, 0)
-#define RXINFO_NF_C             GENMASK(23, 12)
-#define RXINFO_NF_D             GENMASK(11, 0)
-#define RXINFO_PARAM            GENMASK(23, 0)
+#define RXINFO_RSSI_X GENMASK(31, 24)
+#define RXINFO_HT_SIG1 GENMASK(23, 0)
+#define RXINFO_HT_SIG2 GENMASK(17, 0)
+#define RXINFO_RATE GENMASK(31, 24)
+#define RXINFO_NF_A GENMASK(23, 12)
+#define RXINFO_NF_B GENMASK(11, 0)
+#define RXINFO_NF_C GENMASK(23, 12)
+#define RXINFO_NF_D GENMASK(11, 0)
+#define RXINFO_PARAM GENMASK(23, 0)
 
 /* Fields of rx_info.param */
-#define RXINFO_PARAM_FORMAT     GENMASK(5, 3)
+#define RXINFO_PARAM_FORMAT GENMASK(5, 3)
 
 /* Fields of the HT-SIG/VHT-SIG-A words in rx_info */
-#define HT_SIG1_MCS             GENMASK(5, 0)
-#define HT_SIG1_CBW             BIT(7)
-#define HT_SIG2_SGI             BIT(7)
-#define VHT_SIG1_BW             GENMASK(1, 0)
-#define VHT_SIG1_STBC           BIT(3)
-#define VHT_SIG1_NSS            GENMASK(12, 10)
-#define VHT_SIG2_SGI            BIT(0)
-#define VHT_SIG2_MCS            GENMASK(7, 4)
+#define HT_SIG1_MCS GENMASK(5, 0)
+#define HT_SIG1_CBW BIT(7)
+#define HT_SIG2_SGI BIT(7)
+#define VHT_SIG1_BW GENMASK(1, 0)
+#define VHT_SIG1_STBC BIT(3)
+#define VHT_SIG1_NSS GENMASK(12, 10)
+#define VHT_SIG2_SGI BIT(0)
+#define VHT_SIG2_MCS GENMASK(7, 4)
 
 struct rx_info { /* HW Rx buffer */
 	__le32 reserved0[2];
@@ -485,34 +475,34 @@ struct pcie_rx_desc_ndp { /* ToNIC Rx Empty Buffer Ring Entry */
 
 struct rx_ring_done { /* FromNIC Rx Done Ring Entry */
 	__le32 user; /* Value returned to Host when done   */
-	__le32 tsf;  /* Rx Radio Timestamp from MAC        */
+	__le32 tsf; /* Rx Radio Timestamp from MAC        */
 	__le32 ctrl; /* Bit fields (RXRING_CTRL_*)         */
 } __packed;
 
 struct pcie_desc_data_ndp {
-	dma_addr_t pphys_tx_ring;         /* ptr to first TX desc (phys.)    */
-	struct pcie_tx_desc_ndp *ptx_ring;/* ptr to first TX desc (virt.)    */
-	dma_addr_t pphys_rx_ring;         /* ptr to first RX desc (phys.)    */
-	struct pcie_rx_desc_ndp *prx_ring;/* ptr to first RX desc (virt.)    */
-	u32 wcb_base;                     /* FW base offset for registers    */
-	u32 rx_buf_size;                  /* length of the RX buffers        */
-	u32 tx_sent_tail;                 /* index to the TX desc FW used    */
-	u32 tx_sent_head;                 /* index to next TX desc to be used*/
-	u32 tx_done_tail;                 /* index to Tx Done queue tail     */
+	dma_addr_t pphys_tx_ring; /* ptr to first TX desc (phys.)    */
+	struct pcie_tx_desc_ndp *ptx_ring; /* ptr to first TX desc (virt.)    */
+	dma_addr_t pphys_rx_ring; /* ptr to first RX desc (phys.)    */
+	struct pcie_rx_desc_ndp *prx_ring; /* ptr to first RX desc (virt.)    */
+	u32 wcb_base; /* FW base offset for registers    */
+	u32 rx_buf_size; /* length of the RX buffers        */
+	u32 tx_sent_tail; /* index to the TX desc FW used    */
+	u32 tx_sent_head; /* index to next TX desc to be used*/
+	u32 tx_done_tail; /* index to Tx Done queue tail     */
 	/* keept the skb owned by fw */
 	dma_addr_t pphys_tx_buflist[MAX_TX_RING_SEND_SIZE];
 	struct sk_buff *tx_vbuflist[MAX_TX_RING_SEND_SIZE];
 	u16 tx_buflen[MAX_TX_RING_SEND_SIZE]; /* mapped length of the skb */
 	/* mac80211 already has the status of the skb */
 	DECLARE_BITMAP(tx_status_sent, MAX_TX_RING_SEND_SIZE);
-	u32 tx_vbuflist_idx;              /* idx to empty slot in tx_vbuflist*/
+	u32 tx_vbuflist_idx; /* idx to empty slot in tx_vbuflist*/
 	struct page *rx_vbuflist[MAX_NUM_RX_DESC];
 	struct tx_ring_done *ptx_ring_done;
 	dma_addr_t pphys_tx_ring_done; /* ptr to first TX done desc (phys.)  */
 	struct rx_ring_done *prx_ring_done;
 	dma_addr_t pphys_rx_ring_done; /* ptr to first RX done desc (phys.)  */
-	dma_addr_t pphys_acnt_ring;    /* ptr to first account record (phys.)*/
-	u8 *pacnt_ring;                /* ptr to first accounting record     */
+	dma_addr_t pphys_acnt_ring; /* ptr to first account record (phys.)*/
+	u8 *pacnt_ring; /* ptr to first accounting record     */
 	u32 tx_desc_busy_cnt;
 	u8 *pacnt_buf;
 	u32 acnt_ring_size;
@@ -535,42 +525,41 @@ struct ndp_rx_counter {
 };
 
 /* KF2 - 88W8997 */
-#define PCIE_MAX_TXRX_BD                0x20
+#define PCIE_MAX_TXRX_BD 0x20
 /* PCIE read data pointer for queue 0 and 1 */
-#define PCIE_RD_DATA_PTR_Q0_Q1          0xC1A4  /* 0x8000C1A4          */
+#define PCIE_RD_DATA_PTR_Q0_Q1 0xC1A4 /* 0x8000C1A4          */
 /* PCIE read data pointer for queue 2 and 3 */
-#define PCIE_RD_DATA_PTR_Q2_Q3          0xC1A8  /* 0x8000C1A8          */
+#define PCIE_RD_DATA_PTR_Q2_Q3 0xC1A8 /* 0x8000C1A8          */
 /* PCIE write data pointer for queue 0 and 1 */
-#define PCIE_WR_DATA_PTR_Q0_Q1          0xC174  /* 0x8000C174          */
+#define PCIE_WR_DATA_PTR_Q0_Q1 0xC174 /* 0x8000C174          */
 /* PCIE write data pointer for queue 2 and 3 */
-#define PCIE_WR_DATA_PTR_Q2_Q3          0xC178  /* 0x8000C178          */
+#define PCIE_WR_DATA_PTR_Q2_Q3 0xC178 /* 0x8000C178          */
 
 /* TX buffer description read pointer */
-#define REG_TXBD_RDPTR                  PCIE_RD_DATA_PTR_Q0_Q1
+#define REG_TXBD_RDPTR PCIE_RD_DATA_PTR_Q0_Q1
 /* TX buffer description write pointer */
-#define REG_TXBD_WRPTR                  PCIE_WR_DATA_PTR_Q0_Q1
+#define REG_TXBD_WRPTR PCIE_WR_DATA_PTR_Q0_Q1
 
-#define PCIE_TX_START_PTR               16
+#define PCIE_TX_START_PTR 16
 
-#define PCIE_TXBD_MASK                  0x0FFF0000
-#define PCIE_TXBD_WRAP_MASK             0x1FFF0000
+#define PCIE_TXBD_MASK 0x0FFF0000
+#define PCIE_TXBD_WRAP_MASK 0x1FFF0000
 
-#define PCIE_BD_FLAG_RX_ROLLOVER_IND    BIT(12)
-#define PCIE_BD_FLAG_TX_START_PTR       BIT(16)
-#define PCIE_BD_FLAG_TX_ROLLOVER_IND    BIT(28)
-#define PCIE_BD_FLAG_TX2_START_PTR      BIT(0)
-#define PCIE_BD_FLAG_TX2_ROLLOVER_IND   BIT(12)
+#define PCIE_BD_FLAG_RX_ROLLOVER_IND BIT(12)
+#define PCIE_BD_FLAG_TX_START_PTR BIT(16)
+#define PCIE_BD_FLAG_TX_ROLLOVER_IND BIT(28)
+#define PCIE_BD_FLAG_TX2_START_PTR BIT(0)
+#define PCIE_BD_FLAG_TX2_ROLLOVER_IND BIT(12)
 
-#define PCIE_BD_FLAG_FIRST_DESC         BIT(0)
-#define PCIE_BD_FLAG_LAST_DESC          BIT(1)
+#define PCIE_BD_FLAG_FIRST_DESC BIT(0)
+#define PCIE_BD_FLAG_LAST_DESC BIT(1)
 
-#define PCIE_TX_WCB_FLAGS_DONT_ENCRYPT  0x00000001
-#define PCIE_TX_WCB_FLAGS_NO_CCK_RATE   0x00000002
+#define PCIE_TX_WCB_FLAGS_DONT_ENCRYPT 0x00000001
+#define PCIE_TX_WCB_FLAGS_NO_CCK_RATE 0x00000002
 
-#define PCIE_TXBD_NOT_FULL(wrptr, rdptr) \
-	(((wrptr & PCIE_TXBD_MASK) != (rdptr & PCIE_TXBD_MASK)) \
-	 || ((wrptr & PCIE_BD_FLAG_TX_ROLLOVER_IND) ==          \
-	     (rdptr & PCIE_BD_FLAG_TX_ROLLOVER_IND)))
+#define PCIE_TXBD_NOT_FULL(wrptr, rdptr)                           \
+	(((wrptr & PCIE_TXBD_MASK) != (rdptr & PCIE_TXBD_MASK)) || \
+	 ((wrptr & PCIE_BD_FLAG_TX_ROLLOVER_IND) == (rdptr & PCIE_BD_FLAG_TX_ROLLOVER_IND)))
 
 struct pcie_data_buf {
 	/* Buffer descriptor flags */
@@ -600,7 +589,7 @@ struct pcie_priv {
 	struct sk_buff_head txq[PCIE_NUM_OF_DESC_DATA];
 
 	spinlock_t int_mask_lock ____cacheline_aligned_in_smp;
-	struct work_struct tx_work;      /* on system_bh_wq */
+	struct work_struct tx_work; /* on system_bh_wq */
 	struct work_struct tx_done_work; /* on system_bh_wq */
 	/* NAPI */
 	struct net_device *napi_dev;
@@ -609,7 +598,7 @@ struct pcie_priv {
 	unsigned int tx_head_room;
 	u32 txq_limit;
 	u32 txq_wake_threshold;
-	u32 tx_inflight_max;   /* 88W8964: frames handed to the firmware */
+	u32 tx_inflight_max; /* 88W8964: frames handed to the firmware */
 	u32 tx_inflight_multi; /* the same while serving several stations */
 	/* Only compared, never dereferenced: the station last pulled from,
 	 * and when the one before it was a different station.
@@ -666,99 +655,98 @@ static inline struct mwl_priv *pcie_mwl_priv(struct pcie_priv *pcie_priv)
 	return container_of((void *)pcie_priv, struct mwl_priv, hif_data);
 }
 
-enum { /* Definition of accounting record codes */
-	ACNT_CODE_BUSY = 0,   /* Marked busy until filled in                  */
-	ACNT_CODE_WRAP,       /* Used to pad when wrapping                    */
-	ACNT_CODE_DROP,       /* Count of dropped records                     */
+/* Definition of accounting record codes */
+enum {
+	ACNT_CODE_BUSY = 0, /* Marked busy until filled in                  */
+	ACNT_CODE_WRAP, /* Used to pad when wrapping                    */
+	ACNT_CODE_DROP, /* Count of dropped records                     */
 	ACNT_CODE_TX_ENQUEUE, /* TXINFO when added to TCQ (acnt_tx_s)         */
-	ACNT_CODE_RX_PPDU,    /* RXINFO for each PPDu (acnt_rx_s)             */
-	ACNT_CODE_TX_FLUSH,   /* Flush Tx Queue                               */
-	ACNT_CODE_RX_RESET,   /* Channel Change / Rx Reset                    */
-	ACNT_CODE_TX_RESET,   /* TCQ reset                                    */
-	ACNT_CODE_QUOTE_LEVEL,/* Quota Level changes                          */
-	ACNT_CODE_TX_DONE,    /* Tx status when done                          */
-	ACNT_CODE_RA_STATS,   /* rateinfo PER (acnt_ra_s)                     */
-	ACNT_CODE_BA_STATS,   /* BA stats (acnt_ba_s)                         */
-	ACNT_CODE_BF_MIMO_CTRL,/* BF Mimo Ctrl Field Log (acnt_bf_mimo_ctrl_s)*/
+	ACNT_CODE_RX_PPDU, /* RXINFO for each PPDu (acnt_rx_s)             */
+	ACNT_CODE_TX_FLUSH, /* Flush Tx Queue                               */
+	ACNT_CODE_RX_RESET, /* Channel Change / Rx Reset                    */
+	ACNT_CODE_TX_RESET, /* TCQ reset                                    */
+	ACNT_CODE_QUOTE_LEVEL, /* Quota Level changes                          */
+	ACNT_CODE_TX_DONE, /* Tx status when done                          */
+	ACNT_CODE_RA_STATS, /* rateinfo PER (acnt_ra_s)                     */
+	ACNT_CODE_BA_STATS, /* BA stats (acnt_ba_s)                         */
+	ACNT_CODE_BF_MIMO_CTRL, /* BF Mimo Ctrl Field Log (acnt_bf_mimo_ctrl_s)*/
 };
 
 struct acnt_s { /* Common header of every Accounting Record */
-	__le16 code;          /* Unique code for each type                    */
-	u8 len;               /* Length in DWORDS, including header           */
-	u8 pad;               /* Alignment for generic, but specific can reuse*/
+	__le16 code; /* Unique code for each type                    */
+	u8 len; /* Length in DWORDS, including header           */
+	u8 pad; /* Alignment for generic, but specific can reuse*/
 } __packed;
 
 struct acnt_tx_s { /* Accounting Record For Tx (at Enqueue time) */
-	__le16 code;          /* Unique code for each type                    */
-	u8 len;               /* Length in DWORDS, including header           */
-	u8 tcq;               /* Which TCQ was used                           */
-	__le32 tsf;           /* Timestamp for Entry (when len>1)             */
-	__le64 bitmap;        /* Map of SeqNr when AMPDU                      */
-	__le16 air_time;      /* Air Time used by PPDU                        */
-	__le16 npkts;         /* Number of Descriptors sent (AMPDU&AMSDU)     */
-	__le16 qid;           /* Transmit Queue ID                            */
-	__le16 latency;       /* Latency of oldest frame in AMPDU (128us)     */
-	__le16 rate1;         /* Rate Code for sending data                   */
-	__le16 rate2;         /* Rate Code for sending RTS/CTS protection     */
-	u8 rate_tbl_index;    /* Rate table index for this TxInfo rate        */
-	u8 type;              /* SU:0 or MU:1                                 */
-	u8 pad[1];            /* Unused                                       */
-	u8 retries;           /* Number of retries of oldest frame in AMPDU   */
-	__le32 tx_cnt;        /* No. of pkt sent                              */
-	struct tx_info tx_info;/* Transmit parameters used for 1st MPDU/AMPDU */
-	struct pcie_dma_data hdr;/* Dot11 header used for 1st MPDU in AMPDU   */
-	u8 payload[];        /* Variable Payload by use case                 */
+	__le16 code; /* Unique code for each type                    */
+	u8 len; /* Length in DWORDS, including header           */
+	u8 tcq; /* Which TCQ was used                           */
+	__le32 tsf; /* Timestamp for Entry (when len>1)             */
+	__le64 bitmap; /* Map of SeqNr when AMPDU                      */
+	__le16 air_time; /* Air Time used by PPDU                        */
+	__le16 npkts; /* Number of Descriptors sent (AMPDU&AMSDU)     */
+	__le16 qid; /* Transmit Queue ID                            */
+	__le16 latency; /* Latency of oldest frame in AMPDU (128us)     */
+	__le16 rate1; /* Rate Code for sending data                   */
+	__le16 rate2; /* Rate Code for sending RTS/CTS protection     */
+	u8 rate_tbl_index; /* Rate table index for this TxInfo rate        */
+	u8 type; /* SU:0 or MU:1                                 */
+	u8 pad[1]; /* Unused                                       */
+	u8 retries; /* Number of retries of oldest frame in AMPDU   */
+	__le32 tx_cnt; /* No. of pkt sent                              */
+	struct tx_info tx_info; /* Transmit parameters used for 1st MPDU/AMPDU */
+	struct pcie_dma_data hdr; /* Dot11 header used for 1st MPDU in AMPDU   */
+	u8 payload[]; /* Variable Payload by use case                 */
 } __packed __aligned(2);
 
 struct acnt_rx_s { /* Accounting Record for Rx PPDU */
-	__le16 code;          /* Unique code for each type                    */
-	u8 len;               /* Length in DWORDS, including header           */
-	u8 flags;             /* Flags (ACNTRX_*)                             */
-	__le32 tsf;           /* Timestamp for Entry (when len>1)             */
-	__le64 bitmap;        /* Map of SeqNr when AMPDU                      */
-	__le16 air_time;      /* Air Time used by PPDU (no CSMA overhead)     */
-	__le16 rate;          /* Rate Code for receiving data                 */
-	struct rx_info rx_info;/* Receive parameters from 1st valid MPDU/AMPDU*/
+	__le16 code; /* Unique code for each type                    */
+	u8 len; /* Length in DWORDS, including header           */
+	u8 flags; /* Flags (ACNTRX_*)                             */
+	__le32 tsf; /* Timestamp for Entry (when len>1)             */
+	__le64 bitmap; /* Map of SeqNr when AMPDU                      */
+	__le16 air_time; /* Air Time used by PPDU (no CSMA overhead)     */
+	__le16 rate; /* Rate Code for receiving data                 */
+	struct rx_info rx_info; /* Receive parameters from 1st valid MPDU/AMPDU*/
 } __packed;
 
 struct acnt_ra_s { /* Accounting Record w/ rateinfo PER */
-	__le16 code;          /* Unique code for each type                    */
-	u8 len;               /* Length in DWORDS, including header           */
-	u8 per;               /* PER for this rateinfo                        */
-	__le32 tsf;           /* Timestamp for Entry (when len>1)             */
-	__le16 stn_id;        /* sta index this rateinfo is tied to           */
-	u8 type;              /* SU:0 or MU:1                                 */
-	u8 rate_tbl_index;    /* ratetbl index                                */
-	__le32 rate_info;     /* rateinfo for this ratetbl index              */
-	__le32 tx_attempt_cnt;/* Total tx pkt during rate adapt interval      */
+	__le16 code; /* Unique code for each type                    */
+	u8 len; /* Length in DWORDS, including header           */
+	u8 per; /* PER for this rateinfo                        */
+	__le32 tsf; /* Timestamp for Entry (when len>1)             */
+	__le16 stn_id; /* sta index this rateinfo is tied to           */
+	u8 type; /* SU:0 or MU:1                                 */
+	u8 rate_tbl_index; /* ratetbl index                                */
+	__le32 rate_info; /* rateinfo for this ratetbl index              */
+	__le32 tx_attempt_cnt; /* Total tx pkt during rate adapt interval      */
 } __packed;
 
 struct acnt_ba_s { /* Accounting Record w/ rateinfo PER */
-	__le16 code;          /* Unique code for each type                    */
-	u8 len;               /* Length in DWORDS, including header           */
-	u8 ba_hole;           /* Total missing pkt in a BA                    */
-	__le32 tsf;           /* Timestamp for Entry (when len>1)             */
-	__le16 stnid;         /* sta index for this BA                        */
-	u8 no_ba;             /* No BA received                               */
-	u8 ba_expected;       /* Total expected pkt to be BA'd                */
-	u8 type;              /* SU:0 or MU:1                                 */
-	u8 pad[3];            /* Unused                                       */
+	__le16 code; /* Unique code for each type                    */
+	u8 len; /* Length in DWORDS, including header           */
+	u8 ba_hole; /* Total missing pkt in a BA                    */
+	__le32 tsf; /* Timestamp for Entry (when len>1)             */
+	__le16 stnid; /* sta index for this BA                        */
+	u8 no_ba; /* No BA received                               */
+	u8 ba_expected; /* Total expected pkt to be BA'd                */
+	u8 type; /* SU:0 or MU:1                                 */
+	u8 pad[3]; /* Unused                                       */
 } __packed;
 
-struct acnt_bf_mimo_ctrl_s {/* Accounting Record w/ BF MIMO Control Field Data*/
-	__le16 code;          /* Unique code for each type                    */
-	u8 len;               /* Length in DWORDS, including header           */
-	u8 type;              /* SU:0, MU:1                                   */
-	__le32 tsf;           /* Timestamp for Entry (when len>1)             */
-	u8 rec_mac[6];        /* Received Packet Source MAC Address           */
-	__le16 pad;           /* Padding                                      */
-	__le32 mimo_ctrl;     /* BF MIMO Control Field Data                   */
-	__le64 comp_bf_rep;   /* First 8 bytes of Compressed BF Report        */
+struct acnt_bf_mimo_ctrl_s { /* Accounting Record w/ BF MIMO Control Field Data*/
+	__le16 code; /* Unique code for each type                    */
+	u8 len; /* Length in DWORDS, including header           */
+	u8 type; /* SU:0, MU:1                                   */
+	__le32 tsf; /* Timestamp for Entry (when len>1)             */
+	u8 rec_mac[6]; /* Received Packet Source MAC Address           */
+	__le16 pad; /* Padding                                      */
+	__le32 mimo_ctrl; /* BF MIMO Control Field Data                   */
+	__le64 comp_bf_rep; /* First 8 bytes of Compressed BF Report        */
 } __packed;
 
-static inline int pcie_tx_add_dma_header(struct mwl_priv *priv,
-					 struct sk_buff *skb,
-					 int head_pad,
+static inline int pcie_tx_add_dma_header(struct mwl_priv *priv, struct sk_buff *skb, int head_pad,
 					 int tail_pad)
 {
 	struct ieee80211_hdr *wh;
@@ -768,9 +756,8 @@ static inline int pcie_tx_add_dma_header(struct mwl_priv *priv,
 	int needed_room;
 	struct pcie_dma_data *dma_data;
 
-	dma_hdrlen = (priv->chip_type == MWL8997) ?
-		sizeof(struct pcie_pfu_dma_data) :
-		sizeof(struct pcie_dma_data);
+	dma_hdrlen = (priv->chip_type == MWL8997) ? sizeof(struct pcie_pfu_dma_data) :
+						    sizeof(struct pcie_dma_data);
 
 	/* Add a firmware DMA header; the firmware requires that we
 	 * present a 2-byte payload length followed by a 4-address
@@ -786,8 +773,8 @@ static inline int pcie_tx_add_dma_header(struct mwl_priv *priv,
 	if (hdrlen != reqd_hdrlen) {
 		needed_room = reqd_hdrlen - hdrlen;
 		if (skb_headroom(skb) < needed_room) {
-			wiphy_debug(priv->hw->wiphy, "headroom is short: %d %d",
-				    skb_headroom(skb), needed_room);
+			wiphy_debug(priv->hw->wiphy, "headroom is short: %d %d", skb_headroom(skb),
+				    needed_room);
 			if (skb_cow(skb, needed_room))
 				return -ENOMEM;
 			/* skb_cow() may have moved the data. */
@@ -808,22 +795,19 @@ static inline int pcie_tx_add_dma_header(struct mwl_priv *priv,
 		memmove(&dma_data->wh, wh, hdrlen);
 
 	if (hdrlen != sizeof(dma_data->wh))
-		memset((u8 *)&dma_data->wh + hdrlen, 0,
-		       sizeof(dma_data->wh) - hdrlen);
+		memset((u8 *)&dma_data->wh + hdrlen, 0, sizeof(dma_data->wh) - hdrlen);
 
 	/* Firmware length is the length of the fully formed "802.11
 	 * payload".  That is, everything except for the 802.11 header.
 	 * This includes all crypto material including the MIC.
 	 */
-	dma_data->fwlen =
-		cpu_to_le16(skb->len - dma_hdrlen + tail_pad);
+	dma_data->fwlen = cpu_to_le16(skb->len - dma_hdrlen + tail_pad);
 
 	return 0;
 }
 
-static inline int pcie_tx_encapsulate_frame(struct mwl_priv *priv,
-					     struct sk_buff *skb,
-					     struct ieee80211_key_conf *k_conf)
+static inline int pcie_tx_encapsulate_frame(struct mwl_priv *priv, struct sk_buff *skb,
+					    struct ieee80211_key_conf *k_conf)
 {
 	struct ieee80211_hdr *wh = (struct ieee80211_hdr *)skb->data;
 	int head_pad = 0;
@@ -893,29 +877,22 @@ static inline void pcie_tx_prepare_info(struct mwl_priv *priv, u32 rate,
 
 		info->status.rates[0].idx = rate_id;
 		if (format == TX_RATE_FORMAT_LEGACY) {
-			if (priv->hw->conf.chandef.chan->hw_value >
-			    BAND_24_CHANNEL_NUM) {
+			if (priv->hw->conf.chandef.chan->hw_value > BAND_24_CHANNEL_NUM) {
 				info->status.rates[0].idx -= 5;
 			}
 		}
 		if (format == TX_RATE_FORMAT_11N)
-			info->status.rates[0].flags |=
-				IEEE80211_TX_RC_MCS;
+			info->status.rates[0].flags |= IEEE80211_TX_RC_MCS;
 		if (format == TX_RATE_FORMAT_11AC)
-			info->status.rates[0].flags |=
-				IEEE80211_TX_RC_VHT_MCS;
+			info->status.rates[0].flags |= IEEE80211_TX_RC_VHT_MCS;
 		if (bandwidth == TX_RATE_BANDWIDTH_40)
-			info->status.rates[0].flags |=
-				IEEE80211_TX_RC_40_MHZ_WIDTH;
+			info->status.rates[0].flags |= IEEE80211_TX_RC_40_MHZ_WIDTH;
 		if (bandwidth == TX_RATE_BANDWIDTH_80)
-			info->status.rates[0].flags |=
-				IEEE80211_TX_RC_80_MHZ_WIDTH;
+			info->status.rates[0].flags |= IEEE80211_TX_RC_80_MHZ_WIDTH;
 		if (bandwidth == TX_RATE_BANDWIDTH_160)
-			info->status.rates[0].flags |=
-				IEEE80211_TX_RC_160_MHZ_WIDTH;
+			info->status.rates[0].flags |= IEEE80211_TX_RC_160_MHZ_WIDTH;
 		if (short_gi == TX_RATE_INFO_SHORT_GI)
-			info->status.rates[0].flags |=
-				IEEE80211_TX_RC_SHORT_GI;
+			info->status.rates[0].flags |= IEEE80211_TX_RC_SHORT_GI;
 		info->status.rates[0].count = 1;
 		info->status.rates[1].idx = -1;
 	}
@@ -948,9 +925,8 @@ static inline void pcie_tx_count_packet(struct ieee80211_sta *sta, u8 tid)
 	}
 }
 
-static inline void pcie_rx_prepare_status(struct mwl_priv *priv, u16 format,
-					  u16 nss, u16 bw, u16 gi, u16 rate,
-					  struct ieee80211_rx_status *status)
+static inline void pcie_rx_prepare_status(struct mwl_priv *priv, u16 format, u16 nss, u16 bw,
+					  u16 gi, u16 rate, struct ieee80211_rx_status *status)
 {
 #ifdef RX_ENC_FLAG_STBC_SHIFT
 	switch (format) {
@@ -1001,15 +977,12 @@ static inline void pcie_rx_prepare_status(struct mwl_priv *priv, u16 format,
 #endif
 	status->rate_idx = rate;
 
-	if (priv->hw->conf.chandef.chan->hw_value >
-	    BAND_24_CHANNEL_NUM) {
+	if (priv->hw->conf.chandef.chan->hw_value > BAND_24_CHANNEL_NUM) {
 		status->band = NL80211_BAND_5GHZ;
 #ifdef RX_ENC_FLAG_STBC_SHIFT
-		if ((!(status->encoding == RX_ENC_HT)) &&
-		    (!(status->encoding == RX_ENC_VHT))) {
+		if ((!(status->encoding == RX_ENC_HT)) && (!(status->encoding == RX_ENC_VHT))) {
 #else
-		if ((!(status->flag & RX_FLAG_HT)) &&
-		    (!(status->flag & RX_FLAG_VHT))) {
+		if ((!(status->flag & RX_FLAG_HT)) && (!(status->flag & RX_FLAG_VHT))) {
 #endif
 			status->rate_idx -= 5;
 			if (status->rate_idx >= BAND_50_RATE_NUM)
@@ -1018,11 +991,9 @@ static inline void pcie_rx_prepare_status(struct mwl_priv *priv, u16 format,
 	} else {
 		status->band = NL80211_BAND_2GHZ;
 #ifdef RX_ENC_FLAG_STBC_SHIFT
-		if ((!(status->encoding == RX_ENC_HT)) &&
-		    (!(status->encoding == RX_ENC_VHT))) {
+		if ((!(status->encoding == RX_ENC_HT)) && (!(status->encoding == RX_ENC_VHT))) {
 #else
-		if ((!(status->flag & RX_FLAG_HT)) &&
-		    (!(status->flag & RX_FLAG_VHT))) {
+		if ((!(status->flag & RX_FLAG_HT)) && (!(status->flag & RX_FLAG_VHT))) {
 #endif
 			if (status->rate_idx >= BAND_24_RATE_NUM)
 				status->rate_idx = BAND_24_RATE_NUM - 1;
@@ -1046,8 +1017,8 @@ static inline bool pcie_rx_remove_dma_header(struct sk_buff *skb, __le16 qos)
 	if (hdrlen != sizeof(dma_data->wh)) {
 		/* Adding qos to a nullfunc frame causes problems. */
 		if (ieee80211_is_data_qos(dma_data->wh.frame_control)) {
-			memmove(dma_data->data - hdrlen,
-				&dma_data->wh, hdrlen - IEEE80211_QOS_CTL_LEN);
+			memmove(dma_data->data - hdrlen, &dma_data->wh,
+				hdrlen - IEEE80211_QOS_CTL_LEN);
 			*((__le16 *)(dma_data->data - IEEE80211_QOS_CTL_LEN)) = qos;
 		} else {
 			memmove(dma_data->data - hdrlen, &dma_data->wh, hdrlen);
@@ -1084,15 +1055,13 @@ static inline struct page_pool *pcie_rx_create_page_pool(struct pcie_priv *pcie_
 	return page_pool_create(&pp_params);
 }
 
-static inline dma_addr_t pcie_rx_page_dma(struct page_pool *pool,
-					  struct page *page)
+static inline dma_addr_t pcie_rx_page_dma(struct page_pool *pool, struct page *page)
 {
 	return page_pool_get_dma_addr(page) + pool->p.offset;
 }
 
 /* Turn a received page into an skb whose data starts at the DMA buffer. */
-static inline struct sk_buff *pcie_rx_build_skb(struct page_pool *pool,
-						struct page *page)
+static inline struct sk_buff *pcie_rx_build_skb(struct page_pool *pool, struct page *page)
 {
 	struct sk_buff *skb;
 
@@ -1117,22 +1086,18 @@ static inline void pcie_schedule_tx(struct pcie_priv *pcie_priv)
 /* Poll the TX done ring of the 88W8964 again in tx_poll_us. */
 static inline void pcie_arm_tx_poll(struct pcie_priv *pcie_priv)
 {
-	if (pcie_priv->tx_poll_us &&
-	    !hrtimer_active(&pcie_priv->tx_poll_timer))
-		hrtimer_start(&pcie_priv->tx_poll_timer,
-			      us_to_ktime(pcie_priv->tx_poll_us),
+	if (pcie_priv->tx_poll_us && !hrtimer_active(&pcie_priv->tx_poll_timer))
+		hrtimer_start(&pcie_priv->tx_poll_timer, us_to_ktime(pcie_priv->tx_poll_us),
 			      HRTIMER_MODE_REL);
 }
 
-static inline void pcie_mask_int(struct pcie_priv *pcie_priv,
-				 u32 mask_bit, bool set)
+static inline void pcie_mask_int(struct pcie_priv *pcie_priv, u32 mask_bit, bool set)
 {
 	void __iomem *int_status_mask;
 	u32 status;
 
 	guard(spinlock_irqsave)(&pcie_priv->int_mask_lock);
-	int_status_mask = pcie_priv->iobase1 +
-		MACREG_REG_A2H_INTERRUPT_STATUS_MASK;
+	int_status_mask = pcie_priv->iobase1 + MACREG_REG_A2H_INTERRUPT_STATUS_MASK;
 	status = readl(int_status_mask);
 	if (set)
 		writel((status | mask_bit), int_status_mask);

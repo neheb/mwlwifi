@@ -30,13 +30,9 @@ static inline int mwl_thermal_register(struct mwl_priv *priv)
 	return 0;
 }
 
-static inline void mwl_thermal_unregister(struct mwl_priv *priv)
-{
-}
+static inline void mwl_thermal_unregister(struct mwl_priv *priv) {}
 
-static inline void mwl_thermal_set_throttling(struct mwl_priv *priv)
-{
-}
+static inline void mwl_thermal_set_throttling(struct mwl_priv *priv) {}
 #endif
 
 #endif /* _THERMAL_H_ */

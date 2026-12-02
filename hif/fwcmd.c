@@ -27,7 +27,7 @@
 #include "hif/fwcmd.h"
 #include "hif/hif-ops.h"
 
-#define MAX_WAIT_GET_HW_SPECS_ITERATONS         3
+#define MAX_WAIT_GET_HW_SPECS_ITERATONS 3
 
 struct cmd_header {
 	__le16 command;
@@ -114,8 +114,7 @@ char *mwl_fwcmd_get_cmd_string(unsigned short cmd)
 	return "unknown";
 }
 
-static int mwl_fwcmd_802_11_radio_control(struct mwl_priv *priv,
-					  bool enable, bool force)
+static int mwl_fwcmd_802_11_radio_control(struct mwl_priv *priv, bool enable, bool force)
 {
 	struct hostcmd_cmd_802_11_radio_control *pcmd = priv->pcmd_buf;
 
@@ -128,8 +127,8 @@ static int mwl_fwcmd_802_11_radio_control(struct mwl_priv *priv,
 	pcmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_802_11_RADIO_CONTROL);
 	pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
 	pcmd->action = cpu_to_le16(WL_SET);
-	pcmd->control = cpu_to_le16(priv->radio_short_preamble ?
-		WL_AUTO_PREAMBLE : WL_LONG_PREAMBLE);
+	pcmd->control =
+		cpu_to_le16(priv->radio_short_preamble ? WL_AUTO_PREAMBLE : WL_LONG_PREAMBLE);
 	pcmd->radio_on = cpu_to_le16(enable ? WL_ENABLE : WL_DISABLE);
 
 	if (mwl_hif_exec_cmd(priv->hw, HOSTCMD_CMD_802_11_RADIO_CONTROL))
@@ -140,8 +139,7 @@ static int mwl_fwcmd_802_11_radio_control(struct mwl_priv *priv,
 	return 0;
 }
 
-static int mwl_fwcmd_get_tx_powers(struct mwl_priv *priv, u16 *powlist,
-				   u8 action, u16 ch, u16 band,
+static int mwl_fwcmd_get_tx_powers(struct mwl_priv *priv, u16 *powlist, u8 action, u16 ch, u16 band,
 				   u16 width, u16 sub_ch)
 {
 	struct hostcmd_cmd_802_11_tx_power *pcmd = priv->pcmd_buf;
@@ -150,10 +148,8 @@ static int mwl_fwcmd_get_tx_powers(struct mwl_priv *priv, u16 *powlist,
 	guard(mutex)(&priv->fwcmd_mutex);
 
 	if (priv->chip_type == MWL8997) {
-		memset(pcmd, 0x00,
-		       sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
-		pcmd->cmd_hdr.len = cpu_to_le16(
-			sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
+		memset(pcmd, 0x00, sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
+		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
 	} else {
 		memset(pcmd, 0x00, sizeof(*pcmd));
 		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
@@ -174,8 +170,7 @@ static int mwl_fwcmd_get_tx_powers(struct mwl_priv *priv, u16 *powlist,
 	return 0;
 }
 
-static int mwl_fwcmd_set_tx_powers(struct mwl_priv *priv, u16 txpow[],
-				   u8 action, u16 ch, u16 band,
+static int mwl_fwcmd_set_tx_powers(struct mwl_priv *priv, u16 txpow[], u8 action, u16 ch, u16 band,
 				   u16 width, u16 sub_ch)
 {
 	struct hostcmd_cmd_802_11_tx_power *pcmd = priv->pcmd_buf;
@@ -184,10 +179,8 @@ static int mwl_fwcmd_set_tx_powers(struct mwl_priv *priv, u16 txpow[],
 	guard(mutex)(&priv->fwcmd_mutex);
 
 	if (priv->chip_type == MWL8997) {
-		memset(pcmd, 0x00,
-		       sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
-		pcmd->cmd_hdr.len = cpu_to_le16(
-			sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
+		memset(pcmd, 0x00, sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
+		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(struct hostcmd_cmd_802_11_tx_power_kf2));
 	} else {
 		memset(pcmd, 0x00, sizeof(*pcmd));
 		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
@@ -249,11 +242,9 @@ static bool mwl_fwcmd_ie_is_fw_generated(u8 id)
 	}
 }
 
-static void mwl_fwcmd_add_other_ie(struct beacon_info *beacon_info,
-				   const u8 *ie, u16 len)
+static void mwl_fwcmd_add_other_ie(struct beacon_info *beacon_info, const u8 *ie, u16 len)
 {
-	if (beacon_info->ie_other_len + len >
-	    sizeof(beacon_info->ie_list_other)) {
+	if (beacon_info->ie_other_len + len > sizeof(beacon_info->ie_list_other)) {
 		beacon_info->ie_other_dropped = true;
 		return;
 	}
@@ -262,8 +253,8 @@ static void mwl_fwcmd_add_other_ie(struct beacon_info *beacon_info,
 	beacon_info->ie_other_len += len;
 }
 
-static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
-				   struct mwl_vif *vif, void *beacon, int len)
+static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv, struct mwl_vif *vif, void *beacon,
+				   int len)
 {
 	struct ieee80211_mgmt *mgmt = beacon;
 	struct beacon_info *beacon_info;
@@ -306,19 +297,16 @@ static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
 			beacon_info->ie_country_ptr = (pos - 2);
 			break;
 		case WLAN_EID_SUPP_RATES:
-		case WLAN_EID_EXT_SUPP_RATES:
-			{
+		case WLAN_EID_EXT_SUPP_RATES: {
 			int idx, bi, oi;
 			u8 rate;
 
-			for (bi = 0; bi < SYSADPT_MAX_DATA_RATES_G;
-			     bi++) {
+			for (bi = 0; bi < SYSADPT_MAX_DATA_RATES_G; bi++) {
 				if (beacon_info->b_rate_set[bi] == 0)
 					break;
 			}
 
-			for (oi = 0; oi < SYSADPT_MAX_DATA_RATES_G;
-			     oi++) {
+			for (oi = 0; oi < SYSADPT_MAX_DATA_RATES_G; oi++) {
 				if (beacon_info->op_rate_set[oi] == 0)
 					break;
 			}
@@ -327,23 +315,20 @@ static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
 				rate = pos[idx];
 				if ((rate & 0x80) != 0) {
 					if (bi < SYSADPT_MAX_DATA_RATES_G)
-						beacon_info->b_rate_set[bi++]
-							= rate & 0x7f;
+						beacon_info->b_rate_set[bi++] = rate & 0x7f;
 					else {
 						elem_parse_failed = true;
 						break;
 					}
 				}
 				if (oi < SYSADPT_MAX_DATA_RATES_G)
-					beacon_info->op_rate_set[oi++] =
-						rate & 0x7f;
+					beacon_info->op_rate_set[oi++] = rate & 0x7f;
 				else {
 					elem_parse_failed = true;
 					break;
 				}
 			}
-			}
-			break;
+		} break;
 		case WLAN_EID_PWR_CONSTRAINT:
 			if (elen == 1)
 				beacon_info->power_constraint = *pos;
@@ -364,8 +349,7 @@ static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
 		case WLAN_EID_HT_OPERATION:
 		case WLAN_EID_OVERLAP_BSS_SCAN_PARAM:
 		case WLAN_EID_EXT_CAPABILITY:
-			if (elen + 2 > sizeof(beacon_info->ie_list_ht) -
-			    beacon_info->ie_ht_len) {
+			if (elen + 2 > sizeof(beacon_info->ie_list_ht) - beacon_info->ie_ht_len) {
 				elem_parse_failed = true;
 			} else {
 				beacon_info->ie_ht_len += elen + 2;
@@ -390,8 +374,7 @@ static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
 		case WLAN_EID_VHT_CAPABILITY:
 		case WLAN_EID_VHT_OPERATION:
 		case WLAN_EID_OPMODE_NOTIF:
-			if (elen + 2 > sizeof(beacon_info->ie_list_vht) -
-			    beacon_info->ie_vht_len) {
+			if (elen + 2 > sizeof(beacon_info->ie_list_vht) - beacon_info->ie_vht_len) {
 				elem_parse_failed = true;
 			} else {
 				beacon_info->ie_vht_len += elen + 2;
@@ -402,10 +385,8 @@ static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
 			}
 			break;
 		case WLAN_EID_VENDOR_SPECIFIC:
-			if (elen < 4 ||
-			    get_unaligned_be24(pos) != WLAN_OUI_MICROSOFT) {
-				mwl_fwcmd_add_other_ie(beacon_info, pos - 2,
-						       elen + 2);
+			if (elen < 4 || get_unaligned_be24(pos) != WLAN_OUI_MICROSOFT) {
+				mwl_fwcmd_add_other_ie(beacon_info, pos - 2, elen + 2);
 				break;
 			}
 
@@ -423,15 +404,13 @@ static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
 				beacon_info->ie_wsc_ptr = (pos - 2);
 				break;
 			default:
-				mwl_fwcmd_add_other_ie(beacon_info, pos - 2,
-						       elen + 2);
+				mwl_fwcmd_add_other_ie(beacon_info, pos - 2, elen + 2);
 				break;
 			}
 			break;
 		default:
 			if (!mwl_fwcmd_ie_is_fw_generated(id))
-				mwl_fwcmd_add_other_ie(beacon_info, pos - 2,
-						       elen + 2);
+				mwl_fwcmd_add_other_ie(beacon_info, pos - 2, elen + 2);
 			break;
 		}
 
@@ -446,8 +425,8 @@ static void mwl_fwcmd_parse_beacon(struct mwl_priv *priv,
 	}
 }
 
-static bool mwl_fwcmd_append_ie(struct hostcmd_cmd_set_ies *pcmd, u16 *len,
-				const u8 *ie, u16 ie_len)
+static bool mwl_fwcmd_append_ie(struct hostcmd_cmd_set_ies *pcmd, u16 *len, const u8 *ie,
+				u16 ie_len)
 {
 	if (*len + ie_len > sizeof(pcmd->ie_list_proprietary))
 		return false;
@@ -487,15 +466,11 @@ static int mwl_fwcmd_set_ies(struct mwl_priv *priv, struct mwl_vif *mwl_vif)
 	memcpy(pcmd->ie_list_vht, beacon->ie_list_vht, beacon->ie_vht_len);
 	pcmd->ie_list_len_vht = cpu_to_le16(beacon->ie_vht_len);
 
-	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_meshid_ptr,
-				  beacon->ie_meshid_len);
-	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_meshcfg_ptr,
-				  beacon->ie_meshcfg_len);
-	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_meshchsw_ptr,
-				  beacon->ie_meshchsw_len);
+	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_meshid_ptr, beacon->ie_meshid_len);
+	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_meshcfg_ptr, beacon->ie_meshcfg_len);
+	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_meshchsw_ptr, beacon->ie_meshchsw_len);
 	if (priv->chip_type == MWL8897)
-		ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_wmm_ptr,
-					  beacon->ie_wmm_len);
+		ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_wmm_ptr, beacon->ie_wmm_len);
 	/* The 88W8964 firmware cuts the RSN element from the BSS start
 	 * command of every BSS on the radio to the same length, so pass
 	 * it along with the other elements instead.
@@ -503,24 +478,21 @@ static int mwl_fwcmd_set_ies(struct mwl_priv *priv, struct mwl_vif *mwl_vif)
 	if (priv->chip_type == MWL8964)
 		ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_rsn48_ptr,
 					  beacon->ie_rsn48_len);
-	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_mde_ptr,
-				  beacon->ie_mde_len);
-	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_rsnx_ptr,
-				  beacon->ie_rsnx_len);
+	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_mde_ptr, beacon->ie_mde_len);
+	ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_rsnx_ptr, beacon->ie_rsnx_len);
 	/* Append the remaining elements one at a time, so that the ones
 	 * that still fit after the above make it into the beacon.
 	 */
 	for (off = 0; off < beacon->ie_other_len; off += elem_len) {
 		elem_len = 2 + beacon->ie_list_other[off + 1];
-		ok &= mwl_fwcmd_append_ie(pcmd, &ie_len,
-					  beacon->ie_list_other + off,
-					  elem_len);
+		ok &= mwl_fwcmd_append_ie(pcmd, &ie_len, beacon->ie_list_other + off, elem_len);
 	}
 
 	if (!ok || beacon->ie_other_dropped)
-		wiphy_warn_ratelimited(priv->hw->wiphy,
-				       "beacon elements exceed firmware limit of %zu bytes, some were dropped\n",
-				       sizeof(pcmd->ie_list_proprietary));
+		wiphy_warn_ratelimited(
+			priv->hw->wiphy,
+			"beacon elements exceed firmware limit of %zu bytes, some were dropped\n",
+			sizeof(pcmd->ie_list_proprietary));
 
 	pcmd->ie_list_len_proprietary = cpu_to_le16(ie_len);
 
@@ -530,20 +502,17 @@ static int mwl_fwcmd_set_ies(struct mwl_priv *priv, struct mwl_vif *mwl_vif)
 	return 0;
 }
 
-static int mwl_fwcmd_set_ap_beacon(struct mwl_priv *priv,
-				   struct mwl_vif *mwl_vif,
+static int mwl_fwcmd_set_ap_beacon(struct mwl_priv *priv, struct mwl_vif *mwl_vif,
 				   struct ieee80211_bss_conf *bss_conf)
 {
 	struct hostcmd_cmd_ap_beacon *pcmd = priv->pcmd_buf;
 	struct ds_params *phy_ds_param_set;
 
 	/* A WMM parameter element is exactly the size of wmm_param. */
-	if (mwl_vif->beacon_info.ie_wmm_len >
-	    sizeof(pcmd->start_cmd.wmm_param) ||
+	if (mwl_vif->beacon_info.ie_wmm_len > sizeof(pcmd->start_cmd.wmm_param) ||
 	    mwl_vif->beacon_info.ie_wpa_len > sizeof(pcmd->start_cmd.wpa_ie) ||
 	    (priv->chip_type != MWL8964 &&
-	     mwl_vif->beacon_info.ie_rsn48_len >
-	     sizeof(pcmd->start_cmd.rsn48_ie))) {
+	     mwl_vif->beacon_info.ie_rsn48_len > sizeof(pcmd->start_cmd.rsn48_ie))) {
 		wiphy_err(priv->hw->wiphy, "length of IE is too long\n");
 		return -EINVAL;
 	}
@@ -560,7 +529,7 @@ static int mwl_fwcmd_set_ap_beacon(struct mwl_priv *priv,
 	if (priv->chip_type == MWL8997)
 		ether_addr_copy(pcmd->start_cmd.bssid, mwl_vif->bssid);
 	pcmd->start_cmd.bss_type = 1;
-	pcmd->start_cmd.bcn_period  = cpu_to_le16(bss_conf->beacon_int);
+	pcmd->start_cmd.bcn_period = cpu_to_le16(bss_conf->beacon_int);
 	pcmd->start_cmd.dtim_period = bss_conf->dtim_period; /* 8bit */
 
 	phy_ds_param_set = &pcmd->start_cmd.phy_param_set.ds_param_set;
@@ -576,16 +545,13 @@ static int mwl_fwcmd_set_ap_beacon(struct mwl_priv *priv,
 	 * with two pairwise ciphers. Copy only what fits.
 	 */
 	memcpy(&pcmd->start_cmd.wmm_param, mwl_vif->beacon_info.ie_wmm_ptr,
-	       min_t(size_t, mwl_vif->beacon_info.ie_wmm_len,
-		     sizeof(pcmd->start_cmd.wmm_param)));
+	       min_t(size_t, mwl_vif->beacon_info.ie_wmm_len, sizeof(pcmd->start_cmd.wmm_param)));
 
 	memcpy(&pcmd->start_cmd.wpa_ie, mwl_vif->beacon_info.ie_wpa_ptr,
-	       min_t(size_t, mwl_vif->beacon_info.ie_wpa_len,
-		     sizeof(pcmd->start_cmd.wpa_ie)));
+	       min_t(size_t, mwl_vif->beacon_info.ie_wpa_len, sizeof(pcmd->start_cmd.wpa_ie)));
 
 	if (priv->chip_type != MWL8964)
-		memcpy(&pcmd->start_cmd.rsn48_ie,
-		       mwl_vif->beacon_info.ie_rsn48_ptr,
+		memcpy(&pcmd->start_cmd.rsn48_ie, mwl_vif->beacon_info.ie_rsn48_ptr,
 		       min_t(size_t, mwl_vif->beacon_info.ie_rsn48_len,
 			     sizeof(pcmd->start_cmd.rsn48_ie)));
 
@@ -618,8 +584,7 @@ static int mwl_fwcmd_set_spectrum_mgmt(struct mwl_priv *priv, bool enable)
 	return 0;
 }
 
-static int mwl_fwcmd_set_power_constraint(struct mwl_priv *priv,
-					  u32 power_constraint)
+static int mwl_fwcmd_set_power_constraint(struct mwl_priv *priv, u32 power_constraint)
 {
 	struct hostcmd_cmd_set_power_constraint *pcmd = priv->pcmd_buf;
 
@@ -636,8 +601,7 @@ static int mwl_fwcmd_set_power_constraint(struct mwl_priv *priv,
 	return 0;
 }
 
-static int mwl_fwcmd_set_country_code(struct mwl_priv *priv,
-				      struct mwl_vif *mwl_vif,
+static int mwl_fwcmd_set_country_code(struct mwl_priv *priv, struct mwl_vif *mwl_vif,
 				      struct ieee80211_bss_conf *bss_conf)
 {
 	struct hostcmd_cmd_set_country_code *pcmd = priv->pcmd_buf;
@@ -677,18 +641,17 @@ static int mwl_fwcmd_set_country_code(struct mwl_priv *priv,
 	pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
 	pcmd->action = cpu_to_le32(enable);
 	if (enable) {
-		memcpy(pcmd->domain_info.country_string,
-		       b_inf->ie_country_ptr + 2, 3);
+		memcpy(pcmd->domain_info.country_string, b_inf->ie_country_ptr + 2, 3);
 		if (a_band) {
 			pcmd->domain_info.g_chnl_len = 0;
 			pcmd->domain_info.a_chnl_len = chnl_len;
-			memcpy(pcmd->domain_info.domain_entry_a,
-			       b_inf->ie_country_ptr + 5, chnl_len);
+			memcpy(pcmd->domain_info.domain_entry_a, b_inf->ie_country_ptr + 5,
+			       chnl_len);
 		} else {
 			pcmd->domain_info.a_chnl_len = 0;
 			pcmd->domain_info.g_chnl_len = chnl_len;
-			memcpy(pcmd->domain_info.domain_entry_g,
-			       b_inf->ie_country_ptr + 5, chnl_len);
+			memcpy(pcmd->domain_info.domain_entry_g, b_inf->ie_country_ptr + 5,
+			       chnl_len);
 		}
 	}
 
@@ -698,8 +661,7 @@ static int mwl_fwcmd_set_country_code(struct mwl_priv *priv,
 	return 0;
 }
 
-static int mwl_fwcmd_encryption_set_cmd_info(struct hostcmd_cmd_set_key *cmd,
-					     u8 *addr,
+static int mwl_fwcmd_encryption_set_cmd_info(struct hostcmd_cmd_set_key *cmd, u8 *addr,
 					     struct ieee80211_key_conf *key)
 {
 	cmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_UPDATE_ENCRYPTION);
@@ -714,39 +676,31 @@ static int mwl_fwcmd_encryption_set_cmd_info(struct hostcmd_cmd_set_key *cmd,
 	case WLAN_CIPHER_SUITE_WEP104:
 		cmd->key_param.key_type_id = cpu_to_le16(KEY_TYPE_ID_WEP);
 		if (key->keyidx == 0)
-			cmd->key_param.key_info =
-				cpu_to_le32(ENCR_KEY_FLAG_WEP_TXKEY);
+			cmd->key_param.key_info = cpu_to_le32(ENCR_KEY_FLAG_WEP_TXKEY);
 		break;
 	case WLAN_CIPHER_SUITE_TKIP:
 		cmd->key_param.key_type_id = cpu_to_le16(KEY_TYPE_ID_TKIP);
-		cmd->key_param.key_info =
-			(key->flags & IEEE80211_KEY_FLAG_PAIRWISE) ?
-			cpu_to_le32(ENCR_KEY_FLAG_PAIRWISE) :
-			cpu_to_le32(ENCR_KEY_FLAG_TXGROUPKEY);
+		cmd->key_param.key_info = (key->flags & IEEE80211_KEY_FLAG_PAIRWISE) ?
+						  cpu_to_le32(ENCR_KEY_FLAG_PAIRWISE) :
+						  cpu_to_le32(ENCR_KEY_FLAG_TXGROUPKEY);
 		cmd->key_param.key_info |=
-			cpu_to_le32(ENCR_KEY_FLAG_MICKEY_VALID |
-				      ENCR_KEY_FLAG_TSC_VALID);
+			cpu_to_le32(ENCR_KEY_FLAG_MICKEY_VALID | ENCR_KEY_FLAG_TSC_VALID);
 		break;
 	case WLAN_CIPHER_SUITE_CCMP:
 	case WLAN_CIPHER_SUITE_CCMP_256:
 	case WLAN_CIPHER_SUITE_GCMP:
 	case WLAN_CIPHER_SUITE_GCMP_256:
 		if (key->cipher == WLAN_CIPHER_SUITE_CCMP_256)
-			cmd->key_param.key_type_id =
-				cpu_to_le16(KEY_TYPE_ID_CCMP_256);
+			cmd->key_param.key_type_id = cpu_to_le16(KEY_TYPE_ID_CCMP_256);
 		else if (key->cipher == WLAN_CIPHER_SUITE_GCMP)
-			cmd->key_param.key_type_id =
-				cpu_to_le16(KEY_TYPE_ID_GCMP);
+			cmd->key_param.key_type_id = cpu_to_le16(KEY_TYPE_ID_GCMP);
 		else if (key->cipher == WLAN_CIPHER_SUITE_GCMP_256)
-			cmd->key_param.key_type_id =
-				cpu_to_le16(KEY_TYPE_ID_GCMP_256);
+			cmd->key_param.key_type_id = cpu_to_le16(KEY_TYPE_ID_GCMP_256);
 		else
-			cmd->key_param.key_type_id =
-				cpu_to_le16(KEY_TYPE_ID_AES);
-		cmd->key_param.key_info =
-			(key->flags & IEEE80211_KEY_FLAG_PAIRWISE) ?
-			cpu_to_le32(ENCR_KEY_FLAG_PAIRWISE) :
-			cpu_to_le32(ENCR_KEY_FLAG_TXGROUPKEY);
+			cmd->key_param.key_type_id = cpu_to_le16(KEY_TYPE_ID_AES);
+		cmd->key_param.key_info = (key->flags & IEEE80211_KEY_FLAG_PAIRWISE) ?
+						  cpu_to_le32(ENCR_KEY_FLAG_PAIRWISE) :
+						  cpu_to_le32(ENCR_KEY_FLAG_TXGROUPKEY);
 		break;
 	default:
 		return -ENOTSUPP;
@@ -755,8 +709,7 @@ static int mwl_fwcmd_encryption_set_cmd_info(struct hostcmd_cmd_set_key *cmd,
 	return 0;
 }
 
-int mwl_fwcmd_get_hw_specs(struct ieee80211_hw *hw,
-			   struct hostcmd_get_hw_spec *spec)
+int mwl_fwcmd_get_hw_specs(struct ieee80211_hw *hw, struct hostcmd_get_hw_spec *spec)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_hw_spec *pcmd = priv->pcmd_buf;
@@ -778,8 +731,7 @@ int mwl_fwcmd_get_hw_specs(struct ieee80211_hw *hw,
 		}
 
 		msleep(1000);
-		wiphy_debug(hw->wiphy,
-			    "repeat command = %p\n", pcmd);
+		wiphy_debug(hw->wiphy, "repeat command = %p\n", pcmd);
 	}
 
 	/* Copy the result out: the command buffer is reused by the next
@@ -791,8 +743,7 @@ int mwl_fwcmd_get_hw_specs(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_set_hw_specs(struct ieee80211_hw *hw,
-			   struct hostcmd_set_hw_spec *spec)
+int mwl_fwcmd_set_hw_specs(struct ieee80211_hw *hw, struct hostcmd_set_hw_spec *spec)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_set_hw_spec *pcmd = priv->pcmd_buf;
@@ -810,8 +761,7 @@ int mwl_fwcmd_set_hw_specs(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_get_stat(struct ieee80211_hw *hw,
-		       struct ieee80211_low_level_stats *stats)
+int mwl_fwcmd_get_stat(struct ieee80211_hw *hw, struct ieee80211_low_level_stats *stats)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_802_11_get_stat *pcmd = priv->pcmd_buf;
@@ -825,14 +775,10 @@ int mwl_fwcmd_get_stat(struct ieee80211_hw *hw,
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_802_11_GET_STAT))
 		return -EIO;
 
-	stats->dot11ACKFailureCount =
-		le32_to_cpu(pcmd->ack_failures);
-	stats->dot11RTSFailureCount =
-		le32_to_cpu(pcmd->rts_failures);
-	stats->dot11FCSErrorCount =
-		le32_to_cpu(pcmd->rx_fcs_errors);
-	stats->dot11RTSSuccessCount =
-		le32_to_cpu(pcmd->rts_successes);
+	stats->dot11ACKFailureCount = le32_to_cpu(pcmd->ack_failures);
+	stats->dot11RTSFailureCount = le32_to_cpu(pcmd->rts_failures);
+	stats->dot11FCSErrorCount = le32_to_cpu(pcmd->rx_fcs_errors);
+	stats->dot11RTSSuccessCount = le32_to_cpu(pcmd->rts_successes);
 
 	return 0;
 }
@@ -858,8 +804,7 @@ int mwl_fwcmd_set_radio_preamble(struct ieee80211_hw *hw, bool short_preamble)
 	return rc;
 }
 
-int mwl_fwcmd_get_addr_value(struct ieee80211_hw *hw, u32 addr, u32 len,
-			     u32 *val, u16 set)
+int mwl_fwcmd_get_addr_value(struct ieee80211_hw *hw, u32 addr, u32 len, u32 *val, u16 set)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_mem_addr_access *pcmd = priv->pcmd_buf;
@@ -887,8 +832,7 @@ int mwl_fwcmd_get_addr_value(struct ieee80211_hw *hw, u32 addr, u32 len,
 	return 0;
 }
 
-int mwl_fwcmd_max_tx_power(struct ieee80211_hw *hw,
-			   struct ieee80211_conf *conf, u8 fraction)
+int mwl_fwcmd_max_tx_power(struct ieee80211_hw *hw, struct ieee80211_conf *conf, u8 fraction)
 {
 	struct ieee80211_channel *channel = conf->chandef.chan;
 	struct mwl_priv *priv = hw->priv;
@@ -903,16 +847,16 @@ int mwl_fwcmd_max_tx_power(struct ieee80211_hw *hw,
 
 	switch (fraction) {
 	case 0:
-		reduce_val = 0;    /* Max */
+		reduce_val = 0; /* Max */
 		break;
 	case 1:
-		reduce_val = 2;    /* 75% -1.25db */
+		reduce_val = 2; /* 75% -1.25db */
 		break;
 	case 2:
-		reduce_val = 3;    /* 50% -3db */
+		reduce_val = 3; /* 50% -3db */
 		break;
 	case 3:
-		reduce_val = 6;    /* 25% -6db */
+		reduce_val = 6; /* 25% -6db */
 		break;
 	default:
 		/* larger than case 3,  pCmd->MaxPowerLevel is min */
@@ -950,28 +894,23 @@ int mwl_fwcmd_max_tx_power(struct ieee80211_hw *hw,
 	}
 
 	if (priv->chip_type == MWL8997) {
-		rc = mwl_fwcmd_get_tx_powers(priv, priv->max_tx_pow,
-					     HOSTCMD_ACT_GET_MAX_TX_PWR,
+		rc = mwl_fwcmd_get_tx_powers(priv, priv->max_tx_pow, HOSTCMD_ACT_GET_MAX_TX_PWR,
 					     channel->hw_value, band, width, sub_ch);
 		if (rc)
 			return rc;
 
 		for (i = 0; i < priv->pwr_level; i++) {
 			tmp = priv->max_tx_pow[i];
-			maxtxpow[i] = ((tmp - reduce_val) > 0) ?
-				(tmp - reduce_val) : 0;
+			maxtxpow[i] = ((tmp - reduce_val) > 0) ? (tmp - reduce_val) : 0;
 		}
 
-		rc = mwl_fwcmd_set_tx_powers(priv, maxtxpow,
-					     HOSTCMD_ACT_SET_MAX_TX_PWR,
-					     channel->hw_value, band,
-					     width, sub_ch);
+		rc = mwl_fwcmd_set_tx_powers(priv, maxtxpow, HOSTCMD_ACT_SET_MAX_TX_PWR,
+					     channel->hw_value, band, width, sub_ch);
 		return rc;
 	}
 
 	if ((priv->powinited & MWL_POWER_INIT_2) == 0) {
-		rc = mwl_fwcmd_get_tx_powers(priv, priv->max_tx_pow,
-					     HOSTCMD_ACT_GEN_GET_LIST,
+		rc = mwl_fwcmd_get_tx_powers(priv, priv->max_tx_pow, HOSTCMD_ACT_GEN_GET_LIST,
 					     channel->hw_value, band, width, sub_ch);
 		if (rc)
 			return rc;
@@ -979,8 +918,7 @@ int mwl_fwcmd_max_tx_power(struct ieee80211_hw *hw,
 	}
 
 	if ((priv->powinited & MWL_POWER_INIT_1) == 0) {
-		rc = mwl_fwcmd_get_tx_powers(priv, priv->target_powers,
-					     HOSTCMD_ACT_GEN_GET_LIST,
+		rc = mwl_fwcmd_get_tx_powers(priv, priv->target_powers, HOSTCMD_ACT_GEN_GET_LIST,
 					     channel->hw_value, band, width, sub_ch);
 		if (rc)
 			return rc;
@@ -995,14 +933,13 @@ int mwl_fwcmd_max_tx_power(struct ieee80211_hw *hw,
 		maxtxpow[i] = ((tmp - reduce_val) > 0) ? (tmp - reduce_val) : 0;
 	}
 
-	rc = mwl_fwcmd_set_tx_powers(priv, maxtxpow, HOSTCMD_ACT_GEN_SET,
-				     channel->hw_value, band, width, sub_ch);
+	rc = mwl_fwcmd_set_tx_powers(priv, maxtxpow, HOSTCMD_ACT_GEN_SET, channel->hw_value, band,
+				     width, sub_ch);
 
 	return rc;
 }
 
-int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
-		       struct ieee80211_conf *conf, u8 fraction)
+int mwl_fwcmd_tx_power(struct ieee80211_hw *hw, struct ieee80211_conf *conf, u8 fraction)
 {
 	struct ieee80211_channel *channel = conf->chandef.chan;
 	struct mwl_priv *priv = hw->priv;
@@ -1018,16 +955,16 @@ int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
 
 	switch (fraction) {
 	case 0:
-		reduce_val = 0;    /* Max */
+		reduce_val = 0; /* Max */
 		break;
 	case 1:
-		reduce_val = 2;    /* 75% -1.25db */
+		reduce_val = 2; /* 75% -1.25db */
 		break;
 	case 2:
-		reduce_val = 3;    /* 50% -3db */
+		reduce_val = 3; /* 50% -3db */
 		break;
 	case 3:
-		reduce_val = 6;    /* 25% -6db */
+		reduce_val = 6; /* 25% -6db */
 		break;
 	default:
 		/* larger than case 3,  pCmd->MaxPowerLevel is min */
@@ -1066,21 +1003,18 @@ int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
 
 	if (priv->chip_type == MWL8997) {
 		rc = mwl_fwcmd_get_tx_powers(priv, priv->target_powers,
-					     HOSTCMD_ACT_GET_TARGET_TX_PWR,
-					     channel->hw_value, band, width, sub_ch);
+					     HOSTCMD_ACT_GET_TARGET_TX_PWR, channel->hw_value, band,
+					     width, sub_ch);
 		if (rc)
 			return rc;
 
 		for (i = 0; i < priv->pwr_level; i++) {
 			tmp = priv->target_powers[i];
-			txpow[i] = ((tmp - reduce_val) > 0) ?
-				(tmp - reduce_val) : 0;
+			txpow[i] = ((tmp - reduce_val) > 0) ? (tmp - reduce_val) : 0;
 		}
 
-		rc = mwl_fwcmd_set_tx_powers(priv, txpow,
-					     HOSTCMD_ACT_SET_TARGET_TX_PWR,
-					     channel->hw_value, band,
-					     width, sub_ch);
+		rc = mwl_fwcmd_set_tx_powers(priv, txpow, HOSTCMD_ACT_SET_TARGET_TX_PWR,
+					     channel->hw_value, band, width, sub_ch);
 
 		return rc;
 	}
@@ -1106,11 +1040,9 @@ int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
 
 			for (i = 0; i < priv->pwr_level; i++) {
 				if (tx_pwr->setcap)
-					priv->max_tx_pow[i] =
-						tx_pwr->tx_power[i];
+					priv->max_tx_pow[i] = tx_pwr->tx_power[i];
 				else
-					priv->target_powers[i] =
-						tx_pwr->tx_power[i];
+					priv->target_powers[i] = tx_pwr->tx_power[i];
 			}
 
 			found = 1;
@@ -1119,8 +1051,7 @@ int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
 	}
 
 	if ((priv->powinited & MWL_POWER_INIT_2) == 0) {
-		rc = mwl_fwcmd_get_tx_powers(priv, priv->max_tx_pow,
-					     HOSTCMD_ACT_GEN_GET_LIST,
+		rc = mwl_fwcmd_get_tx_powers(priv, priv->max_tx_pow, HOSTCMD_ACT_GEN_GET_LIST,
 					     channel->hw_value, band, width, sub_ch);
 		if (rc)
 			return rc;
@@ -1129,8 +1060,7 @@ int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
 	}
 
 	if ((priv->powinited & MWL_POWER_INIT_1) == 0) {
-		rc = mwl_fwcmd_get_tx_powers(priv, priv->target_powers,
-					     HOSTCMD_ACT_GEN_GET_LIST,
+		rc = mwl_fwcmd_get_tx_powers(priv, priv->target_powers, HOSTCMD_ACT_GEN_GET_LIST,
 					     channel->hw_value, band, width, sub_ch);
 		if (rc)
 			return rc;
@@ -1141,8 +1071,7 @@ int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
 	for (i = 0; i < priv->pwr_level; i++) {
 		if (found) {
 			if ((priv->tx_pwr_tbl[index].setcap) &&
-			    (priv->tx_pwr_tbl[index].tx_power[i] >
-			    priv->max_tx_pow[i]))
+			    (priv->tx_pwr_tbl[index].tx_power[i] > priv->max_tx_pow[i]))
 				tmp = priv->max_tx_pow[i];
 			else
 				tmp = priv->tx_pwr_tbl[index].tx_power[i];
@@ -1156,8 +1085,8 @@ int mwl_fwcmd_tx_power(struct ieee80211_hw *hw,
 		txpow[i] = ((tmp - reduce_val) > 0) ? (tmp - reduce_val) : 0;
 	}
 
-	rc = mwl_fwcmd_set_tx_powers(priv, txpow, HOSTCMD_ACT_GEN_SET_LIST,
-				     channel->hw_value, band, width, sub_ch);
+	rc = mwl_fwcmd_set_tx_powers(priv, txpow, HOSTCMD_ACT_GEN_SET_LIST, channel->hw_value, band,
+				     width, sub_ch);
 
 	return rc;
 }
@@ -1213,8 +1142,7 @@ int mwl_fwcmd_rf_antenna(struct ieee80211_hw *hw, int dir, int antenna)
 	return 0;
 }
 
-int mwl_fwcmd_broadcast_ssid_enable(struct ieee80211_hw *hw,
-				    struct ieee80211_vif *vif, bool enable)
+int mwl_fwcmd_broadcast_ssid_enable(struct ieee80211_hw *hw, struct ieee80211_vif *vif, bool enable)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1238,8 +1166,7 @@ int mwl_fwcmd_broadcast_ssid_enable(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_set_rf_channel(struct ieee80211_hw *hw,
-			     struct ieee80211_conf *conf)
+int mwl_fwcmd_set_rf_channel(struct ieee80211_hw *hw, struct ieee80211_conf *conf)
 {
 	struct ieee80211_channel *channel = conf->chandef.chan;
 	struct mwl_priv *priv = hw->priv;
@@ -1251,10 +1178,8 @@ int mwl_fwcmd_set_rf_channel(struct ieee80211_hw *hw,
 	mutex_lock(&priv->fwcmd_mutex);
 
 	if (priv->chip_type == MWL8997) {
-		memset(pcmd, 0x00,
-		       sizeof(struct hostcmd_cmd_set_rf_channel_kf2));
-		pcmd->cmd_hdr.len = cpu_to_le16(
-			sizeof(struct hostcmd_cmd_set_rf_channel_kf2));
+		memset(pcmd, 0x00, sizeof(struct hostcmd_cmd_set_rf_channel_kf2));
+		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(struct hostcmd_cmd_set_rf_channel_kf2));
 	} else {
 		memset(pcmd, 0x00, sizeof(*pcmd));
 		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
@@ -1299,8 +1224,8 @@ int mwl_fwcmd_set_rf_channel(struct ieee80211_hw *hw,
 	}
 
 	chnl_flags = FIELD_PREP(FREQ_BAND_MASK, freq_band) |
-		FIELD_PREP(CHNL_WIDTH_MASK, chnl_width) |
-		FIELD_PREP(ACT_PRIMARY_MASK, act_primary);
+		     FIELD_PREP(CHNL_WIDTH_MASK, chnl_width) |
+		     FIELD_PREP(ACT_PRIMARY_MASK, act_primary);
 
 	pcmd->chnl_flags = cpu_to_le32(chnl_flags);
 
@@ -1326,15 +1251,13 @@ int mwl_fwcmd_set_rf_channel(struct ieee80211_hw *hw,
 		}
 	} else {
 		mwl_fwcmd_get_survey(hw, 0);
-		memset(&priv->cur_survey_info, 0,
-		       sizeof(priv->cur_survey_info));
+		memset(&priv->cur_survey_info, 0, sizeof(priv->cur_survey_info));
 	}
 
 	return 0;
 }
 
-int mwl_fwcmd_set_aid(struct ieee80211_hw *hw,
-		      struct ieee80211_vif *vif, const u8 *bssid, u16 aid)
+int mwl_fwcmd_set_aid(struct ieee80211_hw *hw, struct ieee80211_vif *vif, const u8 *bssid, u16 aid)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1359,8 +1282,7 @@ int mwl_fwcmd_set_aid(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_set_infra_mode(struct ieee80211_hw *hw,
-			     struct ieee80211_vif *vif)
+int mwl_fwcmd_set_infra_mode(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1395,7 +1317,7 @@ int mwl_fwcmd_set_rts_threshold(struct ieee80211_hw *hw, int threshold)
 	memset(pcmd, 0x00, sizeof(*pcmd));
 	pcmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_802_11_RTS_THSD);
 	pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
-	pcmd->action  = cpu_to_le16(WL_SET);
+	pcmd->action = cpu_to_le16(WL_SET);
 	pcmd->threshold = cpu_to_le16(threshold);
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_802_11_RTS_THSD))
@@ -1404,8 +1326,8 @@ int mwl_fwcmd_set_rts_threshold(struct ieee80211_hw *hw, int threshold)
 	return 0;
 }
 
-int mwl_fwcmd_set_edca_params(struct ieee80211_hw *hw, u8 index,
-			      u16 cw_min, u16 cw_max, u8 aifs, u16 txop)
+int mwl_fwcmd_set_edca_params(struct ieee80211_hw *hw, u8 index, u16 cw_min, u16 cw_max, u8 aifs,
+			      u16 txop)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_set_edca_params *pcmd;
@@ -1546,7 +1468,7 @@ int mwl_fwcmd_set_linkadapt_cs_mode(struct ieee80211_hw *hw, u16 cs_mode)
 	memset(pcmd, 0x00, sizeof(*pcmd));
 	pcmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_SET_LINKADAPT_CS_MODE);
 	pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
-	pcmd->action  = cpu_to_le16(HOSTCMD_ACT_GEN_SET);
+	pcmd->action = cpu_to_le16(HOSTCMD_ACT_GEN_SET);
 	pcmd->cs_mode = cpu_to_le16(cs_mode);
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_SET_LINKADAPT_CS_MODE))
@@ -1612,8 +1534,7 @@ int mwl_fwcmd_set_rate_adapt_mode(struct ieee80211_hw *hw, u16 mode)
 	return 0;
 }
 
-int mwl_fwcmd_set_mac_addr_client(struct ieee80211_hw *hw,
-				  struct ieee80211_vif *vif, u8 *mac_addr)
+int mwl_fwcmd_set_mac_addr_client(struct ieee80211_hw *hw, struct ieee80211_vif *vif, u8 *mac_addr)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1659,8 +1580,7 @@ int mwl_fwcmd_get_watchdog_bitmap(struct ieee80211_hw *hw, u8 *bitmap)
 	return 0;
 }
 
-int mwl_fwcmd_remove_mac_addr(struct ieee80211_hw *hw,
-			      struct ieee80211_vif *vif, u8 *mac_addr)
+int mwl_fwcmd_remove_mac_addr(struct ieee80211_hw *hw, struct ieee80211_vif *vif, u8 *mac_addr)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1684,8 +1604,7 @@ int mwl_fwcmd_remove_mac_addr(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_bss_start(struct ieee80211_hw *hw,
-			struct ieee80211_vif *vif, bool enable)
+int mwl_fwcmd_bss_start(struct ieee80211_hw *hw, struct ieee80211_vif *vif, bool enable)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1731,8 +1650,7 @@ int mwl_fwcmd_bss_start(struct ieee80211_hw *hw,
 }
 
 /* Push the parsed beacon contents to the firmware. */
-static int mwl_fwcmd_apply_beacon(struct ieee80211_hw *hw,
-				  struct ieee80211_vif *vif)
+static int mwl_fwcmd_apply_beacon(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif = mwl_dev_get_vif(vif);
@@ -1743,15 +1661,13 @@ static int mwl_fwcmd_apply_beacon(struct ieee80211_hw *hw,
 
 	if (mwl_fwcmd_set_wsc_ie(hw, b_inf->ie_wsc_len, b_inf->ie_wsc_ptr))
 		return -EIO;
-	mwl_vif->wsc_ie_len = min_t(size_t, b_inf->ie_wsc_len,
-				    sizeof(mwl_vif->wsc_ie));
+	mwl_vif->wsc_ie_len = min_t(size_t, b_inf->ie_wsc_len, sizeof(mwl_vif->wsc_ie));
 	memcpy(mwl_vif->wsc_ie, b_inf->ie_wsc_ptr, mwl_vif->wsc_ie_len);
 
 	if (mwl_fwcmd_set_ap_beacon(priv, mwl_vif, &vif->bss_conf))
 		return -EIO;
 
-	if (mwl_fwcmd_set_spectrum_mgmt(priv, !!(b_inf->cap_info &
-					WLAN_CAPABILITY_SPECTRUM_MGMT)))
+	if (mwl_fwcmd_set_spectrum_mgmt(priv, !!(b_inf->cap_info & WLAN_CAPABILITY_SPECTRUM_MGMT)))
 		return -EIO;
 
 	if (b_inf->power_constraint &&
@@ -1764,8 +1680,7 @@ static int mwl_fwcmd_apply_beacon(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_set_beacon(struct ieee80211_hw *hw,
-			 struct ieee80211_vif *vif, u8 *beacon, int len)
+int mwl_fwcmd_set_beacon(struct ieee80211_hw *hw, struct ieee80211_vif *vif, u8 *beacon, int len)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1796,8 +1711,7 @@ int mwl_fwcmd_set_beacon(struct ieee80211_hw *hw,
 	return rc;
 }
 
-int mwl_fwcmd_set_new_stn_add(struct ieee80211_hw *hw,
-			      struct ieee80211_vif *vif,
+int mwl_fwcmd_set_new_stn_add(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 			      struct ieee80211_sta *sta)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -1830,8 +1744,8 @@ int mwl_fwcmd_set_new_stn_add(struct ieee80211_hw *hw,
 	if (hw->conf.chandef.chan->band == NL80211_BAND_2GHZ)
 		rates = sta->deflink.supp_rates[NL80211_BAND_2GHZ];
 	else
-		rates = sta->deflink.supp_rates[NL80211_BAND_5GHZ] <<
-			HOSTCMD_LEGACY_RATE_OFDM_SHIFT;
+		rates = sta->deflink.supp_rates[NL80211_BAND_5GHZ]
+			<< HOSTCMD_LEGACY_RATE_OFDM_SHIFT;
 	pcmd->peer_info.legacy_rate_bitmap = cpu_to_le32(rates);
 
 	if (sta->deflink.ht_cap.ht_supported) {
@@ -1839,26 +1753,24 @@ int mwl_fwcmd_set_new_stn_add(struct ieee80211_hw *hw,
 
 		for (i = 0; i < 4; i++) {
 			if (i < sta->deflink.rx_nss) {
-				pcmd->peer_info.ht_rates[i] =
-					sta->deflink.ht_cap.mcs.rx_mask[i];
+				pcmd->peer_info.ht_rates[i] = sta->deflink.ht_cap.mcs.rx_mask[i];
 			} else {
 				pcmd->peer_info.ht_rates[i] = 0;
 			}
 		}
 		pcmd->peer_info.ht_cap_info = cpu_to_le16(sta->deflink.ht_cap.cap);
-		pcmd->peer_info.mac_ht_param_info =
-			(sta->deflink.ht_cap.ampdu_factor & 3) |
-			((sta->deflink.ht_cap.ampdu_density & 7) << 2);
+		pcmd->peer_info.mac_ht_param_info = (sta->deflink.ht_cap.ampdu_factor & 3) |
+						    ((sta->deflink.ht_cap.ampdu_density & 7) << 2);
 	}
 
 	if (sta->deflink.vht_cap.vht_supported) {
 		u32 rx_mcs_map_mask = 0;
 
 		rx_mcs_map_mask = ((0x0000FFFF) >> (sta->deflink.rx_nss * 2))
-			<< (sta->deflink.rx_nss * 2);
+				  << (sta->deflink.rx_nss * 2);
 		pcmd->peer_info.vht_max_rx_mcs =
-			cpu_to_le32(get_unaligned_le32(
-			&sta->deflink.vht_cap.vht_mcs.rx_mcs_map) | rx_mcs_map_mask);
+			cpu_to_le32(get_unaligned_le32(&sta->deflink.vht_cap.vht_mcs.rx_mcs_map) |
+				    rx_mcs_map_mask);
 		pcmd->peer_info.vht_cap = cpu_to_le32(sta->deflink.vht_cap.cap);
 		pcmd->peer_info.vht_rx_channel_width = sta->deflink.bandwidth;
 	}
@@ -1881,10 +1793,8 @@ int mwl_fwcmd_set_new_stn_add(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_set_new_stn_add_sc4(struct ieee80211_hw *hw,
-				  struct ieee80211_vif *vif,
-				  struct ieee80211_sta *sta,
-				  u32 wds)
+int mwl_fwcmd_set_new_stn_add_sc4(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+				  struct ieee80211_sta *sta, u32 wds)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -1912,8 +1822,8 @@ int mwl_fwcmd_set_new_stn_add_sc4(struct ieee80211_hw *hw,
 	if (hw->conf.chandef.chan->band == NL80211_BAND_2GHZ)
 		rates = sta->deflink.supp_rates[NL80211_BAND_2GHZ];
 	else
-		rates = sta->deflink.supp_rates[NL80211_BAND_5GHZ] <<
-			HOSTCMD_LEGACY_RATE_OFDM_SHIFT;
+		rates = sta->deflink.supp_rates[NL80211_BAND_5GHZ]
+			<< HOSTCMD_LEGACY_RATE_OFDM_SHIFT;
 	pcmd->peer_info.legacy_rate_bitmap = cpu_to_le32(rates);
 
 	if (sta->deflink.ht_cap.ht_supported) {
@@ -1921,26 +1831,24 @@ int mwl_fwcmd_set_new_stn_add_sc4(struct ieee80211_hw *hw,
 
 		for (i = 0; i < 4; i++) {
 			if (i < sta->deflink.rx_nss) {
-				pcmd->peer_info.ht_rates[i] =
-					sta->deflink.ht_cap.mcs.rx_mask[i];
+				pcmd->peer_info.ht_rates[i] = sta->deflink.ht_cap.mcs.rx_mask[i];
 			} else {
 				pcmd->peer_info.ht_rates[i] = 0;
 			}
 		}
 		pcmd->peer_info.ht_cap_info = cpu_to_le16(sta->deflink.ht_cap.cap);
-		pcmd->peer_info.mac_ht_param_info =
-			(sta->deflink.ht_cap.ampdu_factor & 3) |
-			((sta->deflink.ht_cap.ampdu_density & 7) << 2);
+		pcmd->peer_info.mac_ht_param_info = (sta->deflink.ht_cap.ampdu_factor & 3) |
+						    ((sta->deflink.ht_cap.ampdu_density & 7) << 2);
 	}
 
 	if (sta->deflink.vht_cap.vht_supported) {
 		u32 rx_mcs_map_mask = 0;
 
 		rx_mcs_map_mask = ((0x0000FFFF) >> (sta->deflink.rx_nss * 2))
-			<< (sta->deflink.rx_nss * 2);
+				  << (sta->deflink.rx_nss * 2);
 		pcmd->peer_info.vht_max_rx_mcs =
-			cpu_to_le32(get_unaligned_le32(
-			&sta->deflink.vht_cap.vht_mcs.rx_mcs_map) | rx_mcs_map_mask);
+			cpu_to_le32(get_unaligned_le32(&sta->deflink.vht_cap.vht_mcs.rx_mcs_map) |
+				    rx_mcs_map_mask);
 		pcmd->peer_info.vht_cap = cpu_to_le32(sta->deflink.vht_cap.cap);
 		pcmd->peer_info.vht_rx_channel_width = sta->deflink.bandwidth;
 	}
@@ -1987,8 +1895,7 @@ int mwl_fwcmd_set_new_stn_wds_sc4(struct ieee80211_hw *hw, u8 macid, u8 *addr)
 	return 0;
 }
 
-int mwl_fwcmd_set_new_stn_add_self(struct ieee80211_hw *hw,
-				   struct ieee80211_vif *vif)
+int mwl_fwcmd_set_new_stn_add_self(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -2002,8 +1909,7 @@ int mwl_fwcmd_set_new_stn_add_self(struct ieee80211_hw *hw,
 
 	if (priv->chip_type == MWL8964) {
 		memset(pcmd, 0x00, sizeof(struct hostcmd_cmd_set_new_stn_sc4));
-		pcmd->cmd_hdr.len =
-			cpu_to_le16(sizeof(struct hostcmd_cmd_set_new_stn_sc4));
+		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(struct hostcmd_cmd_set_new_stn_sc4));
 	} else {
 		memset(pcmd, 0x00, sizeof(*pcmd));
 		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
@@ -2020,8 +1926,7 @@ int mwl_fwcmd_set_new_stn_add_self(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_set_new_stn_del(struct ieee80211_hw *hw,
-			      struct ieee80211_vif *vif, u8 *addr)
+int mwl_fwcmd_set_new_stn_del(struct ieee80211_hw *hw, struct ieee80211_vif *vif, u8 *addr)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -2035,8 +1940,7 @@ int mwl_fwcmd_set_new_stn_del(struct ieee80211_hw *hw,
 
 	if (priv->chip_type == MWL8964) {
 		memset(pcmd, 0x00, sizeof(struct hostcmd_cmd_set_new_stn_sc4));
-		pcmd->cmd_hdr.len =
-			cpu_to_le16(sizeof(struct hostcmd_cmd_set_new_stn_sc4));
+		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(struct hostcmd_cmd_set_new_stn_sc4));
 	} else {
 		memset(pcmd, 0x00, sizeof(*pcmd));
 		pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
@@ -2119,8 +2023,7 @@ int mwl_fwcmd_set_switch_channel(struct ieee80211_hw *hw,
 	case NL80211_CHAN_WIDTH_80:
 		chnl_width = CH_80_MHZ_WIDTH;
 		act_primary = mwl_fwcmd_get_pri_chnl_idx(chandef);
-		if ((act_primary == ACT_PRIMARY_CHAN_0) ||
-		    (act_primary == ACT_PRIMARY_CHAN_2))
+		if ((act_primary == ACT_PRIMARY_CHAN_0) || (act_primary == ACT_PRIMARY_CHAN_2))
 			sec_chnl_offset = IEEE80211_HT_PARAM_CHA_SEC_ABOVE;
 		else
 			sec_chnl_offset = IEEE80211_HT_PARAM_CHA_SEC_BELOW;
@@ -2130,8 +2033,8 @@ int mwl_fwcmd_set_switch_channel(struct ieee80211_hw *hw,
 	}
 
 	chnl_flags = FIELD_PREP(FREQ_BAND_MASK, freq_band) |
-		FIELD_PREP(CHNL_WIDTH_MASK, chnl_width) |
-		FIELD_PREP(ACT_PRIMARY_MASK, act_primary);
+		     FIELD_PREP(CHNL_WIDTH_MASK, chnl_width) |
+		     FIELD_PREP(ACT_PRIMARY_MASK, act_primary);
 
 	pcmd = priv->pcmd_buf;
 
@@ -2155,9 +2058,8 @@ int mwl_fwcmd_set_switch_channel(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_update_encryption_enable(struct ieee80211_hw *hw,
-				       struct ieee80211_vif *vif,
-				       u8 *addr, u8 encr_type)
+int mwl_fwcmd_update_encryption_enable(struct ieee80211_hw *hw, struct ieee80211_vif *vif, u8 *addr,
+				       u8 encr_type)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -2181,8 +2083,7 @@ int mwl_fwcmd_update_encryption_enable(struct ieee80211_hw *hw,
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_UPDATE_ENCRYPTION))
 		return -EIO;
 
-	if ((vif->type == NL80211_IFTYPE_STATION) &&
-	    (priv->chip_type != MWL8964)) {
+	if ((vif->type == NL80211_IFTYPE_STATION) && (priv->chip_type != MWL8964)) {
 		if (ether_addr_equal(mwl_vif->bssid, addr))
 			ether_addr_copy(pcmd->mac_addr, mwl_vif->sta_mac);
 		else
@@ -2195,8 +2096,7 @@ int mwl_fwcmd_update_encryption_enable(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_encryption_set_key(struct ieee80211_hw *hw,
-				 struct ieee80211_vif *vif, u8 *addr,
+int mwl_fwcmd_encryption_set_key(struct ieee80211_hw *hw, struct ieee80211_vif *vif, u8 *addr,
 				 struct ieee80211_key_conf *key)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -2232,16 +2132,14 @@ int mwl_fwcmd_encryption_set_key(struct ieee80211_hw *hw,
 		action = ENCR_ACTION_TYPE_SET_GROUP_KEY;
 		if (vif->type == NL80211_IFTYPE_MESH_POINT &&
 		    !ether_addr_equal(mwl_vif->bssid, addr))
-			pcmd->key_param.key_info |=
-				cpu_to_le32(ENCR_KEY_FLAG_RXGROUPKEY);
+			pcmd->key_param.key_info |= cpu_to_le32(ENCR_KEY_FLAG_RXGROUPKEY);
 	}
 
 	switch (key->cipher) {
 	case WLAN_CIPHER_SUITE_WEP40:
 	case WLAN_CIPHER_SUITE_WEP104:
 		if (!mwl_vif->wep_key_conf[idx].enabled) {
-			memcpy(mwl_vif->wep_key_conf[idx].key, key,
-			       sizeof(*key) + key->keylen);
+			memcpy(mwl_vif->wep_key_conf[idx].key, key, sizeof(*key) + key->keylen);
 			mwl_vif->wep_key_conf[idx].enabled = 1;
 		}
 
@@ -2271,11 +2169,9 @@ int mwl_fwcmd_encryption_set_key(struct ieee80211_hw *hw,
 
 	if (vif->type == NL80211_IFTYPE_STATION) {
 		if (ether_addr_equal(mwl_vif->bssid, addr))
-			ether_addr_copy(pcmd->key_param.mac_addr,
-					mwl_vif->sta_mac);
+			ether_addr_copy(pcmd->key_param.mac_addr, mwl_vif->sta_mac);
 		else
-			ether_addr_copy(pcmd->key_param.mac_addr,
-					mwl_vif->bssid);
+			ether_addr_copy(pcmd->key_param.mac_addr, mwl_vif->bssid);
 
 		if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_UPDATE_ENCRYPTION))
 			return -EIO;
@@ -2284,8 +2180,7 @@ int mwl_fwcmd_encryption_set_key(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_encryption_remove_key(struct ieee80211_hw *hw,
-				    struct ieee80211_vif *vif, u8 *addr,
+int mwl_fwcmd_encryption_remove_key(struct ieee80211_hw *hw, struct ieee80211_vif *vif, u8 *addr,
 				    struct ieee80211_key_conf *key)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -2312,8 +2207,7 @@ int mwl_fwcmd_encryption_remove_key(struct ieee80211_hw *hw,
 
 	pcmd->action_type = cpu_to_le32(ENCR_ACTION_TYPE_REMOVE_KEY);
 
-	if (key->cipher == WLAN_CIPHER_SUITE_WEP40 ||
-	    key->cipher == WLAN_CIPHER_SUITE_WEP104)
+	if (key->cipher == WLAN_CIPHER_SUITE_WEP40 || key->cipher == WLAN_CIPHER_SUITE_WEP104)
 		mwl_vif->wep_key_conf[key->keyidx].enabled = 0;
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_UPDATE_ENCRYPTION))
@@ -2322,10 +2216,8 @@ int mwl_fwcmd_encryption_remove_key(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_check_ba(struct ieee80211_hw *hw,
-		       struct mwl_ampdu_stream *stream,
-		       struct ieee80211_vif *vif,
-		       u32 direction)
+int mwl_fwcmd_check_ba(struct ieee80211_hw *hw, struct mwl_ampdu_stream *stream,
+		       struct ieee80211_vif *vif, u32 direction)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -2345,13 +2237,11 @@ int mwl_fwcmd_check_ba(struct ieee80211_hw *hw,
 	pcmd->cmd_hdr.result = cpu_to_le16(0xffff);
 
 	pcmd->action_type = cpu_to_le32(BA_CHECK_STREAM);
-	ether_addr_copy(&pcmd->ba_info.create_params.peer_mac_addr[0],
-			stream->sta->addr);
+	ether_addr_copy(&pcmd->ba_info.create_params.peer_mac_addr[0], stream->sta->addr);
 	pcmd->ba_info.create_params.tid = stream->tid;
 	ba_type = BA_FLAG_IMMEDIATE_TYPE;
 	ba_direction = direction;
-	ba_flags = FIELD_PREP(BA_TYPE_MASK, ba_type) |
-		FIELD_PREP(BA_DIRECTION_MASK, ba_direction);
+	ba_flags = FIELD_PREP(BA_TYPE_MASK, ba_type) | FIELD_PREP(BA_DIRECTION_MASK, ba_direction);
 	pcmd->ba_info.create_params.flags = cpu_to_le32(ba_flags);
 	pcmd->ba_info.create_params.queue_id = stream->idx;
 
@@ -2364,10 +2254,9 @@ int mwl_fwcmd_check_ba(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_create_ba(struct ieee80211_hw *hw,
-			struct mwl_ampdu_stream *stream,
-			struct ieee80211_vif *vif,
-			u32 direction, u8 buf_size, u16 seqno, bool amsdu)
+int mwl_fwcmd_create_ba(struct ieee80211_hw *hw, struct mwl_ampdu_stream *stream,
+			struct ieee80211_vif *vif, u32 direction, u8 buf_size, u16 seqno,
+			bool amsdu)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -2390,18 +2279,17 @@ int mwl_fwcmd_create_ba(struct ieee80211_hw *hw,
 	pcmd->ba_info.create_params.bar_thrs = cpu_to_le32(buf_size);
 	pcmd->ba_info.create_params.window_size = cpu_to_le32(buf_size);
 	pcmd->ba_info.create_params.idle_thrs = cpu_to_le32(0x22000);
-	ether_addr_copy(&pcmd->ba_info.create_params.peer_mac_addr[0],
-			stream->sta->addr);
+	ether_addr_copy(&pcmd->ba_info.create_params.peer_mac_addr[0], stream->sta->addr);
 	pcmd->ba_info.create_params.tid = stream->tid;
 	ba_direction = direction;
 	if (priv->chip_type == MWL8964) {
 		ba_type = amsdu ? MWL_AMSDU_SIZE_11K : 0;
 		ba_flags = FIELD_PREP(BA_TYPE_MASK_NDP, ba_type) |
-			FIELD_PREP(BA_DIRECTION_MASK_NDP, ba_direction);
+			   FIELD_PREP(BA_DIRECTION_MASK_NDP, ba_direction);
 	} else {
 		ba_type = BA_FLAG_IMMEDIATE_TYPE;
 		ba_flags = FIELD_PREP(BA_TYPE_MASK, ba_type) |
-			FIELD_PREP(BA_DIRECTION_MASK, ba_direction);
+			   FIELD_PREP(BA_DIRECTION_MASK, ba_direction);
 	}
 	pcmd->ba_info.create_params.flags = cpu_to_le32(ba_flags);
 	pcmd->ba_info.create_params.queue_id = stream->idx;
@@ -2417,12 +2305,10 @@ int mwl_fwcmd_create_ba(struct ieee80211_hw *hw,
 		pcmd->ba_info.create_params.reset_seq_no = 1;
 		pcmd->ba_info.create_params.current_seq = cpu_to_le16(0);
 	}
-	if (priv->chip_type == MWL8964 &&
-	    stream->sta->deflink.vht_cap.vht_supported) {
+	if (priv->chip_type == MWL8964 && stream->sta->deflink.vht_cap.vht_supported) {
 		pcmd->ba_info.create_params.vht_rx_factor =
-			cpu_to_le32(FIELD_GET(
-				IEEE80211_VHT_CAP_MAX_A_MPDU_LENGTH_EXPONENT_MASK,
-				stream->sta->deflink.vht_cap.cap));
+			cpu_to_le32(FIELD_GET(IEEE80211_VHT_CAP_MAX_A_MPDU_LENGTH_EXPONENT_MASK,
+					      stream->sta->deflink.vht_cap.cap));
 	}
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_BASTREAM))
@@ -2437,9 +2323,7 @@ int mwl_fwcmd_create_ba(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_destroy_ba(struct ieee80211_hw *hw,
-			 struct mwl_ampdu_stream *stream,
-			 u32 direction)
+int mwl_fwcmd_destroy_ba(struct ieee80211_hw *hw, struct mwl_ampdu_stream *stream, u32 direction)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_bastream *pcmd;
@@ -2458,16 +2342,14 @@ int mwl_fwcmd_destroy_ba(struct ieee80211_hw *hw,
 	ba_direction = direction;
 	if (priv->chip_type == MWL8964)
 		ba_flags = FIELD_PREP(BA_TYPE_MASK_NDP, ba_type) |
-			FIELD_PREP(BA_DIRECTION_MASK_NDP, ba_direction);
+			   FIELD_PREP(BA_DIRECTION_MASK_NDP, ba_direction);
 	else
 		ba_flags = FIELD_PREP(BA_TYPE_MASK, ba_type) |
-			FIELD_PREP(BA_DIRECTION_MASK, ba_direction);
+			   FIELD_PREP(BA_DIRECTION_MASK, ba_direction);
 	pcmd->ba_info.destroy_params.flags = cpu_to_le32(ba_flags);
-	pcmd->ba_info.destroy_params.fw_ba_context.context =
-		cpu_to_le32(stream->idx);
+	pcmd->ba_info.destroy_params.fw_ba_context.context = cpu_to_le32(stream->idx);
 	pcmd->ba_info.destroy_params.tid = stream->tid;
-	ether_addr_copy(&pcmd->ba_info.destroy_params.peer_mac_addr[0],
-			stream->sta->addr);
+	ether_addr_copy(&pcmd->ba_info.destroy_params.peer_mac_addr[0], stream->sta->addr);
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_BASTREAM))
 		return -EIO;
@@ -2476,8 +2358,7 @@ int mwl_fwcmd_destroy_ba(struct ieee80211_hw *hw,
 }
 
 /* caller must hold priv->stream_lock when calling the stream functions */
-struct mwl_ampdu_stream *mwl_fwcmd_add_stream(struct ieee80211_hw *hw,
-					      struct ieee80211_sta *sta,
+struct mwl_ampdu_stream *mwl_fwcmd_add_stream(struct ieee80211_hw *hw, struct ieee80211_sta *sta,
 					      u8 tid)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -2498,34 +2379,34 @@ struct mwl_ampdu_stream *mwl_fwcmd_add_stream(struct ieee80211_hw *hw,
 			return stream;
 		}
 	} else {
-		switch(ac) {
-			case IEEE80211_AC_VI:
-			case IEEE80211_AC_VO:
-				idx = priv->ampdu_num;
-				while (idx--) {
-					stream = &priv->ampdu[idx];
+		switch (ac) {
+		case IEEE80211_AC_VI:
+		case IEEE80211_AC_VO:
+			idx = priv->ampdu_num;
+			while (idx--) {
+				stream = &priv->ampdu[idx];
 
-					if (stream->state == AMPDU_NO_STREAM) {
-						stream->sta = sta;
-						stream->state = AMPDU_STREAM_NEW;
-						stream->tid = tid;
-						stream->idx = idx;
-						return stream;
-					}
-				};
-				break;
-			default:
-				for (idx = 0; idx < priv->ampdu_num; idx++) {
-					stream = &priv->ampdu[idx];
+				if (stream->state == AMPDU_NO_STREAM) {
+					stream->sta = sta;
+					stream->state = AMPDU_STREAM_NEW;
+					stream->tid = tid;
+					stream->idx = idx;
+					return stream;
+				}
+			};
+			break;
+		default:
+			for (idx = 0; idx < priv->ampdu_num; idx++) {
+				stream = &priv->ampdu[idx];
 
-					if (stream->state == AMPDU_NO_STREAM) {
-						stream->sta = sta;
-						stream->state = AMPDU_STREAM_NEW;
-						stream->tid = tid;
-						stream->idx = idx;
-						return stream;
-					}
-				};
+				if (stream->state == AMPDU_NO_STREAM) {
+					stream->sta = sta;
+					stream->state = AMPDU_STREAM_NEW;
+					stream->tid = tid;
+					stream->idx = idx;
+					return stream;
+				}
+			};
 			break;
 		}
 	}
@@ -2533,8 +2414,7 @@ struct mwl_ampdu_stream *mwl_fwcmd_add_stream(struct ieee80211_hw *hw,
 	return NULL;
 }
 
-void mwl_fwcmd_del_sta_streams(struct ieee80211_hw *hw,
-			       struct ieee80211_sta *sta)
+void mwl_fwcmd_del_sta_streams(struct ieee80211_hw *hw, struct ieee80211_sta *sta)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_ampdu_stream *stream;
@@ -2549,8 +2429,7 @@ void mwl_fwcmd_del_sta_streams(struct ieee80211_hw *hw,
 
 			if (stream->sta == sta) {
 				spin_unlock_bh(&priv->stream_lock);
-				mwl_fwcmd_destroy_ba(hw, stream,
-						     BA_FLAG_DIRECTION_UP);
+				mwl_fwcmd_destroy_ba(hw, stream, BA_FLAG_DIRECTION_UP);
 				spin_lock_bh(&priv->stream_lock);
 				mwl_fwcmd_remove_stream(hw, stream);
 			}
@@ -2561,8 +2440,7 @@ void mwl_fwcmd_del_sta_streams(struct ieee80211_hw *hw,
 
 			if (stream->sta == sta) {
 				spin_unlock_bh(&priv->stream_lock);
-				mwl_fwcmd_destroy_ba(hw, stream,
-						     BA_FLAG_DIRECTION_UP);
+				mwl_fwcmd_destroy_ba(hw, stream, BA_FLAG_DIRECTION_UP);
 				spin_lock_bh(&priv->stream_lock);
 				mwl_fwcmd_remove_stream(hw, stream);
 			}
@@ -2571,8 +2449,7 @@ void mwl_fwcmd_del_sta_streams(struct ieee80211_hw *hw,
 	spin_unlock_bh(&priv->stream_lock);
 }
 
-int mwl_fwcmd_start_stream(struct ieee80211_hw *hw,
-			   struct mwl_ampdu_stream *stream)
+int mwl_fwcmd_start_stream(struct ieee80211_hw *hw, struct mwl_ampdu_stream *stream)
 {
 	/* if the stream has already been started, don't start it again */
 	if (stream->state != AMPDU_STREAM_NEW)
@@ -2581,14 +2458,12 @@ int mwl_fwcmd_start_stream(struct ieee80211_hw *hw,
 	return ieee80211_start_tx_ba_session(stream->sta, stream->tid, 0);
 }
 
-void mwl_fwcmd_remove_stream(struct ieee80211_hw *hw,
-			     struct mwl_ampdu_stream *stream)
+void mwl_fwcmd_remove_stream(struct ieee80211_hw *hw, struct mwl_ampdu_stream *stream)
 {
 	memset(stream, 0, sizeof(*stream));
 }
 
-struct mwl_ampdu_stream *mwl_fwcmd_lookup_stream(struct ieee80211_hw *hw,
-						 struct ieee80211_sta *sta,
+struct mwl_ampdu_stream *mwl_fwcmd_lookup_stream(struct ieee80211_hw *hw, struct ieee80211_sta *sta,
 						 u8 tid)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -2626,8 +2501,7 @@ bool mwl_fwcmd_ampdu_allowed(struct ieee80211_sta *sta, u8 tid)
 
 	tx_stats = &sta_info->tx_stats[tid];
 
-	return (sta_info->is_ampdu_allowed &&
-		tx_stats->pkts > SYSADPT_AMPDU_PACKET_THRESHOLD);
+	return (sta_info->is_ampdu_allowed && tx_stats->pkts > SYSADPT_AMPDU_PACKET_THRESHOLD);
 }
 
 int mwl_fwcmd_set_optimization_level(struct ieee80211_hw *hw, u8 opt_level)
@@ -2661,8 +2535,7 @@ int mwl_fwcmd_set_wsc_ie(struct ieee80211_hw *hw, u16 len, const u8 *data)
 	 * the firmware ever received of a longer element.
 	 */
 	if (len > sizeof(pcmd->data)) {
-		wiphy_warn_ratelimited(hw->wiphy,
-				       "WSC IE truncated from %u bytes\n", len);
+		wiphy_warn_ratelimited(hw->wiphy, "WSC IE truncated from %u bytes\n", len);
 		len = sizeof(pcmd->data);
 	}
 
@@ -2685,8 +2558,7 @@ int mwl_fwcmd_set_wsc_ie(struct ieee80211_hw *hw, u16 len, const u8 *data)
 	return 0;
 }
 
-int mwl_fwcmd_get_ratetable(struct ieee80211_hw *hw, u8 *addr, void *rate_table,
-			    u32 size, u8 type)
+int mwl_fwcmd_get_ratetable(struct ieee80211_hw *hw, u8 *addr, void *rate_table, u32 size, u8 type)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_ratetable *pcmd;
@@ -2709,8 +2581,7 @@ int mwl_fwcmd_get_ratetable(struct ieee80211_hw *hw, u8 *addr, void *rate_table,
 	return 0;
 }
 
-int mwl_fwcmd_get_seqno(struct ieee80211_hw *hw,
-			struct mwl_ampdu_stream *stream, u16 *start_seqno)
+int mwl_fwcmd_get_seqno(struct ieee80211_hw *hw, struct mwl_ampdu_stream *stream, u16 *start_seqno)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_seqno *pcmd;
@@ -2837,7 +2708,7 @@ int mwl_fwcmd_get_temp(struct ieee80211_hw *hw, u32 *temp)
 
 int mwl_fwcmd_led_ctrl(struct ieee80211_hw *hw, u8 enable, u8 rate)
 {
-	struct hostcmd_cmd_led_ctrl  *pcmd;
+	struct hostcmd_cmd_led_ctrl *pcmd;
 	struct mwl_priv *priv = hw->priv;
 
 	pcmd = priv->pcmd_buf;
@@ -2868,8 +2739,7 @@ int mwl_fwcmd_led_ctrl(struct ieee80211_hw *hw, u8 enable, u8 rate)
 	return 0;
 }
 
-int mwl_fwcmd_get_fw_region_code(struct ieee80211_hw *hw,
-				 u32 *fw_region_code)
+int mwl_fwcmd_get_fw_region_code(struct ieee80211_hw *hw, u32 *fw_region_code)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_fw_region_code *pcmd;
@@ -2900,10 +2770,8 @@ int mwl_fwcmd_get_fw_region_code(struct ieee80211_hw *hw,
 }
 
 int mwl_fwcmd_get_device_pwr_tbl(struct ieee80211_hw *hw,
-				 struct mwl_device_pwr_tbl *device_ch_pwrtbl,
-				 u8 *region_code,
-				 u8 *number_of_channels,
-				 u32 channel_index)
+				 struct mwl_device_pwr_tbl *device_ch_pwrtbl, u8 *region_code,
+				 u8 *number_of_channels, u32 channel_index)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_device_pwr_tbl *pcmd;
@@ -2937,8 +2805,7 @@ int mwl_fwcmd_get_device_pwr_tbl(struct ieee80211_hw *hw,
 	return status;
 }
 
-int mwl_fwcmd_set_rate_drop(struct ieee80211_hw *hw, int enable,
-			    int value, int staid)
+int mwl_fwcmd_set_rate_drop(struct ieee80211_hw *hw, int enable, int value, int staid)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_set_rate_drop *pcmd;
@@ -2981,9 +2848,7 @@ int mwl_fwcmd_newdp_dmathread_start(struct ieee80211_hw *hw)
 	return 0;
 }
 
-
-int mwl_fwcmd_get_fw_region_code_sc4(struct ieee80211_hw *hw,
-				     u32 *fw_region_code)
+int mwl_fwcmd_get_fw_region_code_sc4(struct ieee80211_hw *hw, u32 *fw_region_code)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_fw_region_code_sc4 *pcmd;
@@ -3014,11 +2879,8 @@ int mwl_fwcmd_get_fw_region_code_sc4(struct ieee80211_hw *hw,
 	return 0;
 }
 
-int mwl_fwcmd_get_pwr_tbl_sc4(struct ieee80211_hw *hw,
-			      struct mwl_device_pwr_tbl *device_ch_pwrtbl,
-			      u8 *region_code,
-			      u8 *number_of_channels,
-			      u32 channel_index)
+int mwl_fwcmd_get_pwr_tbl_sc4(struct ieee80211_hw *hw, struct mwl_device_pwr_tbl *device_ch_pwrtbl,
+			      u8 *region_code, u8 *number_of_channels, u32 channel_index)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_device_pwr_tbl_sc4 *pcmd;
@@ -3052,8 +2914,8 @@ int mwl_fwcmd_get_pwr_tbl_sc4(struct ieee80211_hw *hw,
 	return status;
 }
 
-int mwl_fwcmd_quiet_mode(struct ieee80211_hw *hw, bool enable, u32 period,
-			 u32 duration, u32 next_offset)
+int mwl_fwcmd_quiet_mode(struct ieee80211_hw *hw, bool enable, u32 period, u32 duration,
+			 u32 next_offset)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_quiet_mode *pcmd;
@@ -3099,8 +2961,7 @@ int mwl_fwcmd_core_dump_diag_mode(struct ieee80211_hw *hw, u16 status)
 	return 0;
 }
 
-int mwl_fwcmd_get_fw_core_dump(struct ieee80211_hw *hw,
-			       struct coredump_cmd *core_dump, char *buff)
+int mwl_fwcmd_get_fw_core_dump(struct ieee80211_hw *hw, struct coredump_cmd *core_dump, char *buff)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_get_fw_core_dump *pcmd;
@@ -3116,9 +2977,9 @@ int mwl_fwcmd_get_fw_core_dump(struct ieee80211_hw *hw,
 	pcmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_GET_FW_CORE_DUMP);
 	pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
 	pcmd->cmd_data.coredump.context = core_dump->context;
-	pcmd->cmd_data.coredump.buffer = cpu_to_le32(priv->pphys_cmd_buf +
-		sizeof(struct hostcmd_cmd_get_fw_core_dump) -
-		sizeof(struct hostcmd_cmd_get_fw_core_dump_));
+	pcmd->cmd_data.coredump.buffer =
+		cpu_to_le32(priv->pphys_cmd_buf + sizeof(struct hostcmd_cmd_get_fw_core_dump) -
+			    sizeof(struct hostcmd_cmd_get_fw_core_dump_));
 	pcmd->cmd_data.coredump.buffer_len = cpu_to_le32(MAX_CORE_DUMP_BUFFER);
 	pcmd->cmd_data.coredump.size_kb = core_dump->size_kb;
 	pcmd->cmd_data.coredump.flags = core_dump->flags;
@@ -3140,8 +3001,7 @@ int mwl_fwcmd_set_slot_time(struct ieee80211_hw *hw, bool short_slot)
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_802_11_slot_time *pcmd;
 
-	wiphy_debug(priv->hw->wiphy, "%s(): short_slot_time=%d\n",
-		    __func__, short_slot);
+	wiphy_debug(priv->hw->wiphy, "%s(): short_slot_time=%d\n", __func__, short_slot);
 
 	pcmd = priv->pcmd_buf;
 
@@ -3172,16 +3032,11 @@ int mwl_fwcmd_config_EDMACCtrl(struct ieee80211_hw *hw, int EDMAC_Ctrl)
 	pcmd->cmd_hdr.cmd = cpu_to_le16(HOSTCMD_CMD_EDMAC_CTRL);
 	pcmd->cmd_hdr.len = cpu_to_le16(sizeof(*pcmd));
 	pcmd->action = cpu_to_le16(WL_SET);
-	pcmd->ed_ctrl_2g =
-		cpu_to_le16(FIELD_GET(EDMAC_2G_ENABLE_MASK, EDMAC_Ctrl));
-	pcmd->ed_ctrl_5g =
-		cpu_to_le16(FIELD_GET(EDMAC_5G_ENABLE_MASK, EDMAC_Ctrl));
-	pcmd->ed_offset_2g =
-		cpu_to_le16(FIELD_GET(EDMAC_2G_THRESHOLD_OFFSET_MASK, EDMAC_Ctrl));
-	pcmd->ed_offset_5g =
-		cpu_to_le16(FIELD_GET(EDMAC_5G_THRESHOLD_OFFSET_MASK, EDMAC_Ctrl));
-	pcmd->ed_bitmap_txq_lock =
-		cpu_to_le16(FIELD_GET(EDMAC_QLOCK_BITMAP_MASK, EDMAC_Ctrl));
+	pcmd->ed_ctrl_2g = cpu_to_le16(FIELD_GET(EDMAC_2G_ENABLE_MASK, EDMAC_Ctrl));
+	pcmd->ed_ctrl_5g = cpu_to_le16(FIELD_GET(EDMAC_5G_ENABLE_MASK, EDMAC_Ctrl));
+	pcmd->ed_offset_2g = cpu_to_le16(FIELD_GET(EDMAC_2G_THRESHOLD_OFFSET_MASK, EDMAC_Ctrl));
+	pcmd->ed_offset_5g = cpu_to_le16(FIELD_GET(EDMAC_5G_THRESHOLD_OFFSET_MASK, EDMAC_Ctrl));
+	pcmd->ed_bitmap_txq_lock = cpu_to_le16(FIELD_GET(EDMAC_QLOCK_BITMAP_MASK, EDMAC_Ctrl));
 
 	if (mwl_hif_exec_cmd(hw, HOSTCMD_CMD_EDMAC_CTRL))
 		return -EIO;
@@ -3224,27 +3079,21 @@ int mwl_fwcmd_get_txpwrlmt_cfg_data(struct ieee80211_hw *hw)
 		resp_len = le16_to_cpu(pcmd->cmd_hdr.len);
 		if (resp_len < skip || resp_len > MWL_CMD_BUF_SIZE) {
 			mutex_unlock(&priv->fwcmd_mutex);
-			wiphy_err(hw->wiphy,
-				  "invalid TxPwrLmt response length %u\n",
-				  resp_len);
+			wiphy_err(hw->wiphy, "invalid TxPwrLmt response length %u\n", resp_len);
 			return -EIO;
 		}
 		subband_len = resp_len - skip;
 
 		/* Leave room for the newline after the subband. */
-		if (subband_len + 1 <=
-		    SYSADPT_TXPWRLMT_CFG_BUF_SIZE - total_len) {
-			wiphy_debug(hw->wiphy, "Subband len = %zu\n",
-				    subband_len);
-			memcpy(priv->txpwrlmt_data.buf + total_len,
-			       &pcmd->subband_id, subband_len);
+		if (subband_len + 1 <= SYSADPT_TXPWRLMT_CFG_BUF_SIZE - total_len) {
+			wiphy_debug(hw->wiphy, "Subband len = %zu\n", subband_len);
+			memcpy(priv->txpwrlmt_data.buf + total_len, &pcmd->subband_id, subband_len);
 			total_len += subband_len;
 			priv->txpwrlmt_data.buf[total_len] = '\n';
 			total_len++;
 			priv->txpwrlmt_data.len = total_len;
 		} else {
-			wiphy_err(hw->wiphy,
-				  "TxPwrLmt cfg buf size is not enough\n");
+			wiphy_err(hw->wiphy, "TxPwrLmt cfg buf size is not enough\n");
 		}
 
 		mutex_unlock(&priv->fwcmd_mutex);
@@ -3284,7 +3133,6 @@ void mwl_fwcmd_get_survey(struct ieee80211_hw *hw, int idx)
 	else
 		survey_info = &priv->cur_survey_info;
 
-	memcpy(&survey_info->channel, conf->chandef.chan,
-	       sizeof(survey_info->channel));
+	memcpy(&survey_info->channel, conf->chandef.chan, sizeof(survey_info->channel));
 	mwl_hif_get_survey(hw, survey_info);
 }

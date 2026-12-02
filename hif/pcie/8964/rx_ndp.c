@@ -28,22 +28,18 @@
 #include "hif/pcie/8964/rx_ndp.h"
 #include "hif/pcie/8964/tx_ndp.h"
 
-#define MAX_NUM_RX_RING_BYTES   (MAX_NUM_RX_DESC * \
-				sizeof(struct pcie_rx_desc_ndp))
-#define MAX_NUM_RX_RING_DONE_BYTES (MAX_NUM_RX_DESC * \
-				sizeof(struct rx_ring_done))
+#define MAX_NUM_RX_RING_BYTES (MAX_NUM_RX_DESC * sizeof(struct pcie_rx_desc_ndp))
+#define MAX_NUM_RX_RING_DONE_BYTES (MAX_NUM_RX_DESC * sizeof(struct rx_ring_done))
 
 static int pcie_rx_ring_alloc_ndp(struct mwl_priv *priv)
 {
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 	struct pcie_desc_data_ndp *desc = &pcie_priv->desc_data_ndp;
 
-	desc->prx_ring = dmam_alloc_coherent(priv->dev, MAX_NUM_RX_RING_BYTES,
-					     &desc->pphys_rx_ring, GFP_KERNEL);
-	desc->prx_ring_done = dmam_alloc_coherent(priv->dev,
-						  MAX_NUM_RX_RING_DONE_BYTES,
-						  &desc->pphys_rx_ring_done,
-						  GFP_KERNEL);
+	desc->prx_ring = dmam_alloc_coherent(priv->dev, MAX_NUM_RX_RING_BYTES, &desc->pphys_rx_ring,
+					     GFP_KERNEL);
+	desc->prx_ring_done = dmam_alloc_coherent(priv->dev, MAX_NUM_RX_RING_DONE_BYTES,
+						  &desc->pphys_rx_ring_done, GFP_KERNEL);
 	if (!desc->prx_ring || !desc->prx_ring_done) {
 		wiphy_err(priv->hw->wiphy, "cannot alloc RX ring\n");
 		return -ENOMEM;
@@ -51,9 +47,8 @@ static int pcie_rx_ring_alloc_ndp(struct mwl_priv *priv)
 
 	BUILD_BUG_ON(SKB_HEAD_ALIGN(RX_HEADROOM_NDP + MAX_AGGR_SIZE) > PAGE_SIZE);
 
-	pcie_priv->rx_page_pool =
-		pcie_rx_create_page_pool(pcie_priv, MAX_NUM_RX_DESC,
-					 RX_HEADROOM_NDP, MAX_AGGR_SIZE);
+	pcie_priv->rx_page_pool = pcie_rx_create_page_pool(pcie_priv, MAX_NUM_RX_DESC,
+							   RX_HEADROOM_NDP, MAX_AGGR_SIZE);
 	if (IS_ERR(pcie_priv->rx_page_pool)) {
 		int rc = PTR_ERR(pcie_priv->rx_page_pool);
 
@@ -78,16 +73,13 @@ static int pcie_rx_ring_init_ndp(struct mwl_priv *priv)
 		for (i = 0; i < MAX_NUM_RX_DESC; i++) {
 			page = page_pool_dev_alloc_pages(pool);
 			if (!page) {
-				wiphy_err(priv->hw->wiphy,
-					  "rxdesc %i: no page available\n",
-					  i);
+				wiphy_err(priv->hw->wiphy, "rxdesc %i: no page available\n", i);
 				return -ENOMEM;
 			}
 
 			desc->rx_vbuflist[i] = page;
 			desc->prx_ring[i].user = cpu_to_le32(i);
-			desc->prx_ring[i].data =
-				cpu_to_le32(pcie_rx_page_dma(pool, page));
+			desc->prx_ring[i].data = cpu_to_le32(pcie_rx_page_dma(pool, page));
 		}
 
 		writel(1023, pcie_priv->iobase1 + MACREG_REG_RXDESCHEAD);
@@ -108,8 +100,7 @@ static void pcie_rx_ring_cleanup_ndp(struct mwl_priv *priv)
 		for (i = 0; i < MAX_NUM_RX_DESC; i++) {
 			if (desc->rx_vbuflist[i]) {
 				page_pool_put_full_page(pcie_priv->rx_page_pool,
-							desc->rx_vbuflist[i],
-							false);
+							desc->rx_vbuflist[i], false);
 				desc->rx_vbuflist[i] = NULL;
 			}
 		}
@@ -173,27 +164,19 @@ static inline void pcie_rx_update_ndp_cnts(struct mwl_priv *priv, u32 ctrl)
 	}
 }
 
-static void pcie_rx_status_ndp(struct mwl_priv *priv,
-			       struct mwl_sta *sta_info,
+static void pcie_rx_status_ndp(struct mwl_priv *priv, struct mwl_sta *sta_info,
 			       struct ieee80211_rx_status *status)
 {
 	memset(status, 0, sizeof(*status));
-	pcie_rx_prepare_status(priv,
-			       sta_info->rx_format,
-			       sta_info->rx_nss,
-			       sta_info->rx_bw,
-			       sta_info->rx_gi,
-			       sta_info->rx_rate_mcs,
-			       status);
+	pcie_rx_prepare_status(priv, sta_info->rx_format, sta_info->rx_nss, sta_info->rx_bw,
+			       sta_info->rx_gi, sta_info->rx_rate_mcs, status);
 	status->signal = -sta_info->rx_signal;
 	status->band = priv->hw->conf.chandef.chan->band;
-	status->freq = ieee80211_channel_to_frequency(
-		priv->hw->conf.chandef.chan->hw_value, status->band);
+	status->freq =
+		ieee80211_channel_to_frequency(priv->hw->conf.chandef.chan->hw_value, status->band);
 }
 
-static inline void pcie_rx_process_fast_data(struct mwl_priv *priv,
-					     struct sk_buff *skb,
-					     u16 stnid)
+static inline void pcie_rx_process_fast_data(struct mwl_priv *priv, struct sk_buff *skb, u16 stnid)
 {
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 	struct ieee80211_sta *sta;
@@ -231,7 +214,7 @@ static inline void pcie_rx_process_fast_data(struct mwl_priv *priv,
 	case NL80211_IFTYPE_AP:
 		if (sta_info->wds) {
 			fc |= (cpu_to_le16(IEEE80211_FCTL_TODS) |
-				cpu_to_le16(IEEE80211_FCTL_FROMDS));
+			       cpu_to_le16(IEEE80211_FCTL_FROMDS));
 			/* RA TA DA SA */
 			ether_addr_copy(hdr.addr1, mwl_vif->bssid);
 			ether_addr_copy(hdr.addr2, sta->addr);
@@ -250,7 +233,7 @@ static inline void pcie_rx_process_fast_data(struct mwl_priv *priv,
 	case NL80211_IFTYPE_STATION:
 		if (sta_info->wds) {
 			fc |= (cpu_to_le16(IEEE80211_FCTL_TODS) |
-				cpu_to_le16(IEEE80211_FCTL_FROMDS));
+			       cpu_to_le16(IEEE80211_FCTL_FROMDS));
 			/* RA TA DA SA */
 			ether_addr_copy(hdr.addr1, mwl_vif->sta_mac);
 			ether_addr_copy(hdr.addr2, mwl_vif->bssid);
@@ -279,9 +262,7 @@ static inline void pcie_rx_process_fast_data(struct mwl_priv *priv,
 	pcie_rx_status_ndp(priv, sta_info, status);
 	if (mwl_vif->is_hw_crypto_enabled) {
 		fc |= cpu_to_le16(IEEE80211_FCTL_PROTECTED);
-		status->flag |= RX_FLAG_IV_STRIPPED |
-				RX_FLAG_DECRYPTED |
-				RX_FLAG_MMIC_STRIPPED;
+		status->flag |= RX_FLAG_IV_STRIPPED | RX_FLAG_DECRYPTED | RX_FLAG_MMIC_STRIPPED;
 	}
 
 	hdr.frame_control = fc;
@@ -293,13 +274,12 @@ static inline void pcie_rx_process_fast_data(struct mwl_priv *priv,
 		__le16 *qos_control;
 
 		qos_control = skb_push(skb, IEEE80211_QOS_CTL_LEN);
-		memcpy(skb_push(skb, hdrlen - IEEE80211_QOS_CTL_LEN), &hdr, hdrlen - IEEE80211_QOS_CTL_LEN);
+		memcpy(skb_push(skb, hdrlen - IEEE80211_QOS_CTL_LEN), &hdr,
+		       hdrlen - IEEE80211_QOS_CTL_LEN);
 		if (ethertype == ETH_P_PAE)
-			*qos_control = cpu_to_le16(
-				IEEE80211_QOS_CTL_ACK_POLICY_NOACK | 7);
+			*qos_control = cpu_to_le16(IEEE80211_QOS_CTL_ACK_POLICY_NOACK | 7);
 		else
-			*qos_control = cpu_to_le16(
-				IEEE80211_QOS_CTL_ACK_POLICY_NOACK);
+			*qos_control = cpu_to_le16(IEEE80211_QOS_CTL_ACK_POLICY_NOACK);
 	} else
 		memcpy(skb_push(skb, hdrlen), &hdr, hdrlen);
 	rcu_read_unlock();
@@ -315,15 +295,14 @@ drop_packet:
 	dev_kfree_skb_any(skb);
 }
 
-static inline void pcie_rx_process_slow_data(struct mwl_priv *priv,
-					     struct sk_buff *skb,
+static inline void pcie_rx_process_slow_data(struct mwl_priv *priv, struct sk_buff *skb,
 					     bool bad_mic, u8 signal)
 {
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 	struct ieee80211_rx_status *status;
 	struct ieee80211_hdr *wh;
 	struct mwl_vif *mwl_vif = NULL;
-	struct sk_buff* monitor_skb;
+	struct sk_buff *monitor_skb;
 
 	if (unlikely(!pcie_rx_remove_dma_header(skb, 0))) {
 		dev_kfree_skb_any(skb);
@@ -333,8 +312,8 @@ static inline void pcie_rx_process_slow_data(struct mwl_priv *priv,
 	memset(status, 0, sizeof(*status));
 	status->signal = -signal;
 	status->band = priv->hw->conf.chandef.chan->band;
-	status->freq = ieee80211_channel_to_frequency(
-		priv->hw->conf.chandef.chan->hw_value, status->band);
+	status->freq =
+		ieee80211_channel_to_frequency(priv->hw->conf.chandef.chan->hw_value, status->band);
 
 	if (bad_mic)
 		status->flag |= RX_FLAG_MMIC_ERROR;
@@ -346,24 +325,19 @@ static inline void pcie_rx_process_slow_data(struct mwl_priv *priv,
 
 			scoped_guard(spinlock_bh, &priv->vif_lock) {
 				if (ieee80211_has_tods(wh->frame_control)) {
-					mwl_vif = utils_find_vif_bss(priv,
-								     wh->addr1);
-					if (!mwl_vif &&
-					    ieee80211_has_a4(wh->frame_control))
-						mwl_vif = utils_find_vif_bss(priv,
-									     wh->addr2);
+					mwl_vif = utils_find_vif_bss(priv, wh->addr1);
+					if (!mwl_vif && ieee80211_has_a4(wh->frame_control))
+						mwl_vif = utils_find_vif_bss(priv, wh->addr2);
 				} else {
-					mwl_vif = utils_find_vif_bss(priv,
-								     wh->addr2);
+					mwl_vif = utils_find_vif_bss(priv, wh->addr2);
 				}
 				if (mwl_vif)
 					hw_crypto = mwl_vif->is_hw_crypto_enabled;
 			}
 
-			if (hw_crypto ||
-			    is_multicast_ether_addr(wh->addr1) ||
+			if (hw_crypto || is_multicast_ether_addr(wh->addr1) ||
 			    (ieee80211_is_mgmt(wh->frame_control) &&
-			    !is_multicast_ether_addr(wh->addr1))) {
+			     !is_multicast_ether_addr(wh->addr1))) {
 				/* On the slow path the firmware decrypts
 				 * data and management frames in place, but
 				 * leaves the CCMP header and MIC for
@@ -375,8 +349,7 @@ static inline void pcie_rx_process_slow_data(struct mwl_priv *priv,
 			}
 		}
 
-		if (ieee80211_has_a4(wh->frame_control) &&
-		    !READ_ONCE(priv->wds_check)) {
+		if (ieee80211_has_a4(wh->frame_control) && !READ_ONCE(priv->wds_check)) {
 			/* Set the flag before queueing: the work clears it
 			 * and may run before this function continues.
 			 */
@@ -389,9 +362,9 @@ static inline void pcie_rx_process_slow_data(struct mwl_priv *priv,
 			monitor_skb = skb_copy(skb, GFP_ATOMIC);
 			if (monitor_skb) {
 				IEEE80211_SKB_RXCB(monitor_skb)->flag |= RX_FLAG_ONLY_MONITOR;
-				((struct ieee80211_hdr *)monitor_skb->data)->frame_control &= ~__cpu_to_le16(IEEE80211_FCTL_PROTECTED);
-				ieee80211_rx_napi(priv->hw, NULL, monitor_skb,
-						  &pcie_priv->napi);
+				((struct ieee80211_hdr *)monitor_skb->data)->frame_control &=
+					~__cpu_to_le16(IEEE80211_FCTL_PROTECTED);
+				ieee80211_rx_napi(priv->hw, NULL, monitor_skb, &pcie_priv->napi);
 			}
 			status->flag |= RX_FLAG_SKIP_MONITOR;
 		}
@@ -466,15 +439,13 @@ int pcie_rx_poll_ndp(struct napi_struct *napi, int budget)
 		       (MAX_RX_RING_SEND_SIZE - 1);
 	rx_cnt = 0;
 
-	while ((rx_done_tail != rx_done_head) &&
-	       (rx_cnt < budget)) {
+	while ((rx_done_tail != rx_done_head) && (rx_cnt < budget)) {
 		prx_ring_done = &desc->prx_ring_done[rx_done_tail];
 		/* The firmware may not have written the entry yet. Wait a
 		 * little, but don't spin in NAPI context: leave the entry
 		 * for the next poll.
 		 */
-		for (recheck = 0;
-		     le32_to_cpu(READ_ONCE(prx_ring_done->user)) == 0xdeadbeef;
+		for (recheck = 0; le32_to_cpu(READ_ONCE(prx_ring_done->user)) == 0xdeadbeef;
 		     recheck++) {
 			if (recheck == 100) {
 				pending = true;
@@ -525,11 +496,9 @@ int pcie_rx_poll_ndp(struct napi_struct *napi, int budget)
 			pktlen += ETH_HLEN;
 
 			/* The fast data path reads the LLC/SNAP ethertype. */
-			if (pktlen >= ETH_HLEN + 8 &&
-			    pktlen <= desc->rx_buf_size) {
+			if (pktlen >= ETH_HLEN + 8 && pktlen <= desc->rx_buf_size) {
 				skb_put(psk_buff, pktlen);
-				pcie_rx_process_fast_data(priv, psk_buff,
-							  stnid);
+				pcie_rx_process_fast_data(priv, psk_buff, stnid);
 			} else {
 				wiphy_err_ratelimited(hw->wiphy,
 						      "fast: space %d(%d) is not enough\n",
@@ -543,9 +512,7 @@ int pcie_rx_poll_ndp(struct napi_struct *napi, int budget)
 		case RXRING_CASE_DROP:
 		case RXRING_CASE_SLOW_BAD_PN:
 			if (ctrl_case == RXRING_CASE_SLOW_DEL_DONE) {
-				wiphy_debug(hw->wiphy,
-					    "staid %d deleted\n",
-					    stnid);
+				wiphy_debug(hw->wiphy, "staid %d deleted\n", stnid);
 				utils_free_stnid(priv, stnid);
 			}
 			dev_kfree_skb_any(psk_buff);
@@ -571,10 +538,8 @@ int pcie_rx_poll_ndp(struct napi_struct *napi, int budget)
 			if (pktlen <= desc->rx_buf_size) {
 				skb_put(psk_buff, pktlen);
 				skb_pull(psk_buff, sizeof(*rx_info));
-				signal = FIELD_GET(RXINFO_RSSI_X,
-						   le32_to_cpu(rx_info->rssi_x));
-				pcie_rx_process_slow_data(priv, psk_buff,
-							  bad_mic, signal);
+				signal = FIELD_GET(RXINFO_RSSI_X, le32_to_cpu(rx_info->rssi_x));
+				pcie_rx_process_slow_data(priv, psk_buff, bad_mic, signal);
 			} else {
 				wiphy_err_ratelimited(hw->wiphy,
 						      "slow: space %d(%d) is not enough\n",
@@ -583,9 +548,7 @@ int pcie_rx_poll_ndp(struct napi_struct *napi, int budget)
 			}
 			break;
 		default:
-			wiphy_err_ratelimited(hw->wiphy,
-					      "unknown control case: %d\n",
-					      ctrl_case);
+			wiphy_err_ratelimited(hw->wiphy, "unknown control case: %d\n", ctrl_case);
 			dev_kfree_skb_any(psk_buff);
 			break;
 		}
@@ -593,9 +556,8 @@ out:
 		if (rx_done_tail >= MAX_RX_RING_DONE_SIZE)
 			rx_done_tail = 0;
 
-		rx_done_head =
-			readl(pcie_priv->iobase1 + MACREG_REG_RXDONEHEAD) &
-			(MAX_RX_RING_DONE_SIZE - 1);
+		rx_done_head = readl(pcie_priv->iobase1 + MACREG_REG_RXDONEHEAD) &
+			       (MAX_RX_RING_DONE_SIZE - 1);
 		rx_cnt++;
 	}
 done:

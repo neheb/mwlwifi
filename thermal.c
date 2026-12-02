@@ -26,18 +26,16 @@
 #include "hif/fwcmd.h"
 #include "thermal.h"
 
-static int
-mwl_thermal_get_max_throttle_state(struct thermal_cooling_device *cdev,
-				   unsigned long *state)
+static int mwl_thermal_get_max_throttle_state(struct thermal_cooling_device *cdev,
+					      unsigned long *state)
 {
 	*state = SYSADPT_THERMAL_THROTTLE_MAX;
 
 	return 0;
 }
 
-static int
-mwl_thermal_get_cur_throttle_state(struct thermal_cooling_device *cdev,
-				   unsigned long *state)
+static int mwl_thermal_get_cur_throttle_state(struct thermal_cooling_device *cdev,
+					      unsigned long *state)
 {
 	struct mwl_priv *priv = cdev->devdata;
 
@@ -46,15 +44,13 @@ mwl_thermal_get_cur_throttle_state(struct thermal_cooling_device *cdev,
 	return 0;
 }
 
-static int
-mwl_thermal_set_cur_throttle_state(struct thermal_cooling_device *cdev,
-				   unsigned long throttle_state)
+static int mwl_thermal_set_cur_throttle_state(struct thermal_cooling_device *cdev,
+					      unsigned long throttle_state)
 {
 	struct mwl_priv *priv = cdev->devdata;
 
 	if (throttle_state > SYSADPT_THERMAL_THROTTLE_MAX) {
-		wiphy_warn(priv->hw->wiphy,
-			   "throttle state %ld is exceeding the limit %d\n",
+		wiphy_warn(priv->hw->wiphy, "throttle state %ld is exceeding the limit %d\n",
 			   throttle_state, SYSADPT_THERMAL_THROTTLE_MAX);
 		return -EINVAL;
 	}
@@ -70,9 +66,7 @@ static struct thermal_cooling_device_ops mwl_thermal_ops = {
 	.set_cur_state = mwl_thermal_set_cur_throttle_state,
 };
 
-static ssize_t mwl_thermal_show_temp(struct device *dev,
-				     struct device_attribute *attr,
-				     char *buf)
+static ssize_t mwl_thermal_show_temp(struct device *dev, struct device_attribute *attr, char *buf)
 {
 	struct mwl_priv *priv = dev_get_drvdata(dev);
 	int ret;
@@ -87,8 +81,7 @@ static ssize_t mwl_thermal_show_temp(struct device *dev,
 	return sysfs_emit(buf, "%d\n", priv->temperature * 1000);
 }
 
-static SENSOR_DEVICE_ATTR(temp1_input, 0444, mwl_thermal_show_temp,
-			  NULL, 0);
+static SENSOR_DEVICE_ATTR(temp1_input, 0444, mwl_thermal_show_temp, NULL, 0);
 
 static struct attribute *mwl_hwmon_attrs[] = {
 	&sensor_dev_attr_temp1_input.dev_attr.attr,
@@ -105,12 +98,10 @@ void mwl_thermal_set_throttling(struct mwl_priv *priv)
 	duration = (period * priv->throttle_state) / 100;
 	enabled = duration ? 1 : 0;
 
-	ret = mwl_fwcmd_quiet_mode(priv->hw, enabled, period,
-				   duration, SYSADPT_QUIET_START_OFFSET);
+	ret = mwl_fwcmd_quiet_mode(priv->hw, enabled, period, duration, SYSADPT_QUIET_START_OFFSET);
 	if (ret) {
-		wiphy_warn(priv->hw->wiphy,
-			   "failed: period %u duarion %u enabled %u ret %d\n",
-			    period, duration, enabled, ret);
+		wiphy_warn(priv->hw->wiphy, "failed: period %u duarion %u enabled %u ret %d\n",
+			   period, duration, enabled, ret);
 	}
 }
 
@@ -123,20 +114,16 @@ int mwl_thermal_register(struct mwl_priv *priv)
 	if (priv->chip_type != MWL8897)
 		return 0;
 
-	cdev = thermal_cooling_device_register("mwlwifi_thermal", priv,
-					       &mwl_thermal_ops);
+	cdev = thermal_cooling_device_register("mwlwifi_thermal", priv, &mwl_thermal_ops);
 	if (IS_ERR(cdev)) {
-		wiphy_err(priv->hw->wiphy,
-			  "failed to setup thermal device result: %ld\n",
+		wiphy_err(priv->hw->wiphy, "failed to setup thermal device result: %ld\n",
 			  PTR_ERR(cdev));
 		return PTR_ERR(cdev);
 	}
 
-	ret = sysfs_create_link(&priv->dev->kobj, &cdev->device.kobj,
-				"cooling_device");
+	ret = sysfs_create_link(&priv->dev->kobj, &cdev->device.kobj, "cooling_device");
 	if (ret) {
-		wiphy_err(priv->hw->wiphy,
-			  "failed to create cooling device symlink\n");
+		wiphy_err(priv->hw->wiphy, "failed to create cooling device symlink\n");
 		goto err_cooling_destroy;
 	}
 
@@ -150,12 +137,10 @@ int mwl_thermal_register(struct mwl_priv *priv)
 	/* Not devm: reading the temperature sends a firmware command, so
 	 * the sensor has to go before the host interface is torn down.
 	 */
-	hwmon_dev = hwmon_device_register_with_groups(priv->dev,
-						      "mwlwifi_hwmon", priv,
+	hwmon_dev = hwmon_device_register_with_groups(priv->dev, "mwlwifi_hwmon", priv,
 						      mwl_hwmon_groups);
 	if (IS_ERR(hwmon_dev)) {
-		wiphy_err(priv->hw->wiphy,
-			  "failed to register hwmon device: %ld\n",
+		wiphy_err(priv->hw->wiphy, "failed to register hwmon device: %ld\n",
 			  PTR_ERR(hwmon_dev));
 		ret = PTR_ERR(hwmon_dev);
 		goto err_remove_link;

@@ -23,15 +23,10 @@ void pcie_8864_tx_deinit(struct ieee80211_hw *hw);
 void pcie_8864_tx_skbs(struct work_struct *work);
 void pcie_8864_tx_done(struct ieee80211_hw *hw);
 void pcie_8864_tx_done_task(struct work_struct *work);
-void pcie_8864_tx_xmit(struct ieee80211_hw *hw,
-		       struct ieee80211_tx_control *control,
+void pcie_8864_tx_xmit(struct ieee80211_hw *hw, struct ieee80211_tx_control *control,
 		       struct sk_buff *skb);
-void pcie_8864_tx_del_pkts_via_vif(struct ieee80211_hw *hw,
-				   struct ieee80211_vif *vif);
-void pcie_8864_tx_del_pkts_via_sta(struct ieee80211_hw *hw,
-				   struct ieee80211_sta *sta);
-void pcie_8864_tx_del_ampdu_pkts(struct ieee80211_hw *hw,
-				 struct ieee80211_sta *sta, u8 desc_num);
-void pcie_8864_tx_del_sta_amsdu_pkts(struct ieee80211_hw *hw,
-				     struct ieee80211_sta *sta);
+void pcie_8864_tx_del_pkts_via_vif(struct ieee80211_hw *hw, struct ieee80211_vif *vif);
+void pcie_8864_tx_del_pkts_via_sta(struct ieee80211_hw *hw, struct ieee80211_sta *sta);
+void pcie_8864_tx_del_ampdu_pkts(struct ieee80211_hw *hw, struct ieee80211_sta *sta, u8 desc_num);
+void pcie_8864_tx_del_sta_amsdu_pkts(struct ieee80211_hw *hw, struct ieee80211_sta *sta);
 #endif /* _8864_TX_H_ */

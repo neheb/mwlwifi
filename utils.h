@@ -24,14 +24,14 @@
 #include <net/icmp.h>
 
 /* DHCP message types */
-#define DHCPDISCOVER    1
-#define DHCPOFFER       2
-#define DHCPREQUEST     3
-#define DHCPDECLINE     4
-#define DHCPACK         5
-#define DHCPNAK         6
-#define DHCPRELEASE     7
-#define DHCPINFORM      8
+#define DHCPDISCOVER 1
+#define DHCPOFFER 2
+#define DHCPREQUEST 3
+#define DHCPDECLINE 4
+#define DHCPACK 5
+#define DHCPNAK 6
+#define DHCPRELEASE 7
+#define DHCPINFORM 8
 
 static inline bool utils_is_crypted(struct ieee80211_hdr *wh)
 {
@@ -43,7 +43,6 @@ static inline bool utils_is_crypted(struct ieee80211_hdr *wh)
 
 	return true;
 }
-
 
 static inline int utils_tid_to_ac(u8 tid)
 {

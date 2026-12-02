@@ -24,19 +24,17 @@
 #include "hif/pcie/dev.h"
 #include "hif/pcie/rx.h"
 
-#define MAX_NUM_RX_RING_BYTES  (PCIE_MAX_NUM_RX_DESC * \
-				sizeof(struct pcie_rx_desc))
+#define MAX_NUM_RX_RING_BYTES (PCIE_MAX_NUM_RX_DESC * sizeof(struct pcie_rx_desc))
 
-#define MAX_NUM_RX_HNDL_BYTES  (PCIE_MAX_NUM_RX_DESC * \
-				sizeof(struct pcie_rx_hndl))
+#define MAX_NUM_RX_HNDL_BYTES (PCIE_MAX_NUM_RX_DESC * sizeof(struct pcie_rx_hndl))
 
-#define DECRYPT_ERR_MASK        0x80
-#define GENERAL_DECRYPT_ERR     0xFF
-#define TKIP_DECRYPT_MIC_ERR    0x02
-#define WEP_DECRYPT_ICV_ERR     0x04
-#define TKIP_DECRYPT_ICV_ERR    0x08
+#define DECRYPT_ERR_MASK 0x80
+#define GENERAL_DECRYPT_ERR 0xFF
+#define TKIP_DECRYPT_MIC_ERR 0x02
+#define WEP_DECRYPT_ICV_ERR 0x04
+#define TKIP_DECRYPT_ICV_ERR 0x08
 
-#define W836X_RSSI_OFFSET       8
+#define W836X_RSSI_OFFSET 8
 
 static int pcie_rx_ring_alloc(struct mwl_priv *priv)
 {
@@ -46,26 +44,20 @@ static int pcie_rx_ring_alloc(struct mwl_priv *priv)
 
 	desc = &pcie_priv->desc_data[0];
 
-	desc->prx_ring =
-		dmam_alloc_coherent(priv->dev,
-				   MAX_NUM_RX_RING_BYTES,
-				   &desc->pphys_rx_ring,
-				   GFP_KERNEL);
+	desc->prx_ring = dmam_alloc_coherent(priv->dev, MAX_NUM_RX_RING_BYTES, &desc->pphys_rx_ring,
+					     GFP_KERNEL);
 
 	if (!desc->prx_ring) {
 		wiphy_err(priv->hw->wiphy, "cannot alloc RX ring\n");
 		return -ENOMEM;
 	}
 
-	desc->rx_hndl = devm_kzalloc(priv->dev, MAX_NUM_RX_HNDL_BYTES,
-				     GFP_KERNEL);
+	desc->rx_hndl = devm_kzalloc(priv->dev, MAX_NUM_RX_HNDL_BYTES, GFP_KERNEL);
 	if (!desc->rx_hndl)
 		return -ENOMEM;
 
-	pcie_priv->rx_page_pool =
-		pcie_rx_create_page_pool(pcie_priv, PCIE_MAX_NUM_RX_DESC,
-					 PCIE_RX_HEADROOM,
-					 SYSADPT_MAX_AGGR_SIZE);
+	pcie_priv->rx_page_pool = pcie_rx_create_page_pool(pcie_priv, PCIE_MAX_NUM_RX_DESC,
+							   PCIE_RX_HEADROOM, SYSADPT_MAX_AGGR_SIZE);
 	if (IS_ERR(pcie_priv->rx_page_pool)) {
 		rc = PTR_ERR(pcie_priv->rx_page_pool);
 		pcie_priv->rx_page_pool = NULL;
@@ -76,10 +68,8 @@ static int pcie_rx_ring_alloc(struct mwl_priv *priv)
 	return 0;
 }
 
-static void pcie_rx_set_buff(struct pcie_priv *pcie_priv,
-			     struct pcie_desc_data *desc,
-			     struct pcie_rx_hndl *rx_hndl,
-			     struct page *page)
+static void pcie_rx_set_buff(struct pcie_priv *pcie_priv, struct pcie_desc_data *desc,
+			     struct pcie_rx_hndl *rx_hndl, struct page *page)
 {
 	dma_addr_t dma = pcie_rx_page_dma(pcie_priv->rx_page_pool, page);
 
@@ -112,15 +102,12 @@ static int pcie_rx_ring_init(struct mwl_priv *priv)
 
 			page = page_pool_dev_alloc_pages(pcie_priv->rx_page_pool);
 			if (!page) {
-				wiphy_err(priv->hw->wiphy,
-					  "rxdesc %i: no page available\n",
-					  i);
+				wiphy_err(priv->hw->wiphy, "rxdesc %i: no page available\n", i);
 				return -ENOMEM;
 			}
 
 			pcie_rx_set_buff(pcie_priv, desc, rx_hndl, page);
-			desc->prx_ring[i].rx_control =
-				EAGLE_RXD_CTRL_DRIVER_OWN;
+			desc->prx_ring[i].rx_control = EAGLE_RXD_CTRL_DRIVER_OWN;
 			val = lower_32_bits(desc->pphys_rx_ring) +
 			      ((i + 1) * sizeof(*desc->prx_ring));
 			desc->prx_ring[i].pphys_next = cpu_to_le32(val);
@@ -129,8 +116,7 @@ static int pcie_rx_ring_init(struct mwl_priv *priv)
 		}
 		desc->prx_ring[PCIE_MAX_NUM_RX_DESC - 1].pphys_next =
 			cpu_to_le32(lower_32_bits(desc->pphys_rx_ring));
-		desc->rx_hndl[PCIE_MAX_NUM_RX_DESC - 1].pnext =
-			&desc->rx_hndl[0];
+		desc->rx_hndl[PCIE_MAX_NUM_RX_DESC - 1].pnext = &desc->rx_hndl[0];
 		desc->pnext_rx_hndl = &desc->rx_hndl[0];
 
 		return 0;
@@ -156,8 +142,7 @@ static void pcie_rx_ring_cleanup(struct mwl_priv *priv)
 			if (!rx_hndl->page)
 				continue;
 
-			page_pool_put_full_page(pcie_priv->rx_page_pool,
-						rx_hndl->page, false);
+			page_pool_put_full_page(pcie_priv->rx_page_pool, rx_hndl->page, false);
 			rx_hndl->page = NULL;
 		}
 	}
@@ -183,8 +168,7 @@ static void pcie_rx_ring_free(struct mwl_priv *priv)
 	pcie_priv->rx_page_pool = NULL;
 }
 
-static inline void pcie_rx_status(struct mwl_priv *priv,
-				  struct pcie_rx_desc *pdesc,
+static inline void pcie_rx_status(struct mwl_priv *priv, struct pcie_rx_desc *pdesc,
 				  struct ieee80211_rx_status *status)
 {
 	u16 rx_rate;
@@ -200,38 +184,32 @@ static inline void pcie_rx_status(struct mwl_priv *priv,
 		status->signal = -(pdesc->rssi + W836X_RSSI_OFFSET);
 
 	rx_rate = le16_to_cpu(pdesc->rate);
-	pcie_rx_prepare_status(priv,
-			       FIELD_GET(MWL_RX_RATE_FORMAT_MASK, rx_rate),
+	pcie_rx_prepare_status(priv, FIELD_GET(MWL_RX_RATE_FORMAT_MASK, rx_rate),
 			       FIELD_GET(MWL_RX_RATE_NSS_MASK, rx_rate),
 			       FIELD_GET(MWL_RX_RATE_BW_MASK, rx_rate),
 			       FIELD_GET(MWL_RX_RATE_GI_MASK, rx_rate),
-			       FIELD_GET(MWL_RX_RATE_RT_MASK, rx_rate),
-			       status);
+			       FIELD_GET(MWL_RX_RATE_RT_MASK, rx_rate), status);
 
-	status->freq = ieee80211_channel_to_frequency(pdesc->channel,
-						      status->band);
+	status->freq = ieee80211_channel_to_frequency(pdesc->channel, status->band);
 
 	/* check if status has a specific error bit (bit 7) set or indicates
 	 * a general decrypt error
 	 */
-	if ((pdesc->status == GENERAL_DECRYPT_ERR) ||
-	    (pdesc->status & DECRYPT_ERR_MASK)) {
+	if ((pdesc->status == GENERAL_DECRYPT_ERR) || (pdesc->status & DECRYPT_ERR_MASK)) {
 		/* check if status is not equal to 0xFF
 		 * the 0xFF check is for backward compatibility
 		 */
 		if (pdesc->status != GENERAL_DECRYPT_ERR) {
-			if (((pdesc->status & (~DECRYPT_ERR_MASK)) &
-			    TKIP_DECRYPT_MIC_ERR) && !((pdesc->status &
-			    (WEP_DECRYPT_ICV_ERR | TKIP_DECRYPT_ICV_ERR)))) {
+			if (((pdesc->status & (~DECRYPT_ERR_MASK)) & TKIP_DECRYPT_MIC_ERR) &&
+			    !((pdesc->status & (WEP_DECRYPT_ICV_ERR | TKIP_DECRYPT_ICV_ERR)))) {
 				status->flag |= RX_FLAG_MMIC_ERROR;
 			}
 		}
 	}
 }
 
-static inline void pcie_rx_process_amsdu(struct mwl_priv *priv,
-					      struct sk_buff *skb,
-					      struct ieee80211_rx_status *status)
+static inline void pcie_rx_process_amsdu(struct mwl_priv *priv, struct sk_buff *skb,
+					 struct ieee80211_rx_status *status)
 {
 	struct ieee80211_hdr *wh;
 	u8 *qc;
@@ -248,8 +226,8 @@ static inline void pcie_rx_process_amsdu(struct mwl_priv *priv,
 	qc = ieee80211_get_qos_ctl(wh);
 	*qc &= ~IEEE80211_QOS_CTL_A_MSDU_PRESENT;
 
-	if(priv->rx_decrypt)
-		if(status->flag & RX_FLAG_DECRYPTED)
+	if (priv->rx_decrypt)
+		if (status->flag & RX_FLAG_DECRYPTED)
 			status->flag |= RX_FLAG_SKIP_MONITOR;
 
 	wh_len = ieee80211_hdrlen(wh->frame_control);
@@ -257,8 +235,7 @@ static inline void pcie_rx_process_amsdu(struct mwl_priv *priv,
 	data = skb->data;
 
 	while (len + ETH_HLEN <= skb->len) {
-		frame_len = *(data + len + ETH_HLEN - 1) |
-			(*(data + len + ETH_HLEN - 2) << 8);
+		frame_len = *(data + len + ETH_HLEN - 1) | (*(data + len + ETH_HLEN - 2) << 8);
 
 		if ((len + ETH_HLEN + frame_len) > skb->len)
 			break;
@@ -273,8 +250,7 @@ static inline void pcie_rx_process_amsdu(struct mwl_priv *priv,
 		memcpy(newskb->data + wh_len, data + len + ETH_HLEN, frame_len);
 		skb_put(newskb, wh_len + frame_len);
 
-		pad = ((ETH_HLEN + frame_len) % 4) ?
-			(4 - (ETH_HLEN + frame_len) % 4) : 0;
+		pad = ((ETH_HLEN + frame_len) % 4) ? (4 - (ETH_HLEN + frame_len) % 4) : 0;
 		len += (ETH_HLEN + frame_len + pad);
 		if (len < skb->len)
 			status->flag |= RX_FLAG_AMSDU_MORE;
@@ -287,7 +263,8 @@ static inline void pcie_rx_process_amsdu(struct mwl_priv *priv,
 	if (priv->rx_decrypt && (status->flag & RX_FLAG_DECRYPTED)) {
 		status->flag &= ~RX_FLAG_SKIP_MONITOR;
 		status->flag |= RX_FLAG_ONLY_MONITOR;
-		((struct ieee80211_hdr *)skb->data)->frame_control &= ~__cpu_to_le16(IEEE80211_FCTL_PROTECTED);
+		((struct ieee80211_hdr *)skb->data)->frame_control &=
+			~__cpu_to_le16(IEEE80211_FCTL_PROTECTED);
 		ieee80211_rx_napi(priv->hw, NULL, skb, &pcie_priv->napi);
 	} else {
 		dev_kfree_skb_any(skb);
@@ -338,7 +315,7 @@ int pcie_rx_poll_napi(struct napi_struct *napi, int budget)
 	struct ieee80211_hdr *wh;
 	u8 *_data;
 	u8 *qc;
-	const u8 eapol[] = {0x88, 0x8e};
+	const u8 eapol[] = { 0x88, 0x8e };
 
 	desc = &pcie_priv->desc_data[0];
 	curr_hndl = desc->pnext_rx_hndl;
@@ -348,8 +325,7 @@ int pcie_rx_poll_napi(struct napi_struct *napi, int budget)
 		goto end_poll;
 	}
 
-	while ((READ_ONCE(curr_hndl->pdesc->rx_control) ==
-		EAGLE_RXD_CTRL_DMA_OWN) &&
+	while ((READ_ONCE(curr_hndl->pdesc->rx_control) == EAGLE_RXD_CTRL_DMA_OWN) &&
 	       (work_done < budget)) {
 		/* Read the rest of the descriptor only after rx_control. */
 		dma_rmb();
@@ -372,8 +348,7 @@ int pcie_rx_poll_napi(struct napi_struct *napi, int budget)
 			goto refill;
 		}
 
-		if (unlikely(curr_hndl->pdesc->channel !=
-		    hw->conf.chandef.chan->hw_value)) {
+		if (unlikely(curr_hndl->pdesc->channel != hw->conf.chandef.chan->hw_value)) {
 			page_pool_recycle_direct(pool, page);
 			goto refill;
 		}
@@ -416,22 +391,19 @@ int pcie_rx_poll_napi(struct napi_struct *napi, int budget)
 			    pkt_len + 4 <= desc->rx_buf_size) {
 				struct pcie_dma_data *dma_data;
 
-				dma_data = (struct pcie_dma_data *)
-				     prx_skb->data;
+				dma_data = (struct pcie_dma_data *)prx_skb->data;
 				memset(&dma_data->data, 0, 4);
 				pkt_len += 4;
 			}
 
 			/* The 88W8997 leaves the IV in the frame. */
-			status->flag |= RX_FLAG_DECRYPTED |
-					RX_FLAG_MMIC_STRIPPED;
+			status->flag |= RX_FLAG_DECRYPTED | RX_FLAG_MMIC_STRIPPED;
 			if (priv->chip_type != MWL8997)
 				status->flag |= RX_FLAG_IV_STRIPPED;
 		}
 
 		skb_put(prx_skb, pkt_len);
-		if (unlikely(!pcie_rx_remove_dma_header(prx_skb,
-						curr_hndl->pdesc->qos_ctrl))) {
+		if (unlikely(!pcie_rx_remove_dma_header(prx_skb, curr_hndl->pdesc->qos_ctrl))) {
 			dev_kfree_skb_any(prx_skb);
 			goto refill;
 		}
@@ -447,18 +419,21 @@ int pcie_rx_poll_napi(struct napi_struct *napi, int budget)
 			    !memcmp(_data, eapol, sizeof(eapol)))
 				*qc |= 7;
 
-			if ((*qc & IEEE80211_QOS_CTL_A_MSDU_PRESENT) && (ieee80211_has_a4(wh->frame_control))) {
+			if ((*qc & IEEE80211_QOS_CTL_A_MSDU_PRESENT) &&
+			    (ieee80211_has_a4(wh->frame_control))) {
 				pcie_rx_process_amsdu(priv, prx_skb, status);
 				goto refill;
 			}
 		}
 
-		if(priv->rx_decrypt) {
+		if (priv->rx_decrypt) {
 			if (status->flag & RX_FLAG_DECRYPTED) {
 				monitor_skb = skb_copy(prx_skb, GFP_ATOMIC);
 				if (monitor_skb) {
-					IEEE80211_SKB_RXCB(monitor_skb)->flag |= RX_FLAG_ONLY_MONITOR;
-					((struct ieee80211_hdr *)monitor_skb->data)->frame_control &= ~__cpu_to_le16(IEEE80211_FCTL_PROTECTED);
+					IEEE80211_SKB_RXCB(monitor_skb)->flag |=
+						RX_FLAG_ONLY_MONITOR;
+					((struct ieee80211_hdr *)monitor_skb->data)->frame_control &=
+						~__cpu_to_le16(IEEE80211_FCTL_PROTECTED);
 
 					ieee80211_rx_napi(hw, NULL, monitor_skb, &pcie_priv->napi);
 				}

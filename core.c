@@ -30,77 +30,82 @@
 #define INVALID_WATCHDOG 0xAA
 
 static const struct ieee80211_channel mwl_channels_24[] = {
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2412, .hw_value = 1, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2417, .hw_value = 2, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2422, .hw_value = 3, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2427, .hw_value = 4, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2432, .hw_value = 5, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2437, .hw_value = 6, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2442, .hw_value = 7, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2447, .hw_value = 8, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2452, .hw_value = 9, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2457, .hw_value = 10, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2462, .hw_value = 11, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2467, .hw_value = 12, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2472, .hw_value = 13, },
-	{ .band = NL80211_BAND_2GHZ, .center_freq = 2484, .hw_value = 14, },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2412, .hw_value = 1 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2417, .hw_value = 2 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2422, .hw_value = 3 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2427, .hw_value = 4 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2432, .hw_value = 5 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2437, .hw_value = 6 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2442, .hw_value = 7 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2447, .hw_value = 8 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2452, .hw_value = 9 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2457, .hw_value = 10 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2462, .hw_value = 11 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2467, .hw_value = 12 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2472, .hw_value = 13 },
+	{ .band = NL80211_BAND_2GHZ, .center_freq = 2484, .hw_value = 14 },
 };
 
 static const struct ieee80211_rate mwl_rates_24[] = {
-	{ .bitrate = 10, .hw_value = 2, },
-	{ .bitrate = 20, .hw_value = 4,
-	  .flags = IEEE80211_RATE_SHORT_PREAMBLE, },
-	{ .bitrate = 55, .hw_value = 11,
-	  .flags = IEEE80211_RATE_SHORT_PREAMBLE, },
-	{ .bitrate = 110, .hw_value = 22,
-	  .flags = IEEE80211_RATE_SHORT_PREAMBLE, },
-	{ .bitrate = 220, .hw_value = 44, },
-	{ .bitrate = 60, .hw_value = 12, },
-	{ .bitrate = 90, .hw_value = 18, },
-	{ .bitrate = 120, .hw_value = 24, },
-	{ .bitrate = 180, .hw_value = 36, },
-	{ .bitrate = 240, .hw_value = 48, },
-	{ .bitrate = 360, .hw_value = 72, },
-	{ .bitrate = 480, .hw_value = 96, },
-	{ .bitrate = 540, .hw_value = 108, },
+	{ .bitrate = 10, .hw_value = 2 },
+	{
+		.bitrate = 20,
+		.hw_value = 4,
+		.flags = IEEE80211_RATE_SHORT_PREAMBLE,
+	},
+	{
+		.bitrate = 55,
+		.hw_value = 11,
+		.flags = IEEE80211_RATE_SHORT_PREAMBLE,
+	},
+	{
+		.bitrate = 110,
+		.hw_value = 22,
+		.flags = IEEE80211_RATE_SHORT_PREAMBLE,
+	},
+	{ .bitrate = 220, .hw_value = 44 },
+	{ .bitrate = 60, .hw_value = 12 },
+	{ .bitrate = 90, .hw_value = 18 },
+	{ .bitrate = 120, .hw_value = 24 },
+	{ .bitrate = 180, .hw_value = 36 },
+	{ .bitrate = 240, .hw_value = 48 },
+	{ .bitrate = 360, .hw_value = 72 },
+	{ .bitrate = 480, .hw_value = 96 },
+	{ .bitrate = 540, .hw_value = 108 },
 };
 
 static const struct ieee80211_channel mwl_channels_50[] = {
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5180, .hw_value = 36, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5200, .hw_value = 40, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5220, .hw_value = 44, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5240, .hw_value = 48, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5260, .hw_value = 52, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5280, .hw_value = 56, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5300, .hw_value = 60, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5320, .hw_value = 64, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5500, .hw_value = 100, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5520, .hw_value = 104, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5540, .hw_value = 108, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5560, .hw_value = 112, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5580, .hw_value = 116, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5600, .hw_value = 120, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5620, .hw_value = 124, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5640, .hw_value = 128, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5660, .hw_value = 132, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5680, .hw_value = 136, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5700, .hw_value = 140, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5720, .hw_value = 144, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5745, .hw_value = 149, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5765, .hw_value = 153, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5785, .hw_value = 157, },
-	{ .band = NL80211_BAND_5GHZ, .center_freq = 5805, .hw_value = 161, },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5180, .hw_value = 36 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5200, .hw_value = 40 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5220, .hw_value = 44 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5240, .hw_value = 48 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5260, .hw_value = 52 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5280, .hw_value = 56 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5300, .hw_value = 60 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5320, .hw_value = 64 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5500, .hw_value = 100 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5520, .hw_value = 104 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5540, .hw_value = 108 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5560, .hw_value = 112 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5580, .hw_value = 116 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5600, .hw_value = 120 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5620, .hw_value = 124 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5640, .hw_value = 128 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5660, .hw_value = 132 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5680, .hw_value = 136 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5700, .hw_value = 140 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5720, .hw_value = 144 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5745, .hw_value = 149 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5765, .hw_value = 153 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5785, .hw_value = 157 },
+	{ .band = NL80211_BAND_5GHZ, .center_freq = 5805, .hw_value = 161 },
 };
 
 static const struct ieee80211_rate mwl_rates_50[] = {
-	{ .bitrate = 60, .hw_value = 12, },
-	{ .bitrate = 90, .hw_value = 18, },
-	{ .bitrate = 120, .hw_value = 24, },
-	{ .bitrate = 180, .hw_value = 36, },
-	{ .bitrate = 240, .hw_value = 48, },
-	{ .bitrate = 360, .hw_value = 72, },
-	{ .bitrate = 480, .hw_value = 96, },
-	{ .bitrate = 540, .hw_value = 108, },
+	{ .bitrate = 60, .hw_value = 12 },  { .bitrate = 90, .hw_value = 18 },
+	{ .bitrate = 120, .hw_value = 24 }, { .bitrate = 180, .hw_value = 36 },
+	{ .bitrate = 240, .hw_value = 48 }, { .bitrate = 360, .hw_value = 72 },
+	{ .bitrate = 480, .hw_value = 96 }, { .bitrate = 540, .hw_value = 108 },
 };
 
 static const u32 cipher_suites[] = {
@@ -147,11 +152,9 @@ static const struct ieee80211_iface_combination ap_if_comb = {
 	.n_limits = ARRAY_SIZE(ap_if_limits),
 	.max_interfaces = SYSADPT_NUM_OF_AP,
 	.num_different_channels = 1,
-	.radar_detect_widths =	BIT(NL80211_CHAN_WIDTH_20_NOHT) |
-				BIT(NL80211_CHAN_WIDTH_20) |
-				BIT(NL80211_CHAN_WIDTH_40) |
-				BIT(NL80211_CHAN_WIDTH_80) |
-				BIT(NL80211_CHAN_WIDTH_160),
+	.radar_detect_widths = BIT(NL80211_CHAN_WIDTH_20_NOHT) | BIT(NL80211_CHAN_WIDTH_20) |
+			       BIT(NL80211_CHAN_WIDTH_40) | BIT(NL80211_CHAN_WIDTH_80) |
+			       BIT(NL80211_CHAN_WIDTH_160),
 };
 
 /* Only the 88W8997 supports mesh: on the others the firmware builds the
@@ -168,11 +171,9 @@ static const struct ieee80211_iface_combination ap_if_comb_no_mesh = {
 	.n_limits = ARRAY_SIZE(ap_if_limits_no_mesh),
 	.max_interfaces = SYSADPT_NUM_OF_AP,
 	.num_different_channels = 1,
-	.radar_detect_widths =	BIT(NL80211_CHAN_WIDTH_20_NOHT) |
-				BIT(NL80211_CHAN_WIDTH_20) |
-				BIT(NL80211_CHAN_WIDTH_40) |
-				BIT(NL80211_CHAN_WIDTH_80) |
-				BIT(NL80211_CHAN_WIDTH_160),
+	.radar_detect_widths = BIT(NL80211_CHAN_WIDTH_20_NOHT) | BIT(NL80211_CHAN_WIDTH_20) |
+			       BIT(NL80211_CHAN_WIDTH_40) | BIT(NL80211_CHAN_WIDTH_80) |
+			       BIT(NL80211_CHAN_WIDTH_160),
 };
 
 struct region_code_mapping {
@@ -181,30 +182,26 @@ struct region_code_mapping {
 };
 
 static const struct region_code_mapping regmap[] = {
-	{"US", 0x10}, /* US FCC */
-	{"CA", 0x20}, /* Canada */
-	{"FR", 0x30}, /* France */
-	{"ES", 0x31}, /* Spain  */
-	{"FR", 0x32}, /* France */
-	{"JP", 0x40}, /* Japan  */
-	{"TW", 0x80}, /* Taiwan */
-	{"AU", 0x81}, /* Australia */
-	{"CN", 0x90}, /* China (Asia) */
+	{ "US", 0x10 }, /* US FCC */
+	{ "CA", 0x20 }, /* Canada */
+	{ "FR", 0x30 }, /* France */
+	{ "ES", 0x31 }, /* Spain  */
+	{ "FR", 0x32 }, /* France */
+	{ "JP", 0x40 }, /* Japan  */
+	{ "TW", 0x80 }, /* Taiwan */
+	{ "AU", 0x81 }, /* Australia */
+	{ "CN", 0x90 }, /* China (Asia) */
 };
 
 static int mwl_prepare_cmd_buf(struct mwl_priv *priv)
 {
-	priv->pcmd_buf = dmam_alloc_coherent(priv->dev,
-					      MWL_CMD_BUF_SIZE,
-					      &priv->pphys_cmd_buf,
-					      GFP_KERNEL);
+	priv->pcmd_buf =
+		dmam_alloc_coherent(priv->dev, MWL_CMD_BUF_SIZE, &priv->pphys_cmd_buf, GFP_KERNEL);
 	if (!priv->pcmd_buf) {
-		wiphy_err(priv->hw->wiphy,
-			  "cannot alloc memory for command buffer\n");
+		wiphy_err(priv->hw->wiphy, "cannot alloc memory for command buffer\n");
 		return -ENOMEM;
 	}
-	wiphy_debug(priv->hw->wiphy,
-		    "priv->pcmd_buf = %p  priv->pphys_cmd_buf = %pad\n",
+	wiphy_debug(priv->hw->wiphy, "priv->pcmd_buf = %p  priv->pphys_cmd_buf = %pad\n",
 		    priv->pcmd_buf, &priv->pphys_cmd_buf);
 
 	return 0;
@@ -216,15 +213,13 @@ static int mwl_init_firmware(struct mwl_priv *priv, const char *fw_name)
 
 	rc = request_firmware(&priv->fw_ucode, fw_name, priv->dev);
 	if (rc) {
-		wiphy_err(priv->hw->wiphy,
-			  "cannot find firmware image <%s>\n", fw_name);
+		wiphy_err(priv->hw->wiphy, "cannot find firmware image <%s>\n", fw_name);
 		return rc;
 	}
 
 	rc = mwl_hif_download_firmware(priv->hw);
 	if (rc) {
-		wiphy_err(priv->hw->wiphy,
-			  "cannot download firmware image <%s>\n", fw_name);
+		wiphy_err(priv->hw->wiphy, "cannot download firmware image <%s>\n", fw_name);
 		release_firmware(priv->fw_ucode);
 		return rc;
 	}
@@ -241,8 +236,8 @@ static void mwl_process_fw_props(struct mwl_priv *priv)
 	u32 chainmask[2];
 
 	/* <tx rx>; ignored unless both cells are present */
-	if (!device_property_read_u32_array(dev, "marvell,chainmask",
-					    chainmask, ARRAY_SIZE(chainmask))) {
+	if (!device_property_read_u32_array(dev, "marvell,chainmask", chainmask,
+					    ARRAY_SIZE(chainmask))) {
 		if (chainmask[0] == 2)
 			priv->antenna_tx = ANTENNA_TX_2;
 		else if (chainmask[0] == 3)
@@ -267,8 +262,7 @@ static void mwl_process_fw_props(struct mwl_priv *priv)
  * list names the new country or DFS region, else the last child with
  * neither property.
  */
-static struct fwnode_handle *mwl_find_pwr_node(struct mwl_priv *priv,
-					       const char *alpha2)
+static struct fwnode_handle *mwl_find_pwr_node(struct mwl_priv *priv, const char *alpha2)
 {
 	static const char *const region_names[] = {
 		[NL80211_DFS_FCC] = "FCC",
@@ -290,8 +284,7 @@ static struct fwnode_handle *mwl_find_pwr_node(struct mwl_priv *priv,
 		}
 
 		if (fwnode_property_match_string(cur, "country", alpha2) >= 0 ||
-		    (region &&
-		     fwnode_property_match_string(cur, "regdomain", region) >= 0)) {
+		    (region && fwnode_property_match_string(cur, "regdomain", region) >= 0)) {
 			fwnode_handle_put(fallback);
 			return cur;
 		}
@@ -300,8 +293,7 @@ static struct fwnode_handle *mwl_find_pwr_node(struct mwl_priv *priv,
 	return fallback;
 }
 
-static void mwl_dump_pwr_tbl(struct mwl_priv *priv, struct fwnode_handle *fw,
-			     int entries)
+static void mwl_dump_pwr_tbl(struct mwl_priv *priv, struct fwnode_handle *fw, int entries)
 {
 	char buf[SYSADPT_TX_POWER_LEVEL_TOTAL * 5 + 1];
 	int i, j, len;
@@ -310,14 +302,12 @@ static void mwl_dump_pwr_tbl(struct mwl_priv *priv, struct fwnode_handle *fw,
 	for (i = 0; i < entries; i++) {
 		struct mwl_tx_pwr_tbl *tbl = &priv->tx_pwr_tbl[i];
 
-		wiphy_debug(priv->hw->wiphy, "Channel: %d: 0x%x 0x%x 0x%x\n",
-			    tbl->channel, tbl->setcap, tbl->cdd,
-			    tbl->txantenna2);
+		wiphy_debug(priv->hw->wiphy, "Channel: %d: 0x%x 0x%x 0x%x\n", tbl->channel,
+			    tbl->setcap, tbl->cdd, tbl->txantenna2);
 		buf[0] = '\0';
 		len = 0;
 		for (j = 0; j < SYSADPT_TX_POWER_LEVEL_TOTAL; j++)
-			len += scnprintf(buf + len, sizeof(buf) - len, "%x ",
-					 tbl->tx_power[j]);
+			len += scnprintf(buf + len, sizeof(buf) - len, "%x ", tbl->tx_power[j]);
 		wiphy_debug(priv->hw->wiphy, "%s\n", buf);
 	}
 }
@@ -329,15 +319,13 @@ static void mwl_parse_pwr_tbl(struct mwl_priv *priv, struct fwnode_handle *fw)
 	int count, entries, i, j;
 
 	count = fwnode_property_count_u32(fw, "table");
-	entries = min_t(int, count / MWL_PWR_TBL_ENTRY_CELLS,
-			SYSADPT_MAX_NUM_CHANNELS);
+	entries = min_t(int, count / MWL_PWR_TBL_ENTRY_CELLS, SYSADPT_MAX_NUM_CHANNELS);
 	if (entries <= 0)
 		return;
 
 	count = entries * MWL_PWR_TBL_ENTRY_CELLS;
 	cells = kmalloc_array(count, sizeof(*cells), GFP_KERNEL);
-	if (!cells ||
-	    fwnode_property_read_u32_array(fw, "table", cells, count))
+	if (!cells || fwnode_property_read_u32_array(fw, "table", cells, count))
 		return;
 
 	memset(priv->tx_pwr_tbl, 0, sizeof(priv->tx_pwr_tbl));
@@ -375,8 +363,7 @@ static void mwl_load_pwr_tbl(struct mwl_priv *priv, const char *alpha2)
 	fwnode_handle_put(fw);
 }
 
-static void mwl_reg_notifier(struct wiphy *wiphy,
-			     struct regulatory_request *request)
+static void mwl_reg_notifier(struct wiphy *wiphy, struct regulatory_request *request)
 {
 	struct ieee80211_hw *hw = wiphy_to_ieee80211_hw(wiphy);
 	struct mwl_priv *priv = hw->priv;
@@ -387,8 +374,7 @@ static void mwl_reg_notifier(struct wiphy *wiphy,
 		 * missing from regmap[] gives no country to hint.
 		 */
 		if (priv->fw_alpha2[0] &&
-		    (!priv->regulatory_set ||
-		     memcmp(priv->fw_alpha2, request->alpha2, 2)))
+		    (!priv->regulatory_set || memcmp(priv->fw_alpha2, request->alpha2, 2)))
 			regulatory_hint(wiphy, priv->fw_alpha2);
 		priv->regulatory_set = true;
 		return;
@@ -409,23 +395,16 @@ static void mwl_regd_init(struct mwl_priv *priv)
 	priv->hw->wiphy->reg_notifier = mwl_reg_notifier;
 
 	if (priv->chip_type == MWL8964)
-		rc = mwl_fwcmd_get_pwr_tbl_sc4(priv->hw,
-					       &priv->device_pwr_tbl[0],
-					       &region_code,
-					       &num_channels,
-					       0);
+		rc = mwl_fwcmd_get_pwr_tbl_sc4(priv->hw, &priv->device_pwr_tbl[0], &region_code,
+					       &num_channels, 0);
 	else
-		rc = mwl_fwcmd_get_device_pwr_tbl(priv->hw,
-						  &priv->device_pwr_tbl[0],
-						  &region_code,
-						  &num_channels,
-						  0);
+		rc = mwl_fwcmd_get_device_pwr_tbl(priv->hw, &priv->device_pwr_tbl[0], &region_code,
+						  &num_channels, 0);
 	if (rc)
 		return;
 
 	if (num_channels > SYSADPT_MAX_NUM_CHANNELS) {
-		wiphy_warn(priv->hw->wiphy,
-			   "firmware power table has %u channels, using %u\n",
+		wiphy_warn(priv->hw->wiphy, "firmware power table has %u channels, using %u\n",
 			   num_channels, SYSADPT_MAX_NUM_CHANNELS);
 		num_channels = SYSADPT_MAX_NUM_CHANNELS;
 	}
@@ -436,17 +415,11 @@ static void mwl_regd_init(struct mwl_priv *priv)
 	/* Every reply carries the channel count again; ignore it. */
 	for (i = 1; i < priv->number_of_channels; i++) {
 		if (priv->chip_type == MWL8964)
-			mwl_fwcmd_get_pwr_tbl_sc4(priv->hw,
-						  &priv->device_pwr_tbl[i],
-						  &region_code,
-						  &num_channels,
-						  i);
+			mwl_fwcmd_get_pwr_tbl_sc4(priv->hw, &priv->device_pwr_tbl[i], &region_code,
+						  &num_channels, i);
 		else
-			mwl_fwcmd_get_device_pwr_tbl(priv->hw,
-						     &priv->device_pwr_tbl[i],
-						     &region_code,
-						     &num_channels,
-						     i);
+			mwl_fwcmd_get_device_pwr_tbl(priv->hw, &priv->device_pwr_tbl[i],
+						     &region_code, &num_channels, i);
 	}
 
 	for (i = 0; i < ARRAY_SIZE(regmap); i++)
@@ -455,16 +428,14 @@ static void mwl_regd_init(struct mwl_priv *priv)
 			return;
 		}
 
-	wiphy_info(priv->hw->wiphy,
-		   "unknown firmware region code 0x%x, no regulatory hint\n",
+	wiphy_info(priv->hw->wiphy, "unknown firmware region code 0x%x, no regulatory hint\n",
 		   priv->fw_region_code);
 }
 
-static void mwl_set_ht_caps(struct mwl_priv *priv,
-			    struct ieee80211_supported_band *band)
+static void mwl_set_ht_caps(struct mwl_priv *priv, struct ieee80211_supported_band *band)
 {
 	struct ieee80211_hw *hw;
-	const u8 ant_rx_no[ANTENNA_RX_MAX] = { 3, 1, 2, 3};
+	const u8 ant_rx_no[ANTENNA_RX_MAX] = { 3, 1, 2, 3 };
 	int i;
 
 	hw = priv->hw;
@@ -479,8 +450,7 @@ static void mwl_set_ht_caps(struct mwl_priv *priv,
 	band->ht_cap.cap |= IEEE80211_HT_CAP_SGI_40;
 	band->ht_cap.cap |= IEEE80211_HT_CAP_DSSSCCK40;
 
-	if ((priv->chip_type == MWL8997) &&
-	    (priv->antenna_tx != ANTENNA_TX_1)) {
+	if ((priv->chip_type == MWL8997) && (priv->antenna_tx != ANTENNA_TX_1)) {
 		band->ht_cap.cap |= IEEE80211_HT_CAP_TX_STBC;
 		band->ht_cap.cap |= FIELD_PREP(IEEE80211_HT_CAP_RX_STBC, 1);
 	}
@@ -496,12 +466,10 @@ static void mwl_set_ht_caps(struct mwl_priv *priv,
 
 	band->ht_cap.mcs.tx_params = IEEE80211_HT_MCS_TX_DEFINED;
 	/* 150 Mb/s per stream at 40 MHz with a short guard interval */
-	band->ht_cap.mcs.rx_highest =
-		cpu_to_le16(150 * ant_rx_no[priv->antenna_rx]);
+	band->ht_cap.mcs.rx_highest = cpu_to_le16(150 * ant_rx_no[priv->antenna_rx]);
 }
 
-static void mwl_set_vht_caps(struct mwl_priv *priv,
-			     struct ieee80211_supported_band *band)
+static void mwl_set_vht_caps(struct mwl_priv *priv, struct ieee80211_supported_band *band)
 {
 	/* Chains in each direction; 0 (auto) means all four. */
 	u32 tx_chains = hweight32(priv->antenna_tx ? priv->antenna_tx : 0xf);
@@ -523,8 +491,7 @@ static void mwl_set_vht_caps(struct mwl_priv *priv,
 	if (priv->antenna_tx != ANTENNA_TX_1) {
 		band->vht_cap.cap |= IEEE80211_VHT_CAP_SU_BEAMFORMER_CAPABLE;
 		if (priv->chip_type == MWL8964)
-			band->vht_cap.cap |=
-				IEEE80211_VHT_CAP_MU_BEAMFORMER_CAPABLE;
+			band->vht_cap.cap |= IEEE80211_VHT_CAP_MU_BEAMFORMER_CAPABLE;
 	}
 	band->vht_cap.cap |= IEEE80211_VHT_CAP_SU_BEAMFORMEE_CAPABLE;
 	if (priv->chip_type == MWL8964)
@@ -557,18 +524,16 @@ static void mwl_set_vht_caps(struct mwl_priv *priv,
 	band->vht_cap.vht_mcs.rx_highest = cpu_to_le16(highest[rx_chains]);
 	band->vht_cap.vht_mcs.tx_highest = cpu_to_le16(highest[tx_chains]);
 
-	if (band->vht_cap.cap & (IEEE80211_VHT_CAP_SU_BEAMFORMEE_CAPABLE |
-	    IEEE80211_VHT_CAP_MU_BEAMFORMEE_CAPABLE)) {
+	if (band->vht_cap.cap &
+	    (IEEE80211_VHT_CAP_SU_BEAMFORMEE_CAPABLE | IEEE80211_VHT_CAP_MU_BEAMFORMEE_CAPABLE)) {
 		band->vht_cap.cap |=
-			FIELD_PREP(IEEE80211_VHT_CAP_BEAMFORMEE_STS_MASK,
-				   rx_chains - 1);
+			FIELD_PREP(IEEE80211_VHT_CAP_BEAMFORMEE_STS_MASK, rx_chains - 1);
 	}
 
-	if (band->vht_cap.cap & (IEEE80211_VHT_CAP_SU_BEAMFORMER_CAPABLE |
-	    IEEE80211_VHT_CAP_MU_BEAMFORMER_CAPABLE)) {
+	if (band->vht_cap.cap &
+	    (IEEE80211_VHT_CAP_SU_BEAMFORMER_CAPABLE | IEEE80211_VHT_CAP_MU_BEAMFORMER_CAPABLE)) {
 		band->vht_cap.cap |=
-			FIELD_PREP(IEEE80211_VHT_CAP_SOUNDING_DIMENSIONS_MASK,
-				   tx_chains - 1);
+			FIELD_PREP(IEEE80211_VHT_CAP_SOUNDING_DIMENSIONS_MASK, tx_chains - 1);
 	}
 }
 
@@ -664,8 +629,7 @@ static void mwl_apply_freq_limits(struct mwl_priv *priv)
 
 static void mwl_heartbeat_handle(struct work_struct *work)
 {
-	struct mwl_priv *priv =
-		container_of(work, struct mwl_priv, heartbeat_handle);
+	struct mwl_priv *priv = container_of(work, struct mwl_priv, heartbeat_handle);
 	u32 val = 0;
 
 	mwl_fwcmd_get_addr_value(priv->hw, 0, 1, &val, 0);
@@ -678,8 +642,7 @@ static void mwl_watchdog_ba_events(struct work_struct *work)
 	u8 bitmap = 0;
 	unsigned int stream_index;
 	struct mwl_ampdu_stream *streams;
-	struct mwl_priv *priv =
-		container_of(work, struct mwl_priv, watchdog_ba_handle);
+	struct mwl_priv *priv = container_of(work, struct mwl_priv, watchdog_ba_handle);
 
 	rc = mwl_fwcmd_get_watchdog_bitmap(priv->hw, &bitmap);
 
@@ -699,8 +662,7 @@ static void mwl_watchdog_ba_events(struct work_struct *work)
 
 		if (bitmap != 0xFF) {
 			if (stream_index >= priv->ampdu_num) {
-				wiphy_warn(priv->hw->wiphy,
-					   "BA watchdog: bad queue %u\n", bitmap);
+				wiphy_warn(priv->hw->wiphy, "BA watchdog: bad queue %u\n", bitmap);
 				return;
 			}
 
@@ -708,19 +670,15 @@ static void mwl_watchdog_ba_events(struct work_struct *work)
 			streams = &priv->ampdu[stream_index];
 
 			if (streams->state == AMPDU_STREAM_ACTIVE)
-				ieee80211_stop_tx_ba_session(streams->sta,
-							     streams->tid);
+				ieee80211_stop_tx_ba_session(streams->sta, streams->tid);
 		} else {
-			for (stream_index = 0;
-			     stream_index < priv->ampdu_num;
-			     stream_index++) {
+			for (stream_index = 0; stream_index < priv->ampdu_num; stream_index++) {
 				streams = &priv->ampdu[stream_index];
 
 				if (streams->state != AMPDU_STREAM_ACTIVE)
 					continue;
 
-				ieee80211_stop_tx_ba_session(streams->sta,
-							     streams->tid);
+				ieee80211_stop_tx_ba_session(streams->sta, streams->tid);
 			}
 		}
 	}
@@ -728,16 +686,14 @@ static void mwl_watchdog_ba_events(struct work_struct *work)
 
 static void mwl_account_handle(struct work_struct *work)
 {
-	struct mwl_priv *priv =
-		container_of(work, struct mwl_priv, account_handle);
+	struct mwl_priv *priv = container_of(work, struct mwl_priv, account_handle);
 
 	mwl_hif_process_account(priv->hw);
 }
 
 static void mwl_wds_check_handle(struct work_struct *work)
 {
-	struct mwl_priv *priv =
-		container_of(work, struct mwl_priv, wds_check_handle);
+	struct mwl_priv *priv = container_of(work, struct mwl_priv, wds_check_handle);
 	struct mwl_sta *sta_info;
 	struct ieee80211_sta *sta;
 	bool wds_sta = false;
@@ -765,9 +721,7 @@ static void mwl_wds_check_handle(struct work_struct *work)
 	 * later 4-address frame retries a failed command.
 	 */
 	if (wds_sta && mwl_fwcmd_set_new_stn_wds_sc4(priv->hw, macid, addr)) {
-		wiphy_warn_ratelimited(priv->hw->wiphy,
-				       "failed to set %pM as WDS station\n",
-				       addr);
+		wiphy_warn_ratelimited(priv->hw->wiphy, "failed to set %pM as WDS station\n", addr);
 	} else if (wds_sta) {
 		scoped_guard(spinlock_bh, &priv->sta_lock) {
 			list_for_each_entry(sta_info, &priv->sta_list, list) {
@@ -785,14 +739,12 @@ static void mwl_wds_check_handle(struct work_struct *work)
 
 static void mwl_chnl_switch_event(struct work_struct *work)
 {
-	struct mwl_priv *priv =
-		container_of(work, struct mwl_priv, chnl_switch_handle);
+	struct mwl_priv *priv = container_of(work, struct mwl_priv, chnl_switch_handle);
 	struct mwl_vif *mwl_vif;
 	struct ieee80211_vif *vif;
 
 	if (!priv->csa_active) {
-		wiphy_err(priv->hw->wiphy,
-			  "csa is not active (got channel switch event)\n");
+		wiphy_err(priv->hw->wiphy, "csa is not active (got channel switch event)\n");
 		return;
 	}
 
@@ -830,12 +782,10 @@ static void timer_routine(struct timer_list *t)
 	struct ieee80211_hw *hw = priv->hw;
 
 	if (priv->heartbeat) {
-		if ((jiffies - priv->pre_jiffies) >=
-		    msecs_to_jiffies(priv->heartbeat * 1000)) {
+		if ((jiffies - priv->pre_jiffies) >= msecs_to_jiffies(priv->heartbeat * 1000)) {
 			if (!priv->heartbeating) {
 				priv->heartbeating = true;
-				ieee80211_queue_work(hw,
-						     &priv->heartbeat_handle);
+				ieee80211_queue_work(hw, &priv->heartbeat_handle);
 			}
 			priv->pre_jiffies = jiffies;
 		}
@@ -843,8 +793,7 @@ static void timer_routine(struct timer_list *t)
 
 	mwl_hif_timer_routine(hw);
 
-	mod_timer(&priv->period_timer, jiffies +
-		  msecs_to_jiffies(SYSADPT_TIMER_WAKEUP_TIME));
+	mod_timer(&priv->period_timer, jiffies + msecs_to_jiffies(SYSADPT_TIMER_WAKEUP_TIME));
 }
 
 static int mwl_wl_init(struct mwl_priv *priv)
@@ -899,8 +848,7 @@ static int mwl_wl_init(struct mwl_priv *priv)
 		/* It pulls frames through mac80211's scheduler and reports
 		 * the airtime of every PPDU in its accounting records.
 		 */
-		wiphy_ext_feature_set(hw->wiphy,
-				      NL80211_EXT_FEATURE_AIRTIME_FAIRNESS);
+		wiphy_ext_feature_set(hw->wiphy, NL80211_EXT_FEATURE_AIRTIME_FAIRNESS);
 	} else {
 		hw->wiphy->cipher_suites = cipher_suites;
 		hw->wiphy->n_cipher_suites = ARRAY_SIZE(cipher_suites);
@@ -912,8 +860,7 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	/* Firmware MAC IDs 0..15 are for AP interfaces, the next for STA */
 	priv->ap_macids_supported = GENMASK(SYSADPT_NUM_OF_AP - 1, 0);
 	priv->sta_macids_supported =
-		GENMASK(SYSADPT_NUM_OF_AP + SYSADPT_NUM_OF_CLIENT - 1,
-			SYSADPT_NUM_OF_AP);
+		GENMASK(SYSADPT_NUM_OF_AP + SYSADPT_NUM_OF_CLIENT - 1, SYSADPT_NUM_OF_AP);
 	priv->macids_used = 0;
 	INIT_LIST_HEAD(&priv->vif_list);
 	INIT_LIST_HEAD(&priv->sta_list);
@@ -1000,28 +947,24 @@ static int mwl_wl_init(struct mwl_priv *priv)
 				last_nibble = (last_nibble + 1) & 0x0F;
 			else
 				last_nibble = (last_nibble - 1) & 0x0F;
-			mac_addr->addr[5] =
-				(mac_addr->addr[5] & 0xF0) | last_nibble;
+			mac_addr->addr[5] = (mac_addr->addr[5] & 0xF0) | last_nibble;
 			mac_addr->addr[0] |= 0x2;
 		}
 	}
 
-	wiphy_info(hw->wiphy,
-		   "firmware version: 0x%x\n", priv->hw_data.fw_release_num);
+	wiphy_info(hw->wiphy, "firmware version: 0x%x\n", priv->hw_data.fw_release_num);
 
 	if (priv->chip_type == MWL8997)
 		mwl_fwcmd_get_txpwrlmt_cfg_data(hw);
 
 	if (priv->chip_type == MWL8964)
-		rc = mwl_fwcmd_get_fw_region_code_sc4(hw,
-						      &priv->fw_region_code);
+		rc = mwl_fwcmd_get_fw_region_code_sc4(hw, &priv->fw_region_code);
 	else
 		rc = mwl_fwcmd_get_fw_region_code(hw, &priv->fw_region_code);
 	if (!rc) {
 		priv->fw_device_pwrtbl = true;
 		mwl_regd_init(priv);
-		wiphy_info(hw->wiphy,
-			   "firmware region code: %x\n", priv->fw_region_code);
+		wiphy_info(hw->wiphy, "firmware region code: %x\n", priv->fw_region_code);
 	}
 
 	if (priv->chip_type == MWL8997)
@@ -1047,10 +990,9 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	/* These are bitmaps of chains. antenna_tx already is one and
 	 * antenna_rx is a count; 0 means all four for both.
 	 */
-	hw->wiphy->available_antennas_tx =
-		priv->antenna_tx ? priv->antenna_tx : 0xf;
-	hw->wiphy->available_antennas_rx =
-		priv->antenna_rx ? GENMASK(priv->antenna_rx - 1, 0) : 0xf;
+	hw->wiphy->available_antennas_tx = priv->antenna_tx ? priv->antenna_tx : 0xf;
+	hw->wiphy->available_antennas_rx = priv->antenna_rx ? GENMASK(priv->antenna_rx - 1, 0) :
+							      0xf;
 
 	mwl_set_caps(priv);
 
@@ -1066,8 +1008,7 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	 * firmware download left them all masked.
 	 */
 	priv->irq = mwl_hif_get_irq_num(hw);
-	rc = request_irq(priv->irq, mwl_isr, IRQF_SHARED,
-			 mwl_hif_get_driver_name(hw), hw);
+	rc = request_irq(priv->irq, mwl_isr, IRQF_SHARED, mwl_hif_get_driver_name(hw), hw);
 	if (rc) {
 		priv->irq = -1;
 		wiphy_err(hw->wiphy, "fail to register IRQ handler\n");
@@ -1084,8 +1025,7 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	 * ieee80211_register_hw() creates.
 	 */
 	timer_setup(&priv->period_timer, timer_routine, 0);
-	mod_timer(&priv->period_timer, jiffies +
-		  msecs_to_jiffies(SYSADPT_TIMER_WAKEUP_TIME));
+	mod_timer(&priv->period_timer, jiffies + msecs_to_jiffies(SYSADPT_TIMER_WAKEUP_TIME));
 
 	priv->jiffies_ampdu = jiffies;
 	return rc;
@@ -1131,11 +1071,8 @@ static void mwl_wl_deinit(struct mwl_priv *priv)
 	mwl_hif_deinit(hw);
 }
 
-struct ieee80211_hw *mwl_alloc_hw(int bus_type,
-				  int chip_type,
-				  struct device *dev,
-				  const struct mwl_hif_ops *ops,
-				  size_t hif_data_len)
+struct ieee80211_hw *mwl_alloc_hw(int bus_type, int chip_type, struct device *dev,
+				  const struct mwl_hif_ops *ops, size_t hif_data_len)
 {
 	struct mwl_ampdu_stream *ampdu;
 	struct mwl_stnid *stnid;
@@ -1228,8 +1165,7 @@ int mwl_init_hw(struct mwl_priv *priv, const char *fw_name)
 	if (rc)
 		return rc;
 
-	wiphy_info(priv->hw->wiphy, "2G %s, 5G %s\n",
-		   priv->disable_2g ? "disabled" : "enabled",
+	wiphy_info(priv->hw->wiphy, "2G %s, 5G %s\n", priv->disable_2g ? "disabled" : "enabled",
 		   priv->disable_5g ? "disabled" : "enabled");
 
 	if (priv->antenna_tx == ANTENNA_TX_2)
@@ -1240,8 +1176,7 @@ int mwl_init_hw(struct mwl_priv *priv, const char *fw_name)
 		rx_num = 2;
 	else if (priv->antenna_rx == ANTENNA_RX_3)
 		rx_num = 3;
-	wiphy_info(priv->hw->wiphy, "%d TX antennas, %d RX antennas\n",
-		   tx_num, rx_num);
+	wiphy_info(priv->hw->wiphy, "%d TX antennas, %d RX antennas\n", tx_num, rx_num);
 
 	mwl_debugfs_init(priv);
 

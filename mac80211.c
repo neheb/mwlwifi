@@ -23,37 +23,26 @@
 #include "hif/fwcmd.h"
 #include "hif/hif-ops.h"
 
-#define MAX_AMPDU_ATTEMPTS  5
+#define MAX_AMPDU_ATTEMPTS 5
 
 static const struct ieee80211_rate mwl_rates_24[] = {
-	{ .bitrate = 10, .hw_value = 2, },
-	{ .bitrate = 20, .hw_value = 4, },
-	{ .bitrate = 55, .hw_value = 11, },
-	{ .bitrate = 110, .hw_value = 22, },
-	{ .bitrate = 220, .hw_value = 44, },
-	{ .bitrate = 60, .hw_value = 12, },
-	{ .bitrate = 90, .hw_value = 18, },
-	{ .bitrate = 120, .hw_value = 24, },
-	{ .bitrate = 180, .hw_value = 36, },
-	{ .bitrate = 240, .hw_value = 48, },
-	{ .bitrate = 360, .hw_value = 72, },
-	{ .bitrate = 480, .hw_value = 96, },
-	{ .bitrate = 540, .hw_value = 108, },
+	{ .bitrate = 10, .hw_value = 2 },    { .bitrate = 20, .hw_value = 4 },
+	{ .bitrate = 55, .hw_value = 11 },   { .bitrate = 110, .hw_value = 22 },
+	{ .bitrate = 220, .hw_value = 44 },  { .bitrate = 60, .hw_value = 12 },
+	{ .bitrate = 90, .hw_value = 18 },   { .bitrate = 120, .hw_value = 24 },
+	{ .bitrate = 180, .hw_value = 36 },  { .bitrate = 240, .hw_value = 48 },
+	{ .bitrate = 360, .hw_value = 72 },  { .bitrate = 480, .hw_value = 96 },
+	{ .bitrate = 540, .hw_value = 108 },
 };
 
 static const struct ieee80211_rate mwl_rates_50[] = {
-	{ .bitrate = 60, .hw_value = 12, },
-	{ .bitrate = 90, .hw_value = 18, },
-	{ .bitrate = 120, .hw_value = 24, },
-	{ .bitrate = 180, .hw_value = 36, },
-	{ .bitrate = 240, .hw_value = 48, },
-	{ .bitrate = 360, .hw_value = 72, },
-	{ .bitrate = 480, .hw_value = 96, },
-	{ .bitrate = 540, .hw_value = 108, },
+	{ .bitrate = 60, .hw_value = 12 },  { .bitrate = 90, .hw_value = 18 },
+	{ .bitrate = 120, .hw_value = 24 }, { .bitrate = 180, .hw_value = 36 },
+	{ .bitrate = 240, .hw_value = 48 }, { .bitrate = 360, .hw_value = 72 },
+	{ .bitrate = 480, .hw_value = 96 }, { .bitrate = 540, .hw_value = 108 },
 };
 
-static void mwl_get_rateinfo(struct mwl_priv *priv, u8 *addr,
-			     struct mwl_sta *sta_info)
+static void mwl_get_rateinfo(struct mwl_priv *priv, u8 *addr, struct mwl_sta *sta_info)
 {
 	int table_size = (sizeof(__le32) * 2 * SYSADPT_MAX_RATE_ADAPT_RATES);
 	__le32 *rate_table;
@@ -65,8 +54,7 @@ static void mwl_get_rateinfo(struct mwl_priv *priv, u8 *addr,
 	if (!rate_table)
 		return;
 
-	ret = mwl_fwcmd_get_ratetable(priv->hw, addr, rate_table,
-				      table_size, 0);
+	ret = mwl_fwcmd_get_ratetable(priv->hw, addr, rate_table, table_size, 0);
 	if (ret) {
 		kfree(rate_table);
 		return;
@@ -86,15 +74,13 @@ static void mwl_get_rateinfo(struct mwl_priv *priv, u8 *addr,
 	kfree(rate_table);
 }
 
-static void mwl_mac80211_tx(struct ieee80211_hw *hw,
-			    struct ieee80211_tx_control *control,
+static void mwl_mac80211_tx(struct ieee80211_hw *hw, struct ieee80211_tx_control *control,
 			    struct sk_buff *skb)
 {
 	struct mwl_priv *priv = hw->priv;
 
 	if (!priv->radio_on) {
-		wiphy_warn_ratelimited(hw->wiphy,
-				       "dropped TX frame since radio is disabled\n");
+		wiphy_warn_ratelimited(hw->wiphy, "dropped TX frame since radio is disabled\n");
 		ieee80211_free_txskb(hw, skb);
 		return;
 	}
@@ -174,8 +160,7 @@ static void mwl_mac80211_stop(struct ieee80211_hw *hw, bool suspend)
 	mwl_hif_tx_return_pkts(hw);
 }
 
-static int mwl_mac80211_add_interface(struct ieee80211_hw *hw,
-				      struct ieee80211_vif *vif)
+static int mwl_mac80211_add_interface(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -264,8 +249,7 @@ static int mwl_mac80211_add_interface(struct ieee80211_hw *hw,
 	return 0;
 }
 
-static void mwl_mac80211_remove_vif(struct mwl_priv *priv,
-				    struct ieee80211_vif *vif)
+static void mwl_mac80211_remove_vif(struct mwl_priv *priv, struct ieee80211_vif *vif)
 {
 	struct mwl_vif *mwl_vif = mwl_dev_get_vif(vif);
 
@@ -282,8 +266,7 @@ static void mwl_mac80211_remove_vif(struct mwl_priv *priv,
 	mwl_vif->beacon_data = NULL;
 }
 
-static void mwl_mac80211_remove_interface(struct ieee80211_hw *hw,
-					  struct ieee80211_vif *vif)
+static void mwl_mac80211_remove_interface(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -302,8 +285,7 @@ static void mwl_mac80211_remove_interface(struct ieee80211_hw *hw,
 	mwl_mac80211_remove_vif(priv, vif);
 }
 
-static int mwl_mac80211_config(struct ieee80211_hw *hw, int radio_idx,
-			       u32 changed)
+static int mwl_mac80211_config(struct ieee80211_hw *hw, int radio_idx, u32 changed)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct ieee80211_conf *conf = &hw->conf;
@@ -356,34 +338,27 @@ static int mwl_mac80211_config(struct ieee80211_hw *hw, int radio_idx,
 	return mwl_fwcmd_set_cdd(hw);
 }
 
-static void mwl_mac80211_bss_info_changed_sta(struct ieee80211_hw *hw,
-					      struct ieee80211_vif *vif,
-					      struct ieee80211_bss_conf *info,
-					      u64 changed)
+static void mwl_mac80211_bss_info_changed_sta(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+					      struct ieee80211_bss_conf *info, u64 changed)
 {
 	struct mwl_priv *priv = hw->priv;
 
 	if ((changed & BSS_CHANGED_ERP_SLOT) && (priv->chip_type == MWL8997)) {
 		if (priv->use_short_slot != vif->bss_conf.use_short_slot) {
-			mwl_fwcmd_set_slot_time(hw,
-						vif->bss_conf.use_short_slot);
+			mwl_fwcmd_set_slot_time(hw, vif->bss_conf.use_short_slot);
 			priv->use_short_slot = vif->bss_conf.use_short_slot;
 		}
 	}
 
 	if (changed & BSS_CHANGED_ERP_PREAMBLE) {
-		if (priv->use_short_preamble !=
-		    vif->bss_conf.use_short_preamble) {
-			mwl_fwcmd_set_radio_preamble(
-				hw, vif->bss_conf.use_short_preamble);
-			priv->use_short_preamble =
-				vif->bss_conf.use_short_preamble;
+		if (priv->use_short_preamble != vif->bss_conf.use_short_preamble) {
+			mwl_fwcmd_set_radio_preamble(hw, vif->bss_conf.use_short_preamble);
+			priv->use_short_preamble = vif->bss_conf.use_short_preamble;
 		}
 	}
 
 	if ((changed & BSS_CHANGED_ASSOC) && vif->cfg.assoc)
-		mwl_fwcmd_set_aid(hw, vif, vif->bss_conf.bssid,
-				  vif->cfg.aid);
+		mwl_fwcmd_set_aid(hw, vif, vif->bss_conf.bssid, vif->cfg.aid);
 }
 
 /* The beacon is only given to the firmware once (see below), but hostapd
@@ -391,8 +366,7 @@ static void mwl_mac80211_bss_info_changed_sta(struct ieee80211_hw *hw,
  * button was pressed. Without that, WPS clients don't find the AP. Send
  * just the WSC element again when it changes.
  */
-static void mwl_mac80211_update_wsc_ie(struct ieee80211_hw *hw,
-				       struct ieee80211_vif *vif)
+static void mwl_mac80211_update_wsc_ie(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_vif *mwl_vif = mwl_dev_get_vif(vif);
 	struct ieee80211_mgmt *mgmt;
@@ -408,15 +382,12 @@ static void mwl_mac80211_update_wsc_ie(struct ieee80211_hw *hw,
 	mgmt = (struct ieee80211_mgmt *)skb->data;
 	baselen = offsetof(struct ieee80211_mgmt, u.beacon.variable);
 	if (skb->len > baselen)
-		ie = cfg80211_find_vendor_ie(WLAN_OUI_MICROSOFT,
-					     WLAN_OUI_TYPE_MICROSOFT_WPS,
-					     mgmt->u.beacon.variable,
-					     skb->len - baselen);
+		ie = cfg80211_find_vendor_ie(WLAN_OUI_MICROSOFT, WLAN_OUI_TYPE_MICROSOFT_WPS,
+					     mgmt->u.beacon.variable, skb->len - baselen);
 	if (ie)
 		len = min_t(size_t, ie[1] + 2, sizeof(mwl_vif->wsc_ie));
 
-	if (len != mwl_vif->wsc_ie_len ||
-	    (len && memcmp(ie, mwl_vif->wsc_ie, len))) {
+	if (len != mwl_vif->wsc_ie_len || (len && memcmp(ie, mwl_vif->wsc_ie, len))) {
 		if (!mwl_fwcmd_set_wsc_ie(hw, len, ie)) {
 			memcpy(mwl_vif->wsc_ie, ie, len);
 			mwl_vif->wsc_ie_len = len;
@@ -426,10 +397,8 @@ static void mwl_mac80211_update_wsc_ie(struct ieee80211_hw *hw,
 	dev_kfree_skb_any(skb);
 }
 
-static void mwl_mac80211_bss_info_changed_ap(struct ieee80211_hw *hw,
-					     struct ieee80211_vif *vif,
-					     struct ieee80211_bss_conf *info,
-					     u64 changed)
+static void mwl_mac80211_bss_info_changed_ap(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+					     struct ieee80211_bss_conf *info, u64 changed)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_vif *mwl_vif;
@@ -438,19 +407,15 @@ static void mwl_mac80211_bss_info_changed_ap(struct ieee80211_hw *hw,
 
 	if ((changed & BSS_CHANGED_ERP_SLOT) && (priv->chip_type == MWL8997)) {
 		if (priv->use_short_slot != vif->bss_conf.use_short_slot) {
-			mwl_fwcmd_set_slot_time(hw,
-						vif->bss_conf.use_short_slot);
+			mwl_fwcmd_set_slot_time(hw, vif->bss_conf.use_short_slot);
 			priv->use_short_slot = vif->bss_conf.use_short_slot;
 		}
 	}
 
 	if (changed & BSS_CHANGED_ERP_PREAMBLE) {
-		if (priv->use_short_preamble !=
-		    vif->bss_conf.use_short_preamble) {
-			mwl_fwcmd_set_radio_preamble(
-				hw, vif->bss_conf.use_short_preamble);
-			priv->use_short_preamble =
-				vif->bss_conf.use_short_preamble;
+		if (priv->use_short_preamble != vif->bss_conf.use_short_preamble) {
+			mwl_fwcmd_set_radio_preamble(hw, vif->bss_conf.use_short_preamble);
+			priv->use_short_preamble = vif->bss_conf.use_short_preamble;
 		}
 	}
 
@@ -479,8 +444,7 @@ static void mwl_mac80211_bss_info_changed_ap(struct ieee80211_hw *hw,
 	if (changed & (BSS_CHANGED_BEACON_INT | BSS_CHANGED_BEACON)) {
 		struct sk_buff *skb;
 
-		if ((vif->cfg.ssid[0] != '\0') &&
-		    (vif->cfg.ssid_len != 0) &&
+		if ((vif->cfg.ssid[0] != '\0') && (vif->cfg.ssid_len != 0) &&
 		    (!info->hidden_ssid)) {
 			if (mwl_vif->broadcast_ssid != true) {
 				mwl_fwcmd_broadcast_ssid_enable(hw, vif, true);
@@ -505,8 +469,7 @@ static void mwl_mac80211_bss_info_changed_ap(struct ieee80211_hw *hw,
 
 			/* Retry on the next beacon change if this fails. */
 			if (skb) {
-				if (!mwl_fwcmd_set_beacon(hw, vif, skb->data,
-							  skb->len))
+				if (!mwl_fwcmd_set_beacon(hw, vif, skb->data, skb->len))
 					mwl_vif->set_beacon = true;
 				dev_kfree_skb_any(skb);
 			}
@@ -526,10 +489,8 @@ static void mwl_mac80211_bss_info_changed_ap(struct ieee80211_hw *hw,
 	}
 }
 
-static void mwl_mac80211_bss_info_changed(struct ieee80211_hw *hw,
-					  struct ieee80211_vif *vif,
-					  struct ieee80211_bss_conf *info,
-					  u64 changed)
+static void mwl_mac80211_bss_info_changed(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+					  struct ieee80211_bss_conf *info, u64 changed)
 {
 	switch (vif->type) {
 	case NL80211_IFTYPE_AP:
@@ -544,10 +505,8 @@ static void mwl_mac80211_bss_info_changed(struct ieee80211_hw *hw,
 	}
 }
 
-static void mwl_mac80211_configure_filter(struct ieee80211_hw *hw,
-					  unsigned int changed_flags,
-					  unsigned int *total_flags,
-					  u64 multicast)
+static void mwl_mac80211_configure_filter(struct ieee80211_hw *hw, unsigned int changed_flags,
+					  unsigned int *total_flags, u64 multicast)
 {
 	/* AP firmware doesn't allow fine-grained control over
 	 * the receive filter.
@@ -555,15 +514,13 @@ static void mwl_mac80211_configure_filter(struct ieee80211_hw *hw,
 	*total_flags &= FIF_ALLMULTI | FIF_BCN_PRBRESP_PROMISC;
 }
 
-static int mwl_mac80211_set_key(struct ieee80211_hw *hw,
-				enum set_key_cmd cmd_param,
-				struct ieee80211_vif *vif,
-				struct ieee80211_sta *sta,
+static int mwl_mac80211_set_key(struct ieee80211_hw *hw, enum set_key_cmd cmd_param,
+				struct ieee80211_vif *vif, struct ieee80211_sta *sta,
 				struct ieee80211_key_conf *key)
 {
 	struct mwl_vif *mwl_vif;
 	struct mwl_sta *sta_info;
-	struct mwl_priv *priv=hw->priv;
+	struct mwl_priv *priv = hw->priv;
 	int rc = 0;
 	u8 encr_type;
 	u8 *addr;
@@ -618,8 +575,7 @@ static int mwl_mac80211_set_key(struct ieee80211_hw *hw,
 				 * header of data frames, but not of
 				 * protected management frames.
 				 */
-				key->flags |=
-					IEEE80211_KEY_FLAG_GENERATE_IV_MGMT;
+				key->flags |= IEEE80211_KEY_FLAG_GENERATE_IV_MGMT;
 			break;
 		case WLAN_CIPHER_SUITE_TKIP:
 			/* The 88W8964 doesn't advertise TKIP. */
@@ -632,8 +588,7 @@ static int mwl_mac80211_set_key(struct ieee80211_hw *hw,
 			break;
 		}
 
-		rc = mwl_fwcmd_update_encryption_enable(hw, vif, addr,
-							encr_type);
+		rc = mwl_fwcmd_update_encryption_enable(hw, vif, addr, encr_type);
 		if (rc)
 			return rc;
 		rc = mwl_fwcmd_encryption_set_key(hw, vif, addr, key);
@@ -663,8 +618,7 @@ static int mwl_mac80211_set_key(struct ieee80211_hw *hw,
 	return rc;
 }
 
-static int mwl_mac80211_set_rts_threshold(struct ieee80211_hw *hw,
-					  int radio_idx, u32 value)
+static int mwl_mac80211_set_rts_threshold(struct ieee80211_hw *hw, int radio_idx, u32 value)
 {
 	return mwl_fwcmd_set_rts_threshold(hw, value);
 }
@@ -673,29 +627,30 @@ static int mwl_mac80211_set_rts_threshold(struct ieee80211_hw *hw,
  * accept masks of those; cfg80211 has already limited them to the
  * available ones (from the device tree).
  */
-static int mwl_mac80211_set_antenna(struct ieee80211_hw *hw, int radio_idx,
-				    u32 tx_ant, u32 rx_ant)
+static int mwl_mac80211_set_antenna(struct ieee80211_hw *hw, int radio_idx, u32 tx_ant, u32 rx_ant)
 {
 	static const int ant_tx[] = {
-		[0x1] = ANTENNA_TX_1, [0x3] = ANTENNA_TX_2,
-		[0x7] = ANTENNA_TX_3, [0xf] = ANTENNA_TX_4_AUTO,
+		[0x1] = ANTENNA_TX_1,
+		[0x3] = ANTENNA_TX_2,
+		[0x7] = ANTENNA_TX_3,
+		[0xf] = ANTENNA_TX_4_AUTO,
 	};
 	static const int ant_rx[] = {
-		[0x1] = ANTENNA_RX_1, [0x3] = ANTENNA_RX_2,
-		[0x7] = ANTENNA_RX_3, [0xf] = ANTENNA_RX_4_AUTO,
+		[0x1] = ANTENNA_RX_1,
+		[0x3] = ANTENNA_RX_2,
+		[0x7] = ANTENNA_RX_3,
+		[0xf] = ANTENNA_RX_4_AUTO,
 	};
 	struct mwl_priv *priv = hw->priv;
 	int rc;
 
 	if (tx_ant >= ARRAY_SIZE(ant_tx) || !is_power_of_2(tx_ant + 1) ||
-	    rx_ant >= ARRAY_SIZE(ant_rx) || !is_power_of_2(rx_ant + 1) ||
-	    !tx_ant || !rx_ant)
+	    rx_ant >= ARRAY_SIZE(ant_rx) || !is_power_of_2(rx_ant + 1) || !tx_ant || !rx_ant)
 		return -EINVAL;
 
 	rc = mwl_fwcmd_rf_antenna(hw, WL_ANTENNATYPE_TX, ant_tx[tx_ant]);
 	if (!rc)
-		rc = mwl_fwcmd_rf_antenna(hw, WL_ANTENNATYPE_RX,
-					  ant_rx[rx_ant]);
+		rc = mwl_fwcmd_rf_antenna(hw, WL_ANTENNATYPE_RX, ant_rx[rx_ant]);
 	if (rc)
 		return rc;
 
@@ -709,8 +664,8 @@ static int mwl_mac80211_set_antenna(struct ieee80211_hw *hw, int radio_idx,
 	return 0;
 }
 
-static int mwl_mac80211_get_antenna(struct ieee80211_hw *hw, int radio_idx,
-				    u32 *tx_ant, u32 *rx_ant)
+static int mwl_mac80211_get_antenna(struct ieee80211_hw *hw, int radio_idx, u32 *tx_ant,
+				    u32 *rx_ant)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -721,8 +676,7 @@ static int mwl_mac80211_get_antenna(struct ieee80211_hw *hw, int radio_idx,
 	return 0;
 }
 
-static void mwl_mac80211_sta_teardown(struct ieee80211_hw *hw,
-				      struct ieee80211_vif *vif,
+static void mwl_mac80211_sta_teardown(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 				      struct ieee80211_sta *sta)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -735,8 +689,7 @@ static void mwl_mac80211_sta_teardown(struct ieee80211_hw *hw,
 
 	/* Going down a state must not fail, so carry on regardless. */
 	if (mwl_fwcmd_set_new_stn_del(hw, vif, sta->addr))
-		wiphy_warn(hw->wiphy, "failed to delete station %pM\n",
-			   sta->addr);
+		wiphy_warn(hw->wiphy, "failed to delete station %pM\n", sta->addr);
 
 	mwl_hif_set_sta_id(hw, sta, sta_info->link_sta_mode, false);
 	/* mac80211 frees the station once this returns, without waiting
@@ -759,10 +712,8 @@ static void mwl_mac80211_sta_teardown(struct ieee80211_hw *hw,
 	kfree(ba_stats);
 }
 
-static void mwl_mac80211_remove_sta_key(struct ieee80211_hw *hw,
-					struct ieee80211_vif *vif,
-					struct ieee80211_sta *sta,
-					struct ieee80211_key_conf *key,
+static void mwl_mac80211_remove_sta_key(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+					struct ieee80211_sta *sta, struct ieee80211_key_conf *key,
 					void *data)
 {
 	if (!sta || sta != data)
@@ -773,8 +724,7 @@ static void mwl_mac80211_remove_sta_key(struct ieee80211_hw *hw,
 	 */
 	vif = mwl_vif_to_ieee80211(mwl_dev_get_sta(sta)->mwl_vif);
 	if (mwl_fwcmd_encryption_remove_key(hw, vif, sta->addr, key))
-		wiphy_warn(hw->wiphy, "failed to remove the key of %pM\n",
-			   sta->addr);
+		wiphy_warn(hw->wiphy, "failed to remove the key of %pM\n", sta->addr);
 }
 
 /* The 88W8964 firmware doesn't cope with a station on two BSSes: when it is
@@ -806,8 +756,7 @@ static void mwl_mac80211_sta_evict(struct ieee80211_hw *hw, u8 *addr)
 	mwl_mac80211_sta_teardown(hw, vif, sta);
 }
 
-static int mwl_mac80211_sta_add(struct ieee80211_hw *hw,
-				struct ieee80211_vif *vif,
+static int mwl_mac80211_sta_add(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 				struct ieee80211_sta *sta)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -829,8 +778,7 @@ static int mwl_mac80211_sta_add(struct ieee80211_hw *hw,
 	if (!stnid)
 		return -EPERM;
 	if (vif->type == NL80211_IFTYPE_STATION) {
-		sta_stnid = utils_assign_stnid(priv, mwl_vif->macid,
-					       sta->aid + 1);
+		sta_stnid = utils_assign_stnid(priv, mwl_vif->macid, sta->aid + 1);
 		if (!sta_stnid) {
 			utils_free_stnid(priv, stnid);
 			return -EPERM;
@@ -849,8 +797,7 @@ static int mwl_mac80211_sta_add(struct ieee80211_hw *hw,
 		if (sta->deflink.ht_cap.cap & IEEE80211_HT_CAP_MAX_AMSDU) {
 			sta_info->amsdu_ctrl.cap = MWL_AMSDU_SIZE_8K;
 			sta_info->amsdu_ctrl.amsdu_allow_size = SYSADPT_AMSDU_8K_MAX_SIZE;
-		}
-		else {
+		} else {
 			sta_info->amsdu_ctrl.cap = MWL_AMSDU_SIZE_4K;
 			sta_info->amsdu_ctrl.amsdu_allow_size = SYSADPT_AMSDU_4K_MAX_SIZE;
 		}
@@ -876,8 +823,7 @@ static int mwl_mac80211_sta_add(struct ieee80211_hw *hw,
 		 * authorized. Add the AP as a plain station and switch it
 		 * in sta_state().
 		 */
-		sta_info->wds_on_authorize =
-			vif->type == NL80211_IFTYPE_STATION && use_4addr;
+		sta_info->wds_on_authorize = vif->type == NL80211_IFTYPE_STATION && use_4addr;
 		rc = mwl_fwcmd_set_new_stn_add_sc4(hw, vif, sta, 0);
 	} else
 		rc = mwl_fwcmd_set_new_stn_add(hw, vif, sta);
@@ -910,16 +856,14 @@ static int mwl_mac80211_sta_add(struct ieee80211_hw *hw,
 	return 0;
 }
 
-static void mwl_mac80211_sta_remove(struct ieee80211_hw *hw,
-				    struct ieee80211_vif *vif,
+static void mwl_mac80211_sta_remove(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 				    struct ieee80211_sta *sta)
 {
 	if (!mwl_dev_get_sta(sta)->fw_removed)
 		mwl_mac80211_sta_teardown(hw, vif, sta);
 }
 
-static int mwl_mac80211_sta_authorize_wds(struct ieee80211_hw *hw,
-					  struct ieee80211_vif *vif,
+static int mwl_mac80211_sta_authorize_wds(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 					  struct ieee80211_sta *sta)
 {
 	struct mwl_vif *mwl_vif = mwl_dev_get_vif(vif);
@@ -942,10 +886,8 @@ static int mwl_mac80211_sta_authorize_wds(struct ieee80211_hw *hw,
 	return 0;
 }
 
-static int mwl_mac80211_sta_state(struct ieee80211_hw *hw,
-				  struct ieee80211_vif *vif,
-				  struct ieee80211_sta *sta,
-				  enum ieee80211_sta_state old_state,
+static int mwl_mac80211_sta_state(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+				  struct ieee80211_sta *sta, enum ieee80211_sta_state old_state,
 				  enum ieee80211_sta_state new_state)
 {
 	struct mwl_sta *sta_info = mwl_dev_get_sta(sta);
@@ -953,24 +895,20 @@ static int mwl_mac80211_sta_state(struct ieee80211_hw *hw,
 	/* Add and remove the station where mac80211 would call
 	 * sta_add()/sta_remove(): its capabilities are known by then.
 	 */
-	if (old_state == IEEE80211_STA_AUTH &&
-	    new_state == IEEE80211_STA_ASSOC)
+	if (old_state == IEEE80211_STA_AUTH && new_state == IEEE80211_STA_ASSOC)
 		return mwl_mac80211_sta_add(hw, vif, sta);
 
-	if (old_state == IEEE80211_STA_ASSOC &&
-	    new_state == IEEE80211_STA_AUTH)
+	if (old_state == IEEE80211_STA_ASSOC && new_state == IEEE80211_STA_AUTH)
 		mwl_mac80211_sta_remove(hw, vif, sta);
 
-	if (old_state == IEEE80211_STA_ASSOC &&
-	    new_state == IEEE80211_STA_AUTHORIZED &&
+	if (old_state == IEEE80211_STA_ASSOC && new_state == IEEE80211_STA_AUTHORIZED &&
 	    sta_info->wds_on_authorize)
 		return mwl_mac80211_sta_authorize_wds(hw, vif, sta);
 
 	return 0;
 }
 
-static int mwl_mac80211_conf_tx(struct ieee80211_hw *hw,
-				struct ieee80211_vif *vif,
+static int mwl_mac80211_conf_tx(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 				unsigned int link_id, u16 queue,
 				const struct ieee80211_tx_queue_params *params)
 {
@@ -990,23 +928,19 @@ static int mwl_mac80211_conf_tx(struct ieee80211_hw *hw,
 	if (!rc) {
 		int q = SYSADPT_TX_WMM_QUEUES - 1 - queue;
 
-		rc = mwl_fwcmd_set_edca_params(hw, q,
-					       params->cw_min, params->cw_max,
-					       params->aifs, params->txop);
+		rc = mwl_fwcmd_set_edca_params(hw, q, params->cw_min, params->cw_max, params->aifs,
+					       params->txop);
 	}
 
 	return rc;
 }
 
-static int mwl_mac80211_get_stats(struct ieee80211_hw *hw,
-				  struct ieee80211_low_level_stats *stats)
+static int mwl_mac80211_get_stats(struct ieee80211_hw *hw, struct ieee80211_low_level_stats *stats)
 {
 	return mwl_fwcmd_get_stat(hw, stats);
 }
 
-static int mwl_mac80211_get_survey(struct ieee80211_hw *hw,
-				   int idx,
-				   struct survey_info *survey)
+static int mwl_mac80211_get_survey(struct ieee80211_hw *hw, int idx, struct survey_info *survey)
 {
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_survey_info *survey_info;
@@ -1040,8 +974,7 @@ static int mwl_mac80211_get_survey(struct ieee80211_hw *hw,
 	return 0;
 }
 
-static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
-				     struct ieee80211_vif *vif,
+static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 				     struct ieee80211_ampdu_params *params)
 {
 	int rc = 0;
@@ -1056,8 +989,8 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 	struct mwl_vif *mwl_vif = mwl_dev_get_vif(vif);
 
 	if (priv->debug_ampdu)
-		wiphy_debug(hw->wiphy, "ampdu macid %i sta %pM tid %u action %d\n",
-			    mwl_vif->macid, sta->addr, tid, action);
+		wiphy_debug(hw->wiphy, "ampdu macid %i sta %pM tid %u action %d\n", mwl_vif->macid,
+			    sta->addr, tid, action);
 
 	sta_info = mwl_dev_get_sta(sta);
 
@@ -1088,10 +1021,8 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 			tmp.sta = sta;
 			tmp.tid = tid;
 			spin_unlock_bh(&priv->stream_lock);
-			rc = mwl_fwcmd_create_ba(hw, &tmp, vif,
-						 BA_FLAG_DIRECTION_DOWN,
-						 buf_size, params->ssn,
-						 params->amsdu);
+			rc = mwl_fwcmd_create_ba(hw, &tmp, vif, BA_FLAG_DIRECTION_DOWN, buf_size,
+						 params->ssn, params->amsdu);
 			spin_lock_bh(&priv->stream_lock);
 		}
 		break;
@@ -1105,8 +1036,7 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 			/* RX_STOP must not fail: there is nothing mac80211
 			 * could do about it.
 			 */
-			if (mwl_fwcmd_destroy_ba(hw, &tmp,
-						 BA_FLAG_DIRECTION_DOWN))
+			if (mwl_fwcmd_destroy_ba(hw, &tmp, BA_FLAG_DIRECTION_DOWN))
 				wiphy_warn(hw->wiphy,
 					   "failed to stop rx ba session for %pM tid %u\n",
 					   sta->addr, tid);
@@ -1134,8 +1064,7 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 
 		if (priv->chip_type != MWL8964) {
 			spin_unlock_bh(&priv->stream_lock);
-			rc = mwl_fwcmd_check_ba(hw, stream, vif,
-					BA_FLAG_DIRECTION_UP);
+			rc = mwl_fwcmd_check_ba(hw, stream, vif, BA_FLAG_DIRECTION_UP);
 			spin_lock_bh(&priv->stream_lock);
 			if (rc) {
 				mwl_fwcmd_remove_stream(hw, stream);
@@ -1161,8 +1090,7 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 				stream->state = AMPDU_STREAM_IN_PROGRESS;
 				mwl_hif_tx_del_ampdu_pkts(hw, sta, stream->desc_num);
 				spin_unlock_bh(&priv->stream_lock);
-				mwl_fwcmd_destroy_ba(hw, stream,
-						     BA_FLAG_DIRECTION_UP);
+				mwl_fwcmd_destroy_ba(hw, stream, BA_FLAG_DIRECTION_UP);
 				spin_lock_bh(&priv->stream_lock);
 				sta_info->is_amsdu_allowed = false;
 			}
@@ -1179,24 +1107,19 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 		break;
 	case IEEE80211_AMPDU_TX_OPERATIONAL:
 		if (stream) {
-			if (WARN_ON(stream->state !=
-				    AMPDU_STREAM_IN_PROGRESS)) {
+			if (WARN_ON(stream->state != AMPDU_STREAM_IN_PROGRESS)) {
 				rc = -EPERM;
 				break;
 			}
 			spin_unlock_bh(&priv->stream_lock);
-			rc = mwl_fwcmd_create_ba(hw, stream, vif,
-						 BA_FLAG_DIRECTION_UP,
-						 buf_size, params->ssn,
-						 params->amsdu);
+			rc = mwl_fwcmd_create_ba(hw, stream, vif, BA_FLAG_DIRECTION_UP, buf_size,
+						 params->ssn, params->amsdu);
 
 			if (rc) {
 				mwl_fwcmd_destroy_ba(hw, stream, BA_FLAG_DIRECTION_UP);
 				spin_lock_bh(&priv->stream_lock);
 				mwl_fwcmd_remove_stream(hw, stream);
-				wiphy_err(hw->wiphy,
-					  "ampdu operation error code: %d\n",
-					  rc);
+				wiphy_err(hw->wiphy, "ampdu operation error code: %d\n", rc);
 			} else {
 				spin_lock_bh(&priv->stream_lock);
 				stream->state = AMPDU_STREAM_ACTIVE;
@@ -1220,8 +1143,7 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 	return rc;
 }
 
-static int mwl_mac80211_chnl_switch(struct ieee80211_hw *hw,
-				    struct ieee80211_vif *vif,
+static int mwl_mac80211_chnl_switch(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 				    struct ieee80211_channel_switch *ch_switch)
 {
 	int rc = 0;
@@ -1231,8 +1153,7 @@ static int mwl_mac80211_chnl_switch(struct ieee80211_hw *hw,
 	return rc;
 }
 
-static void mwl_mac80211_sw_scan_start(struct ieee80211_hw *hw,
-				       struct ieee80211_vif *vif,
+static void mwl_mac80211_sw_scan_start(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
 				       const u8 *mac_addr)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -1241,8 +1162,7 @@ static void mwl_mac80211_sw_scan_start(struct ieee80211_hw *hw,
 	priv->survey_info_idx = 0;
 }
 
-static void mwl_mac80211_sw_scan_complete(struct ieee80211_hw *hw,
-					  struct ieee80211_vif *vif)
+static void mwl_mac80211_sw_scan_complete(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -1250,29 +1170,29 @@ static void mwl_mac80211_sw_scan_complete(struct ieee80211_hw *hw,
 }
 
 const struct ieee80211_ops mwl_mac80211_ops = {
-	.tx                 = mwl_mac80211_tx,
-	.start              = mwl_mac80211_start,
-	.stop               = mwl_mac80211_stop,
-	.add_interface      = mwl_mac80211_add_interface,
-	.remove_interface   = mwl_mac80211_remove_interface,
-	.config             = mwl_mac80211_config,
-	.bss_info_changed   = mwl_mac80211_bss_info_changed,
-	.configure_filter   = mwl_mac80211_configure_filter,
-	.set_key            = mwl_mac80211_set_key,
-	.set_rts_threshold  = mwl_mac80211_set_rts_threshold,
-	.set_antenna        = mwl_mac80211_set_antenna,
-	.get_antenna        = mwl_mac80211_get_antenna,
-	.sta_state          = mwl_mac80211_sta_state,
-	.conf_tx            = mwl_mac80211_conf_tx,
-	.get_stats          = mwl_mac80211_get_stats,
-	.get_survey         = mwl_mac80211_get_survey,
-	.ampdu_action       = mwl_mac80211_ampdu_action,
+	.tx = mwl_mac80211_tx,
+	.start = mwl_mac80211_start,
+	.stop = mwl_mac80211_stop,
+	.add_interface = mwl_mac80211_add_interface,
+	.remove_interface = mwl_mac80211_remove_interface,
+	.config = mwl_mac80211_config,
+	.bss_info_changed = mwl_mac80211_bss_info_changed,
+	.configure_filter = mwl_mac80211_configure_filter,
+	.set_key = mwl_mac80211_set_key,
+	.set_rts_threshold = mwl_mac80211_set_rts_threshold,
+	.set_antenna = mwl_mac80211_set_antenna,
+	.get_antenna = mwl_mac80211_get_antenna,
+	.sta_state = mwl_mac80211_sta_state,
+	.conf_tx = mwl_mac80211_conf_tx,
+	.get_stats = mwl_mac80211_get_stats,
+	.get_survey = mwl_mac80211_get_survey,
+	.ampdu_action = mwl_mac80211_ampdu_action,
 	.pre_channel_switch = mwl_mac80211_chnl_switch,
-	.sw_scan_start      = mwl_mac80211_sw_scan_start,
-	.sw_scan_complete   = mwl_mac80211_sw_scan_complete,
-	.wake_tx_queue      = mwl_hif_wake_tx_queue,
-	.add_chanctx        = ieee80211_emulate_add_chanctx,
-	.remove_chanctx     = ieee80211_emulate_remove_chanctx,
-	.change_chanctx     = ieee80211_emulate_change_chanctx,
+	.sw_scan_start = mwl_mac80211_sw_scan_start,
+	.sw_scan_complete = mwl_mac80211_sw_scan_complete,
+	.wake_tx_queue = mwl_hif_wake_tx_queue,
+	.add_chanctx = ieee80211_emulate_add_chanctx,
+	.remove_chanctx = ieee80211_emulate_remove_chanctx,
+	.change_chanctx = ieee80211_emulate_change_chanctx,
 	.switch_vif_chanctx = ieee80211_emulate_switch_vif_chanctx,
 };

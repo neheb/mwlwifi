@@ -23,163 +23,163 @@
 #include <linux/bitfield.h>
 
 /* 16 bit host command code */
-#define HOSTCMD_CMD_GET_HW_SPEC                 0x0003
-#define HOSTCMD_CMD_SET_HW_SPEC                 0x0004
-#define HOSTCMD_CMD_802_11_GET_STAT             0x0014
-#define HOSTCMD_CMD_BBP_REG_ACCESS              0x001a
-#define HOSTCMD_CMD_RF_REG_ACCESS               0x001b
-#define HOSTCMD_CMD_802_11_RADIO_CONTROL        0x001c
-#define HOSTCMD_CMD_MEM_ADDR_ACCESS             0x001d
-#define HOSTCMD_CMD_802_11_TX_POWER             0x001f
-#define HOSTCMD_CMD_802_11_RF_ANTENNA           0x0020
-#define HOSTCMD_CMD_BROADCAST_SSID_ENABLE       0x0050 /* per-vif */
-#define HOSTCMD_CMD_SET_RF_CHANNEL              0x010a
-#define HOSTCMD_CMD_SET_AID                     0x010d /* per-vif */
-#define HOSTCMD_CMD_SET_INFRA_MODE              0x010e /* per-vif */
-#define HOSTCMD_CMD_802_11_RTS_THSD             0x0113
-#define HOSTCMD_CMD_SET_EDCA_PARAMS             0x0115
-#define HOSTCMD_CMD_802_11H_DETECT_RADAR        0x0120
-#define HOSTCMD_CMD_SET_WMM_MODE                0x0123
-#define HOSTCMD_CMD_HT_GUARD_INTERVAL           0x0124
-#define HOSTCMD_CMD_SET_FIXED_RATE              0x0126
-#define HOSTCMD_CMD_SET_IES                     0x0127
-#define HOSTCMD_CMD_SET_LINKADAPT_CS_MODE       0x0129
-#define HOSTCMD_CMD_DUMP_OTP_DATA               0x0142
-#define HOSTCMD_CMD_SET_MAC_ADDR                0x0202 /* per-vif */
-#define HOSTCMD_CMD_SET_RATE_ADAPT_MODE         0x0203
-#define HOSTCMD_CMD_GET_WATCHDOG_BITMAP         0x0205
-#define HOSTCMD_CMD_DEL_MAC_ADDR                0x0206 /* per-vif */
-#define HOSTCMD_CMD_BSS_START                   0x1100 /* per-vif */
-#define HOSTCMD_CMD_AP_BEACON                   0x1101 /* per-vif */
-#define HOSTCMD_CMD_SET_NEW_STN                 0x1111 /* per-vif */
-#define HOSTCMD_CMD_SET_APMODE                  0x1114
-#define HOSTCMD_CMD_SET_SWITCH_CHANNEL          0x1121
-#define HOSTCMD_CMD_UPDATE_ENCRYPTION           0x1122 /* per-vif */
-#define HOSTCMD_CMD_BASTREAM                    0x1125
-#define HOSTCMD_CMD_SET_SPECTRUM_MGMT           0x1128
-#define HOSTCMD_CMD_SET_POWER_CONSTRAINT        0x1129
-#define HOSTCMD_CMD_SET_COUNTRY_CODE            0x1130
-#define HOSTCMD_CMD_SET_OPTIMIZATION_LEVEL      0x1133
-#define HOSTCMD_CMD_SET_WSC_IE                  0x1136 /* per-vif */
-#define HOSTCMD_CMD_GET_RATETABLE               0x1137
-#define HOSTCMD_CMD_GET_SEQNO                   0x1143
-#define HOSTCMD_CMD_DWDS_ENABLE                 0x1144
-#define HOSTCMD_CMD_FW_FLUSH_TIMER              0x1148
-#define HOSTCMD_CMD_SET_CDD                     0x1150
-#define HOSTCMD_CMD_SET_BFTYPE                  0x1155
-#define HOSTCMD_CMD_CAU_REG_ACCESS              0x1157
-#define HOSTCMD_CMD_GET_TEMP                    0x1159
-#define HOSTCMD_CMD_LED_CTRL                    0x1169
-#define HOSTCMD_CMD_GET_FW_REGION_CODE          0x116A
-#define HOSTCMD_CMD_GET_DEVICE_PWR_TBL          0x116B
-#define HOSTCMD_CMD_SET_RATE_DROP               0x1172
-#define HOSTCMD_CMD_NEWDP_DMATHREAD_START       0x1189
-#define HOSTCMD_CMD_GET_FW_REGION_CODE_SC4      0x118A
-#define HOSTCMD_CMD_GET_DEVICE_PWR_TBL_SC4      0x118B
-#define HOSTCMD_CMD_QUIET_MODE                  0x1201
-#define HOSTCMD_CMD_CORE_DUMP_DIAG_MODE         0x1202
+#define HOSTCMD_CMD_GET_HW_SPEC 0x0003
+#define HOSTCMD_CMD_SET_HW_SPEC 0x0004
+#define HOSTCMD_CMD_802_11_GET_STAT 0x0014
+#define HOSTCMD_CMD_BBP_REG_ACCESS 0x001a
+#define HOSTCMD_CMD_RF_REG_ACCESS 0x001b
+#define HOSTCMD_CMD_802_11_RADIO_CONTROL 0x001c
+#define HOSTCMD_CMD_MEM_ADDR_ACCESS 0x001d
+#define HOSTCMD_CMD_802_11_TX_POWER 0x001f
+#define HOSTCMD_CMD_802_11_RF_ANTENNA 0x0020
+#define HOSTCMD_CMD_BROADCAST_SSID_ENABLE 0x0050 /* per-vif */
+#define HOSTCMD_CMD_SET_RF_CHANNEL 0x010a
+#define HOSTCMD_CMD_SET_AID 0x010d /* per-vif */
+#define HOSTCMD_CMD_SET_INFRA_MODE 0x010e /* per-vif */
+#define HOSTCMD_CMD_802_11_RTS_THSD 0x0113
+#define HOSTCMD_CMD_SET_EDCA_PARAMS 0x0115
+#define HOSTCMD_CMD_802_11H_DETECT_RADAR 0x0120
+#define HOSTCMD_CMD_SET_WMM_MODE 0x0123
+#define HOSTCMD_CMD_HT_GUARD_INTERVAL 0x0124
+#define HOSTCMD_CMD_SET_FIXED_RATE 0x0126
+#define HOSTCMD_CMD_SET_IES 0x0127
+#define HOSTCMD_CMD_SET_LINKADAPT_CS_MODE 0x0129
+#define HOSTCMD_CMD_DUMP_OTP_DATA 0x0142
+#define HOSTCMD_CMD_SET_MAC_ADDR 0x0202 /* per-vif */
+#define HOSTCMD_CMD_SET_RATE_ADAPT_MODE 0x0203
+#define HOSTCMD_CMD_GET_WATCHDOG_BITMAP 0x0205
+#define HOSTCMD_CMD_DEL_MAC_ADDR 0x0206 /* per-vif */
+#define HOSTCMD_CMD_BSS_START 0x1100 /* per-vif */
+#define HOSTCMD_CMD_AP_BEACON 0x1101 /* per-vif */
+#define HOSTCMD_CMD_SET_NEW_STN 0x1111 /* per-vif */
+#define HOSTCMD_CMD_SET_APMODE 0x1114
+#define HOSTCMD_CMD_SET_SWITCH_CHANNEL 0x1121
+#define HOSTCMD_CMD_UPDATE_ENCRYPTION 0x1122 /* per-vif */
+#define HOSTCMD_CMD_BASTREAM 0x1125
+#define HOSTCMD_CMD_SET_SPECTRUM_MGMT 0x1128
+#define HOSTCMD_CMD_SET_POWER_CONSTRAINT 0x1129
+#define HOSTCMD_CMD_SET_COUNTRY_CODE 0x1130
+#define HOSTCMD_CMD_SET_OPTIMIZATION_LEVEL 0x1133
+#define HOSTCMD_CMD_SET_WSC_IE 0x1136 /* per-vif */
+#define HOSTCMD_CMD_GET_RATETABLE 0x1137
+#define HOSTCMD_CMD_GET_SEQNO 0x1143
+#define HOSTCMD_CMD_DWDS_ENABLE 0x1144
+#define HOSTCMD_CMD_FW_FLUSH_TIMER 0x1148
+#define HOSTCMD_CMD_SET_CDD 0x1150
+#define HOSTCMD_CMD_SET_BFTYPE 0x1155
+#define HOSTCMD_CMD_CAU_REG_ACCESS 0x1157
+#define HOSTCMD_CMD_GET_TEMP 0x1159
+#define HOSTCMD_CMD_LED_CTRL 0x1169
+#define HOSTCMD_CMD_GET_FW_REGION_CODE 0x116A
+#define HOSTCMD_CMD_GET_DEVICE_PWR_TBL 0x116B
+#define HOSTCMD_CMD_SET_RATE_DROP 0x1172
+#define HOSTCMD_CMD_NEWDP_DMATHREAD_START 0x1189
+#define HOSTCMD_CMD_GET_FW_REGION_CODE_SC4 0x118A
+#define HOSTCMD_CMD_GET_DEVICE_PWR_TBL_SC4 0x118B
+#define HOSTCMD_CMD_QUIET_MODE 0x1201
+#define HOSTCMD_CMD_CORE_DUMP_DIAG_MODE 0x1202
 /* 0x1203 means a different command to each firmware: SLOT_TIME is only
  * sent to the 88W8997 and GET_FW_CORE_DUMP only to the 88W8964.
  */
-#define HOSTCMD_CMD_802_11_SLOT_TIME            0x1203
-#define HOSTCMD_CMD_GET_FW_CORE_DUMP            0x1203
-#define HOSTCMD_CMD_EDMAC_CTRL                  0x1204
-#define HOSTCMD_CMD_TXPWRLMT_CFG                0x1211
-#define HOSTCMD_CMD_MCAST_CTS                   0x4001
+#define HOSTCMD_CMD_802_11_SLOT_TIME 0x1203
+#define HOSTCMD_CMD_GET_FW_CORE_DUMP 0x1203
+#define HOSTCMD_CMD_EDMAC_CTRL 0x1204
+#define HOSTCMD_CMD_TXPWRLMT_CFG 0x1211
+#define HOSTCMD_CMD_MCAST_CTS 0x4001
 
 /* Define general result code for each command */
-#define HOSTCMD_RESULT_OK                       0x0000
+#define HOSTCMD_RESULT_OK 0x0000
 /* General error */
-#define HOSTCMD_RESULT_ERROR                    0x0001
+#define HOSTCMD_RESULT_ERROR 0x0001
 /* Command is not valid */
-#define HOSTCMD_RESULT_NOT_SUPPORT              0x0002
+#define HOSTCMD_RESULT_NOT_SUPPORT 0x0002
 /* Command is pending (will be processed) */
-#define HOSTCMD_RESULT_PENDING                  0x0003
+#define HOSTCMD_RESULT_PENDING 0x0003
 /* System is busy (command ignored) */
-#define HOSTCMD_RESULT_BUSY                     0x0004
+#define HOSTCMD_RESULT_BUSY 0x0004
 /* Data buffer is not big enough */
-#define HOSTCMD_RESULT_PARTIAL_DATA             0x0005
+#define HOSTCMD_RESULT_PARTIAL_DATA 0x0005
 
 /* Define channel related constants */
-#define FREQ_BAND_2DOT4GHZ                      0x1
-#define FREQ_BAND_4DOT9GHZ                      0x2
-#define FREQ_BAND_5GHZ                          0x4
-#define FREQ_BAND_5DOT2GHZ                      0x8
-#define CH_AUTO_WIDTH	                        0
-#define CH_10_MHZ_WIDTH                         0x1
-#define CH_20_MHZ_WIDTH                         0x2
-#define CH_40_MHZ_WIDTH                         0x4
-#define CH_80_MHZ_WIDTH                         0x5
-#define CH_160_MHZ_WIDTH                        0x6
-#define EXT_CH_ABOVE_CTRL_CH                    0x1
-#define EXT_CH_AUTO                             0x2
-#define EXT_CH_BELOW_CTRL_CH                    0x3
-#define NO_EXT_CHANNEL                          0x0
+#define FREQ_BAND_2DOT4GHZ 0x1
+#define FREQ_BAND_4DOT9GHZ 0x2
+#define FREQ_BAND_5GHZ 0x4
+#define FREQ_BAND_5DOT2GHZ 0x8
+#define CH_AUTO_WIDTH 0
+#define CH_10_MHZ_WIDTH 0x1
+#define CH_20_MHZ_WIDTH 0x2
+#define CH_40_MHZ_WIDTH 0x4
+#define CH_80_MHZ_WIDTH 0x5
+#define CH_160_MHZ_WIDTH 0x6
+#define EXT_CH_ABOVE_CTRL_CH 0x1
+#define EXT_CH_AUTO 0x2
+#define EXT_CH_BELOW_CTRL_CH 0x3
+#define NO_EXT_CHANNEL 0x0
 
-#define ACT_PRIMARY_CHAN_0                      0
-#define ACT_PRIMARY_CHAN_1                      1
-#define ACT_PRIMARY_CHAN_2                      2
-#define ACT_PRIMARY_CHAN_3                      3
-#define ACT_PRIMARY_CHAN_4                      4
-#define ACT_PRIMARY_CHAN_5                      5
-#define ACT_PRIMARY_CHAN_6                      6
-#define ACT_PRIMARY_CHAN_7                      7
+#define ACT_PRIMARY_CHAN_0 0
+#define ACT_PRIMARY_CHAN_1 1
+#define ACT_PRIMARY_CHAN_2 2
+#define ACT_PRIMARY_CHAN_3 3
+#define ACT_PRIMARY_CHAN_4 4
+#define ACT_PRIMARY_CHAN_5 5
+#define ACT_PRIMARY_CHAN_6 6
+#define ACT_PRIMARY_CHAN_7 7
 
 /* Define rate related constants */
-#define HOSTCMD_ACT_NOT_USE_FIXED_RATE          0x0002
+#define HOSTCMD_ACT_NOT_USE_FIXED_RATE 0x0002
 
 /* Define station related constants */
-#define HOSTCMD_ACT_STA_ACTION_ADD              0
-#define HOSTCMD_ACT_STA_ACTION_MODIFY           1
-#define HOSTCMD_ACT_STA_ACTION_REMOVE           2
+#define HOSTCMD_ACT_STA_ACTION_ADD 0
+#define HOSTCMD_ACT_STA_ACTION_MODIFY 1
+#define HOSTCMD_ACT_STA_ACTION_REMOVE 2
 
 /* Define key related constants */
-#define MAX_ENCR_KEY_LENGTH                     16
-#define MIC_KEY_LENGTH                          8
+#define MAX_ENCR_KEY_LENGTH 16
+#define MIC_KEY_LENGTH 8
 
-#define KEY_TYPE_ID_WEP                         0x00
-#define KEY_TYPE_ID_TKIP                        0x01
-#define KEY_TYPE_ID_AES	                        0x02
-#define KEY_TYPE_ID_CCMP_256                    0x04
-#define KEY_TYPE_ID_GCMP                        0x05
-#define KEY_TYPE_ID_GCMP_256                    0x06
+#define KEY_TYPE_ID_WEP 0x00
+#define KEY_TYPE_ID_TKIP 0x01
+#define KEY_TYPE_ID_AES 0x02
+#define KEY_TYPE_ID_CCMP_256 0x04
+#define KEY_TYPE_ID_GCMP 0x05
+#define KEY_TYPE_ID_GCMP_256 0x06
 
 /* Group key for RX only */
-#define ENCR_KEY_FLAG_RXGROUPKEY                0x00000002
-#define ENCR_KEY_FLAG_TXGROUPKEY                0x00000004
-#define ENCR_KEY_FLAG_PAIRWISE                  0x00000008
-#define ENCR_KEY_FLAG_TSC_VALID                 0x00000040
-#define ENCR_KEY_FLAG_WEP_TXKEY                 0x01000000
-#define ENCR_KEY_FLAG_MICKEY_VALID              0x02000000
+#define ENCR_KEY_FLAG_RXGROUPKEY 0x00000002
+#define ENCR_KEY_FLAG_TXGROUPKEY 0x00000004
+#define ENCR_KEY_FLAG_PAIRWISE 0x00000008
+#define ENCR_KEY_FLAG_TSC_VALID 0x00000040
+#define ENCR_KEY_FLAG_WEP_TXKEY 0x01000000
+#define ENCR_KEY_FLAG_MICKEY_VALID 0x02000000
 
 /* Define block ack related constants */
-#define BA_FLAG_IMMEDIATE_TYPE                  1
-#define BA_FLAG_DIRECTION_UP                    0
-#define BA_FLAG_DIRECTION_DOWN                  1
+#define BA_FLAG_IMMEDIATE_TYPE 1
+#define BA_FLAG_DIRECTION_UP 0
+#define BA_FLAG_DIRECTION_DOWN 1
 
 /* Define general purpose action */
-#define HOSTCMD_ACT_GEN_SET                     0x0001
-#define HOSTCMD_ACT_GEN_SET_LIST                0x0002
-#define HOSTCMD_ACT_GEN_GET_LIST                0x0003
+#define HOSTCMD_ACT_GEN_SET 0x0001
+#define HOSTCMD_ACT_GEN_SET_LIST 0x0002
+#define HOSTCMD_ACT_GEN_GET_LIST 0x0003
 
 /* Define TXPower control action*/
-#define HOSTCMD_ACT_GET_TARGET_TX_PWR           0x0000
-#define HOSTCMD_ACT_GET_MAX_TX_PWR              0x0001
-#define HOSTCMD_ACT_SET_TARGET_TX_PWR           0x0002
-#define HOSTCMD_ACT_SET_MAX_TX_PWR              0x0003
+#define HOSTCMD_ACT_GET_TARGET_TX_PWR 0x0000
+#define HOSTCMD_ACT_GET_MAX_TX_PWR 0x0001
+#define HOSTCMD_ACT_SET_TARGET_TX_PWR 0x0002
+#define HOSTCMD_ACT_SET_MAX_TX_PWR 0x0003
 
 /* Misc */
-#define WSC_IE_MAX_LENGTH                       251
-#define WSC_IE_SET_BEACON                       0
-#define WSC_IE_SET_PROBE_RESPONSE               1
+#define WSC_IE_MAX_LENGTH 251
+#define WSC_IE_SET_BEACON 0
+#define WSC_IE_SET_PROBE_RESPONSE 1
 
-#define HW_SET_PARMS_FEATURES_HOST_PROBE_RESP   0x00000020
+#define HW_SET_PARMS_FEATURES_HOST_PROBE_RESP 0x00000020
 
-#define EDMAC_2G_ENABLE_MASK                    BIT(0)
-#define EDMAC_5G_ENABLE_MASK                    BIT(1)
-#define EDMAC_2G_THRESHOLD_OFFSET_MASK          GENMASK(11, 4)
-#define EDMAC_5G_THRESHOLD_OFFSET_MASK          GENMASK(19, 12)
-#define EDMAC_QLOCK_BITMAP_MASK                 GENMASK(27, 20)
+#define EDMAC_2G_ENABLE_MASK BIT(0)
+#define EDMAC_5G_ENABLE_MASK BIT(1)
+#define EDMAC_2G_THRESHOLD_OFFSET_MASK GENMASK(11, 4)
+#define EDMAC_5G_THRESHOLD_OFFSET_MASK GENMASK(19, 12)
+#define EDMAC_QLOCK_BITMAP_MASK GENMASK(27, 20)
 
 enum {
 	WL_DISABLE = 0,
@@ -235,14 +235,14 @@ struct hostcmd_header {
 
 /* HOSTCMD_CMD_GET_HW_SPEC */
 struct hostcmd_get_hw_spec {
-	u8 version;                  /* version of the HW                    */
-	u8 host_if;                  /* host interface                       */
-	__le16 num_wcb;              /* Max. number of WCB FW can handle     */
-	__le16 num_mcast_addr;       /* MaxNbr of MC addresses FW can handle */
+	u8 version; /* version of the HW                    */
+	u8 host_if; /* host interface                       */
+	__le16 num_wcb; /* Max. number of WCB FW can handle     */
+	__le16 num_mcast_addr; /* MaxNbr of MC addresses FW can handle */
 	u8 permanent_addr[ETH_ALEN]; /* MAC address programmed in HW         */
 	__le16 region_code;
-	__le16 num_antenna;          /* Number of antenna used      */
-	__le32 fw_release_num;       /* 4 byte of FW release number */
+	__le16 num_antenna; /* Number of antenna used      */
+	__le32 fw_release_num; /* 4 byte of FW release number */
 	__le32 wcb_base0;
 	__le32 rxpd_wr_ptr;
 	__le32 rxpd_rd_ptr;
@@ -396,7 +396,7 @@ struct hostcmd_cmd_802_11_tx_power_kf2 {
 struct hostcmd_cmd_802_11_rf_antenna {
 	struct hostcmd_header cmd_hdr;
 	__le16 action;
-	__le16 antenna_mode;     /* Number of antennas or 0xffff(diversity) */
+	__le16 antenna_mode; /* Number of antennas or 0xffff(diversity) */
 } __packed;
 
 /* HOSTCMD_CMD_BROADCAST_SSID_ENABLE */
@@ -407,9 +407,9 @@ struct hostcmd_cmd_broadcast_ssid_enable {
 } __packed;
 
 /* HOSTCMD_CMD_SET_RF_CHANNEL */
-#define FREQ_BAND_MASK     GENMASK(5, 0)
-#define CHNL_WIDTH_MASK    GENMASK(10, 6)
-#define ACT_PRIMARY_MASK   GENMASK(13, 11)
+#define FREQ_BAND_MASK GENMASK(5, 0)
+#define CHNL_WIDTH_MASK GENMASK(10, 6)
+#define ACT_PRIMARY_MASK GENMASK(13, 11)
 
 struct hostcmd_cmd_set_rf_channel {
 	struct hostcmd_header cmd_hdr;
@@ -430,7 +430,7 @@ struct hostcmd_cmd_set_rf_channel_kf2 {
 struct hostcmd_cmd_set_aid {
 	struct hostcmd_header cmd_hdr;
 	__le16 aid;
-	u8 mac_addr[ETH_ALEN];       /* AP's Mac Address(BSSID) */
+	u8 mac_addr[ETH_ALEN]; /* AP's Mac Address(BSSID) */
 	__le32 gprotect;
 	u8 ap_rates[SYSADPT_MAX_DATA_RATES_G];
 } __packed;
@@ -444,7 +444,7 @@ struct hostcmd_cmd_set_infra_mode {
 struct hostcmd_cmd_802_11_rts_thsd {
 	struct hostcmd_header cmd_hdr;
 	__le16 action;
-	__le16	threshold;
+	__le16 threshold;
 } __packed;
 
 /* HOSTCMD_CMD_SET_EDCA_PARAMS */
@@ -452,17 +452,17 @@ struct hostcmd_cmd_set_edca_params {
 	struct hostcmd_header cmd_hdr;
 	/* 0 = get all, 0x1 =set CWMin/Max,  0x2 = set TXOP , 0x4 =set AIFSN */
 	__le16 action;
-	__le16 txop;                 /* in unit of 32 us */
-	__le32 cw_max;               /* 0~15 */
-	__le32 cw_min;               /* 0~15 */
+	__le16 txop; /* in unit of 32 us */
+	__le32 cw_max; /* 0~15 */
+	__le32 cw_min; /* 0~15 */
 	u8 aifsn;
-	u8 txq_num;                  /* Tx Queue number. */
+	u8 txq_num; /* Tx Queue number. */
 } __packed;
 
 /* HOSTCMD_CMD_802_11H_DETECT_RADAR */
-#define RADAR_TYPE_CODE_0    0
-#define RADAR_TYPE_CODE_53   53
-#define RADAR_TYPE_CODE_56   56
+#define RADAR_TYPE_CODE_0 0
+#define RADAR_TYPE_CODE_53 53
+#define RADAR_TYPE_CODE_56 56
 #define RADAR_TYPE_CODE_ETSI 151
 
 struct hostcmd_cmd_802_11h_detect_radar {
@@ -479,7 +479,7 @@ struct hostcmd_cmd_802_11h_detect_radar {
 /* HOSTCMD_CMD_SET_WMM_MODE */
 struct hostcmd_cmd_set_wmm_mode {
 	struct hostcmd_header cmd_hdr;
-	__le16 action;               /* 0->unset, 1->set */
+	__le16 action; /* 0->unset, 1->set */
 } __packed;
 
 /* HOSTCMD_CMD_HT_GUARD_INTERVAL */
@@ -490,7 +490,7 @@ struct hostcmd_cmd_ht_guard_interval {
 } __packed;
 
 /* HOSTCMD_CMD_SET_FIXED_RATE */
-struct fix_rate_flag {           /* lower rate after the retry count */
+struct fix_rate_flag { /* lower rate after the retry count */
 	/* 0: legacy, 1: HT */
 	__le32 fix_rate_type;
 	/* 0: retry count is not valid, 1: use retry count specified */
@@ -525,7 +525,7 @@ struct hostcmd_cmd_set_fixed_rate {
 /* HOSTCMD_CMD_SET_IES */
 struct hostcmd_cmd_set_ies {
 	struct hostcmd_header cmd_hdr;
-	__le16 action;               /* 0->unset, 1->set */
+	__le16 action; /* 0->unset, 1->set */
 	__le16 ie_list_len_ht;
 	__le16 ie_list_len_vht;
 	__le16 ie_list_len_proprietary;
@@ -556,25 +556,25 @@ struct hostcmd_cmd_set_mac_addr {
 } __packed;
 
 /* HOSTCMD_CMD_SET_RATE_ADAPT_MODE */
-#define RATE_ADAPT_MODE_INDOOR  0
+#define RATE_ADAPT_MODE_INDOOR 0
 #define RATE_ADAPT_MODE_OUTDOOR 1
 
 struct hostcmd_cmd_set_rate_adapt_mode {
 	struct hostcmd_header cmd_hdr;
 	__le16 action;
-	__le16 rate_adapt_mode;      /* 0:Indoor, 1:Outdoor */
+	__le16 rate_adapt_mode; /* 0:Indoor, 1:Outdoor */
 } __packed;
 
 /* HOSTCMD_CMD_GET_WATCHDOG_BITMAP */
 struct hostcmd_cmd_get_watchdog_bitmap {
 	struct hostcmd_header cmd_hdr;
-	u8 watchdog_bitmap;          /* for SW/BA */
+	u8 watchdog_bitmap; /* for SW/BA */
 } __packed;
 
 /* HOSTCMD_CMD_BSS_START */
 struct hostcmd_cmd_bss_start {
 	struct hostcmd_header cmd_hdr;
-	__le32 enable;                  /* FALSE: Disable or TRUE: Enable */
+	__le32 enable; /* FALSE: Disable or TRUE: Enable */
 	u8 amsdu;
 } __packed;
 
@@ -591,7 +591,7 @@ struct cf_params {
 struct ibss_params {
 	u8 elem_id;
 	u8 len;
-	__le16	atim_window;
+	__le16 atim_window;
 } __packed;
 
 union ss_params {
@@ -623,7 +623,7 @@ union phy_params {
 struct wpa_ie {
 	u8 elem_id;
 	u8 len;
-	u8 oui_type[4];              /* 00:50:f2:01 */
+	u8 oui_type[4]; /* 00:50:f2:01 */
 	u8 ver[2];
 	u8 grp_key_cipher[4];
 	u8 pws_key_cnt[2];
@@ -643,7 +643,7 @@ struct rsn48_ie {
 	u8 auth_key_list[4];
 	u8 rsn_cap[2];
 	u8 pmk_id_cnt[2];
-	u8 pmk_id_list[16];          /* Should modify to 16 * S */
+	u8 pmk_id_list[16]; /* Should modify to 16 * S */
 	u8 reserved[8];
 } __packed;
 
@@ -697,9 +697,9 @@ struct start_cmd {
 	struct rsn48_ie rsn48_ie;
 	struct wmm_param_elem wmm_param;
 	struct country country;
-	__le32 ap_rf_type;           /* 0->B, 1->G, 2->Mixed, 3->A, 4->11J */
+	__le32 ap_rf_type; /* 0->B, 1->G, 2->Mixed, 3->A, 4->11J */
 	u8 rsvd[3];
-	u8 bssid[ETH_ALEN];          /* only for 88W8997                   */
+	u8 bssid[ETH_ALEN]; /* only for 88W8997                   */
 } __packed;
 
 struct hostcmd_cmd_ap_beacon {
@@ -720,7 +720,7 @@ struct add_ht_info {
  * This matches mwl_rates_24[] index for index. 5 GHz has only the OFDM
  * rates, so its supp_rates bitmap has to be shifted past the CCK bits.
  */
-#define HOSTCMD_LEGACY_RATE_OFDM_SHIFT          5
+#define HOSTCMD_LEGACY_RATE_OFDM_SHIFT 5
 
 struct peer_info {
 	__le32 legacy_rate_bitmap;
@@ -730,7 +730,7 @@ struct peer_info {
 	u8 mac_ht_param_info;
 	u8 mrvl_sta;
 	struct add_ht_info add_ht_info;
-	__le32 tx_bf_capabilities;   /* EXBF_SUPPORT */
+	__le32 tx_bf_capabilities; /* EXBF_SUPPORT */
 	__le32 vht_max_rx_mcs;
 	__le32 vht_cap;
 	/* 0:20Mhz, 1:40Mhz, 2:80Mhz, 3:160 or 80+80Mhz */
@@ -767,7 +767,7 @@ struct peer_info_sc4 {
 	u8 mac_ht_param_info;
 	u8 mrvl_sta;
 	struct add_ht_info add_ht_info;
-	__le32 tx_bf_capabilities;   /* EXBF_SUPPORT */
+	__le32 tx_bf_capabilities; /* EXBF_SUPPORT */
 	__le32 vht_max_rx_mcs;
 	__le32 vht_cap;
 	/* 0:20Mhz, 1:40Mhz, 2:80Mhz, 3:160 or 80+80Mhz */
@@ -812,7 +812,7 @@ struct hostcmd_cmd_set_switch_channel {
 struct hostcmd_cmd_update_encryption {
 	struct hostcmd_header cmd_hdr;
 	/* Action type - see encr_action_type */
-	__le32 action_type;          /* encr_action_type */
+	__le32 action_type; /* encr_action_type */
 	/* size of the data buffer attached. */
 	__le32 data_length;
 	u8 mac_addr[ETH_ALEN];
@@ -838,8 +838,8 @@ struct tkip_type_key {
 	/* MIC keys */
 	u8 tkip_tx_mic_key[MIC_KEY_LENGTH];
 	u8 tkip_rx_mic_key[MIC_KEY_LENGTH];
-	struct encr_tkip_seqcnt	tkip_rsc;
-	struct encr_tkip_seqcnt	tkip_tsc;
+	struct encr_tkip_seqcnt tkip_rsc;
+	struct encr_tkip_seqcnt tkip_tsc;
 } __packed;
 
 struct aes_type_key {
@@ -848,9 +848,9 @@ struct aes_type_key {
 } __packed;
 
 union mwl_key_type {
-	struct wep_type_key  wep_key;
+	struct wep_type_key wep_key;
 	struct tkip_type_key tkip_key;
-	struct aes_type_key  aes_key;
+	struct aes_type_key aes_key;
 } __packed;
 
 struct key_param_set {
@@ -873,7 +873,7 @@ struct key_param_set {
 struct hostcmd_cmd_set_key {
 	struct hostcmd_header cmd_hdr;
 	/* Action type - see encr_action_type */
-	__le32 action_type;          /* encr_action_type */
+	__le32 action_type; /* encr_action_type */
 	/* size of the data buffer attached. */
 	__le32 data_length;
 	/* data buffer - maps to one KEY_PARAM_SET structure */
@@ -881,11 +881,11 @@ struct hostcmd_cmd_set_key {
 } __packed;
 
 /* HOSTCMD_CMD_BASTREAM */
-#define BA_TYPE_MASK           BIT(0)
-#define BA_DIRECTION_MASK      GENMASK(3, 1)
+#define BA_TYPE_MASK BIT(0)
+#define BA_DIRECTION_MASK GENMASK(3, 1)
 
-#define BA_TYPE_MASK_NDP       GENMASK(1, 0)
-#define BA_DIRECTION_MASK_NDP  GENMASK(4, 2)
+#define BA_TYPE_MASK_NDP GENMASK(1, 0)
+#define BA_DIRECTION_MASK_NDP GENMASK(4, 2)
 
 struct ba_context {
 	__le32 context;
@@ -917,7 +917,7 @@ struct create_ba_params {
 	 * future commands.
 	 */
 	struct ba_context fw_ba_context;
-	u8 reset_seq_no;             /** 0 or 1**/
+	u8 reset_seq_no; /** 0 or 1**/
 	__le16 current_seq;
 	__le32 vht_rx_factor;
 	/* This is for virtual station in Sta proxy mode for V6FW */
@@ -945,7 +945,7 @@ struct ba_stream_context {
 
 union ba_info {
 	/* information required to create BA Stream... */
-	struct create_ba_params	create_params;
+	struct create_ba_params create_params;
 	/* update starting/new sequence number etc. */
 	struct ba_update_seq_num updt_seq_num;
 	/* destroy an existing stream... */
@@ -989,7 +989,7 @@ struct domain_country_info {
 
 struct hostcmd_cmd_set_country_code {
 	struct hostcmd_header cmd_hdr;
-	__le32 action ; /* 0 -> unset, 1 ->set */
+	__le32 action; /* 0 -> unset, 1 ->set */
 	struct domain_country_info domain_info;
 } __packed;
 
@@ -1002,7 +1002,7 @@ struct hostcmd_cmd_set_optimization_level {
 /* HOSTCMD_CMD_SET_WSC_IE */
 struct hostcmd_cmd_set_wsc_ie {
 	struct hostcmd_header cmd_hdr;
-	__le16 ie_type;              /* 0 -- beacon. or 1 -- probe response. */
+	__le16 ie_type; /* 0 -- beacon. or 1 -- probe response. */
 	__le16 len;
 	u8 data[WSC_IE_MAX_LENGTH];
 } __packed;
@@ -1011,7 +1011,7 @@ struct hostcmd_cmd_set_wsc_ie {
 struct hostcmd_cmd_get_ratetable {
 	struct hostcmd_header cmd_hdr;
 	u8 addr[ETH_ALEN];
-	u8 type;                     /* 0: SU, 1: MU */
+	u8 type; /* 0: SU, 1: MU */
 	/* multiply 2 because 2 DWORD in rate info   */
 	__le32 sorted_rates_idx_map[2 * SYSADPT_MAX_RATE_ADAPT_RATES];
 } __packed;
@@ -1028,7 +1028,7 @@ struct hostcmd_cmd_get_seqno {
 /* HOSTCMD_CMD_DWDS_ENABLE */
 struct hostcmd_cmd_dwds_enable {
 	struct hostcmd_header cmd_hdr;
-	__le32 enable;               /* 0 -- Disable. or 1 -- Enable. */
+	__le32 enable; /* 0 -- Disable. or 1 -- Enable. */
 } __packed;
 
 /* HOSTCMD_CMD_FW_FLUSH_TIMER */
@@ -1061,9 +1061,9 @@ struct hostcmd_cmd_get_temp {
 /* HOSTCMD_CMD_LED_CTRL */
 struct hostcmd_cmd_led_ctrl {
 	struct hostcmd_header cmd_hdr;
-	__le16 action;     /* 0: GET, 1: SET (only SET is supported) */
-	u8 led_enable;     /* 0: Disable, 1: Enable                  */
-	u8 led_control;    /* 0: HW 1: SW (only SW is supported)     */
+	__le16 action; /* 0: GET, 1: SET (only SET is supported) */
+	u8 led_enable; /* 0: Disable, 1: Enable                  */
+	u8 led_control; /* 0: HW 1: SW (only SW is supported)     */
 	u8 led_blink_rate; /* 1: Slow, 2: Medium, 3: Fast blink      */
 	u8 reserved;
 } __packed;
@@ -1076,7 +1076,7 @@ struct hostcmd_cmd_get_fw_region_code {
 } __packed;
 
 /* HOSTCMD_CMD_GET_DEVICE_PWR_TBL */
-#define HAL_TRPC_ID_MAX    16
+#define HAL_TRPC_ID_MAX 16
 
 struct channel_power_tbl {
 	u8 channel;
@@ -1117,11 +1117,10 @@ struct hostcmd_cmd_get_fw_region_code_sc4 {
 } __packed;
 
 /* HOSTCMD_CMD_GET_DEVICE_PWR_TBL_SC4 */
-#define HAL_TRPC_ID_MAX_SC4        32
-#define MAX_GROUP_PER_CHANNEL_5G   39
-#define MAX_GROUP_PER_CHANNEL_2G   21
-#define MAX_GROUP_PER_CHANNEL_RATE \
-	MAX(MAX_GROUP_PER_CHANNEL_5G, MAX_GROUP_PER_CHANNEL_2G)
+#define HAL_TRPC_ID_MAX_SC4 32
+#define MAX_GROUP_PER_CHANNEL_5G 39
+#define MAX_GROUP_PER_CHANNEL_2G 21
+#define MAX_GROUP_PER_CHANNEL_RATE MAX(MAX_GROUP_PER_CHANNEL_5G, MAX_GROUP_PER_CHANNEL_2G)
 
 struct channel_power_tbl_sc4 {
 	u8 channel;
@@ -1160,11 +1159,11 @@ struct hostcmd_cmd_core_dump_diag_mode {
 } __packed;
 
 /* HOSTCMD_CMD_GET_FW_CORE_DUMP */
-#define MAX_CORE_REGIONS       20
-#define MAX_CORE_SYMBOLS       30
+#define MAX_CORE_REGIONS 20
+#define MAX_CORE_SYMBOLS 30
 #define MVL_COREDUMP_DIAG_MODE 0x00000001
-#define MVL_COREDUMP_INCL_EXT  0x00000002
-#define MAX_CORE_DUMP_BUFFER   2048
+#define MVL_COREDUMP_INCL_EXT 0x00000002
+#define MAX_CORE_DUMP_BUFFER 2048
 
 struct core_region {
 	__le32 address;
@@ -1265,7 +1264,7 @@ struct hostcmd_cmd_txpwrlmt_cfg {
 /* HOSTCMD_CMD_MCAST_CTS */
 struct hostcmd_cmd_mcast_cts {
 	struct hostcmd_header cmd_hdr;
-	u8 enable;            /* 1:enable, 0:disable */
+	u8 enable; /* 1:enable, 0:disable */
 } __packed;
 
 #endif /* _HOSTCMD_H_ */

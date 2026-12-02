@@ -28,87 +28,87 @@
 #include "hif/hostcmd.h"
 
 /* antenna control */
-#define ANTENNA_TX_4_AUTO             0
-#define ANTENNA_TX_1                  1
-#define ANTENNA_TX_2                  3
-#define ANTENNA_TX_3                  7
-#define ANTENNA_RX_4_AUTO             0
-#define ANTENNA_RX_1                  1
-#define ANTENNA_RX_2                  2
-#define ANTENNA_RX_3                  3
-#define ANTENNA_RX_MAX                4
+#define ANTENNA_TX_4_AUTO 0
+#define ANTENNA_TX_1 1
+#define ANTENNA_TX_2 3
+#define ANTENNA_TX_3 7
+#define ANTENNA_RX_4_AUTO 0
+#define ANTENNA_RX_1 1
+#define ANTENNA_RX_2 2
+#define ANTENNA_RX_3 3
+#define ANTENNA_RX_MAX 4
 
 /* band related constants */
-#define BAND_24_CHANNEL_NUM           14
-#define BAND_24_RATE_NUM              13
-#define BAND_50_CHANNEL_NUM           24
-#define BAND_50_RATE_NUM              8
+#define BAND_24_CHANNEL_NUM 14
+#define BAND_24_RATE_NUM 13
+#define BAND_50_CHANNEL_NUM 24
+#define BAND_50_RATE_NUM 8
 
-#define NUM_WEP_KEYS                  4
-#define MWL_MAX_TID                   8
-#define MWL_AMSDU_SIZE_4K             1
-#define MWL_AMSDU_SIZE_8K             2
-#define MWL_AMSDU_SIZE_11K            3
+#define NUM_WEP_KEYS 4
+#define MWL_MAX_TID 8
+#define MWL_AMSDU_SIZE_4K 1
+#define MWL_AMSDU_SIZE_8K 2
+#define MWL_AMSDU_SIZE_11K 3
 
 /* power init */
-#define MWL_POWER_INIT_1              1
-#define MWL_POWER_INIT_2              2
+#define MWL_POWER_INIT_1 1
+#define MWL_POWER_INIT_2 2
 
 /* tx rate information constants */
-#define TX_RATE_FORMAT_LEGACY         0
-#define TX_RATE_FORMAT_11N            1
-#define TX_RATE_FORMAT_11AC           2
+#define TX_RATE_FORMAT_LEGACY 0
+#define TX_RATE_FORMAT_11N 1
+#define TX_RATE_FORMAT_11AC 2
 
-#define TX_RATE_BANDWIDTH_20          0
-#define TX_RATE_BANDWIDTH_40          1
-#define TX_RATE_BANDWIDTH_80          2
-#define TX_RATE_BANDWIDTH_160         3
+#define TX_RATE_BANDWIDTH_20 0
+#define TX_RATE_BANDWIDTH_40 1
+#define TX_RATE_BANDWIDTH_80 2
+#define TX_RATE_BANDWIDTH_160 3
 
-#define TX_RATE_INFO_STD_GI           0
-#define TX_RATE_INFO_SHORT_GI         1
+#define TX_RATE_INFO_STD_GI 0
+#define TX_RATE_INFO_SHORT_GI 1
 
 /* tx rate information */
 /* 0: legacy format 1: 11n format 2: 11ac format */
-#define MWL_TX_RATE_FORMAT_MASK       GENMASK(1, 0)
-#define MWL_TX_RATE_STBC_MASK         BIT(2)
+#define MWL_TX_RATE_FORMAT_MASK GENMASK(1, 0)
+#define MWL_TX_RATE_STBC_MASK BIT(2)
 /* 0: 20 MHz 1: 40 MHz 2: 80 MHz 3: 160 MHz      */
-#define MWL_TX_RATE_BANDWIDTH_MASK    GENMASK(5, 4)
+#define MWL_TX_RATE_BANDWIDTH_MASK GENMASK(5, 4)
 /* 0: normal 1: short                            */
-#define MWL_TX_RATE_SHORTGI_MASK      BIT(6)
-#define MWL_TX_RATE_RATEIDMCS_MASK    GENMASK(14, 8)
+#define MWL_TX_RATE_SHORTGI_MASK BIT(6)
+#define MWL_TX_RATE_RATEIDMCS_MASK GENMASK(14, 8)
 /* 0: long   1: short                            */
-#define MWL_TX_RATE_PREAMBLE_MASK     BIT(15)
-#define MWL_TX_RATE_POWERID_MASK      GENMASK(21, 16)
-#define MWL_TX_RATE_ADVCODING_MASK    BIT(22)
+#define MWL_TX_RATE_PREAMBLE_MASK BIT(15)
+#define MWL_TX_RATE_POWERID_MASK GENMASK(21, 16)
+#define MWL_TX_RATE_ADVCODING_MASK BIT(22)
 /* 0: beam forming off 1: beam forming on        */
-#define MWL_TX_RATE_BF_MASK           BIT(23)
-#define MWL_TX_RATE_ANTSELECT_MASK    GENMASK(31, 24)
+#define MWL_TX_RATE_BF_MASK BIT(23)
+#define MWL_TX_RATE_ANTSELECT_MASK GENMASK(31, 24)
 
-#define ACNT_BA_SIZE                  1000
+#define ACNT_BA_SIZE 1000
 
 /* Q stats */
-#define QS_MAX_DATA_RATES_G           14
-#define QS_NUM_SUPPORTED_11N_BW       2
-#define QS_NUM_SUPPORTED_GI           2
-#define QS_NUM_SUPPORTED_MCS          24
-#define QS_NUM_SUPPORTED_11AC_NSS     3
-#define QS_NUM_SUPPORTED_11AC_BW      4
-#define QS_NUM_SUPPORTED_11AC_MCS     10
-#define TX_RATE_HISTO_CUSTOM_CNT      1
-#define TX_RATE_HISTO_PER_CNT         5
-#define MAX_DATA_RATES_G              14
-#define MAX_SUPPORTED_MCS             24
-#define MAX_SUPPORTED_11AC_RATES      20
+#define QS_MAX_DATA_RATES_G 14
+#define QS_NUM_SUPPORTED_11N_BW 2
+#define QS_NUM_SUPPORTED_GI 2
+#define QS_NUM_SUPPORTED_MCS 24
+#define QS_NUM_SUPPORTED_11AC_NSS 3
+#define QS_NUM_SUPPORTED_11AC_BW 4
+#define QS_NUM_SUPPORTED_11AC_MCS 10
+#define TX_RATE_HISTO_CUSTOM_CNT 1
+#define TX_RATE_HISTO_PER_CNT 5
+#define MAX_DATA_RATES_G 14
+#define MAX_SUPPORTED_MCS 24
+#define MAX_SUPPORTED_11AC_RATES 20
 /* MAX_DATA_RATES_G + MAX_SUPPORTED_MCS + MAX_SUPPORTED_11AC_RATES */
-#define MAX_SUPPORTED_RATES           58
-#define SU_MIMO                       0
-#define MU_MIMO                       1
-#define SU_MU_TYPE_CNT                2 /* traffic type, SU and MU */
+#define MAX_SUPPORTED_RATES 58
+#define SU_MIMO 0
+#define MU_MIMO 1
+#define SU_MU_TYPE_CNT 2 /* traffic type, SU and MU */
 
 /* BF operation mode */
-#define TXBF_MODE_OFF                 0x05
-#define TXBF_MODE_AUTO                0x06
-#define TXBF_MODE_BFMER_AUTO          0x07
+#define TXBF_MODE_OFF 0x05
+#define TXBF_MODE_AUTO 0x06
+#define TXBF_MODE_BFMER_AUTO 0x07
 
 extern const u8 TX_HISTO_PER_THRES[TX_RATE_HISTO_PER_CNT - 1];
 
@@ -126,7 +126,7 @@ enum mwl_bus {
 };
 
 enum {
-	AP_MODE_11AC = 0x10,         /* generic 11ac indication mode */
+	AP_MODE_11AC = 0x10, /* generic 11ac indication mode */
 	AP_MODE_2_4GHZ_11AC_MIXED = 0x17,
 };
 
@@ -167,8 +167,8 @@ struct mwl_tx_pwr_tbl {
 };
 
 struct mwl_hw_data {
-	u32 fw_release_num;          /* MajNbr:MinNbr:SubMin:PatchLevel */
-	u8 hw_version;               /* plain number indicating version */
+	u32 fw_release_num; /* MajNbr:MinNbr:SubMin:PatchLevel */
+	u8 hw_version; /* plain number indicating version */
 	unsigned char mac_addr[ETH_ALEN]; /* well known -> AA:BB:CC:DD:EE:FF */
 };
 
@@ -183,8 +183,8 @@ struct mwl_ampdu_stream {
 };
 
 struct mwl_stnid {
-	int macid;                  /* keep macid for related stnid */
-	u16 aid;                    /* keep aid for related stnid   */
+	int macid; /* keep macid for related stnid */
+	u16 aid; /* keep aid for related stnid   */
 };
 
 struct otp_data {
@@ -237,9 +237,9 @@ struct mwl_priv {
 	u16 max_tx_pow[SYSADPT_TX_GRP_PWR_LEVEL_TOTAL]; /* max tx power (dBm) */
 	u16 target_powers[SYSADPT_TX_GRP_PWR_LEVEL_TOTAL]; /* target powers   */
 
-	struct mutex fwcmd_mutex;	/* for firmware command         */
-	void *pcmd_buf;			/* pointer to CmdBuf (virtual)  */
-	dma_addr_t pphys_cmd_buf;	/* pointer to CmdBuf (physical) */
+	struct mutex fwcmd_mutex; /* for firmware command         */
+	void *pcmd_buf; /* pointer to CmdBuf (virtual)  */
+	dma_addr_t pphys_cmd_buf; /* pointer to CmdBuf (physical) */
 	bool in_send_cmd;
 	/* firmware commands in a row that got no response */
 	unsigned int cmd_timeouts;
@@ -251,8 +251,8 @@ struct mwl_priv {
 	struct work_struct heartbeat_handle;
 
 	int irq;
-	struct mwl_hw_data hw_data;  /* Adapter HW specific info     */
-	u8 of_mac_addr[ETH_ALEN];    /* From the device tree, if any  */
+	struct mwl_hw_data hw_data; /* Adapter HW specific info     */
+	u8 of_mac_addr[ETH_ALEN]; /* From the device tree, if any  */
 	/* GET_HW_SPEC result from probe. The 88W8964 firmware stops
 	 * beaconing if the command is sent again while it is running.
 	 */
@@ -266,7 +266,7 @@ struct mwl_priv {
 	struct mwl_survey_info survey_info[SYSADPT_MAX_NUM_CHANNELS];
 	struct mwl_survey_info cur_survey_info;
 
-	s8 noise;                    /* Most recently reported noise in dBm */
+	s8 noise; /* Most recently reported noise in dBm */
 
 	struct ieee80211_supported_band band_24;
 	struct ieee80211_channel channels_24[BAND_24_CHANNEL_NUM];
@@ -278,23 +278,23 @@ struct mwl_priv {
 	u32 ap_macids_supported;
 	u32 sta_macids_supported;
 	u32 macids_used;
-	u32 running_bsses;           /* bitmap of running BSSes             */
+	u32 running_bsses; /* bitmap of running BSSes             */
 
 	struct {
-		spinlock_t vif_lock;         /* for private interface info  */
-		struct list_head vif_list;   /* List of interfaces.         */
+		spinlock_t vif_lock; /* for private interface info  */
+		struct list_head vif_list; /* List of interfaces.         */
 	} ____cacheline_aligned_in_smp;
 
 	struct {
-		spinlock_t sta_lock;         /* for private sta info        */
-		struct list_head sta_list;   /* List of stations            */
+		spinlock_t sta_lock; /* for private sta info        */
+		struct list_head sta_list; /* List of stations            */
 	} ____cacheline_aligned_in_smp;
 
 	/* ampdu stream information */
 	/* for ampdu stream */
 	int ampdu_num;
 	struct {
-		spinlock_t stream_lock;      /* for BA stream               */
+		spinlock_t stream_lock; /* for BA stream               */
 		struct mwl_ampdu_stream *ampdu;
 	} ____cacheline_aligned_in_smp;
 	struct work_struct watchdog_ba_handle;
@@ -302,7 +302,7 @@ struct mwl_priv {
 	/* station id */
 	int stnid_num;
 	struct {
-		spinlock_t stnid_lock;      /* for station id              */
+		spinlock_t stnid_lock; /* for station id              */
 		struct mwl_stnid *stnid;
 		u16 available_stnid;
 	} ____cacheline_aligned_in_smp;
@@ -398,19 +398,19 @@ struct beacon_info {
 struct mwl_vif {
 	struct list_head list;
 	enum nl80211_iftype type;
-	int macid;       /* Firmware macid for this vif.  */
-	u16 seqno;       /* Non AMPDU sequence number assigned by driver.  */
-	struct {         /* Saved WEP keys */
+	int macid; /* Firmware macid for this vif.  */
+	u16 seqno; /* Non AMPDU sequence number assigned by driver.  */
+	struct { /* Saved WEP keys */
 		u8 enabled;
 		u8 key[sizeof(struct ieee80211_key_conf) + WLAN_KEY_LEN_WEP104];
 	} wep_key_conf[NUM_WEP_KEYS];
-	u8 bssid[ETH_ALEN];          /* BSSID */
-	u8 sta_mac[ETH_ALEN];        /* Station mac address */
+	u8 bssid[ETH_ALEN]; /* BSSID */
+	u8 sta_mac[ETH_ALEN]; /* Station mac address */
 	/* A flag to indicate is HW crypto is enabled for this bssid */
 	bool is_hw_crypto_enabled;
 	/* Indicate if this is station mode */
 	struct beacon_info beacon_info;
-	u8 *beacon_data;             /* copy of the template beacon_info points into */
+	u8 *beacon_data; /* copy of the template beacon_info points into */
 	bool set_beacon;
 	/* WSC element last given to the firmware, see
 	 * mwl_mac80211_update_wsc_ie()
@@ -439,15 +439,15 @@ struct mwl_amsdu_ctrl {
 };
 
 struct mwl_tx_ba_stats {
-	u8 ba_hole;     /* Total pkt not acked in a BA bitmap */
+	u8 ba_hole; /* Total pkt not acked in a BA bitmap */
 	u8 ba_expected; /* Total Tx pkt expected to be acked  */
-	u8 no_ba;       /* No BA is received                  */
-	u8 pad;         /* Unused                             */
+	u8 no_ba; /* No BA is received                  */
+	u8 pad; /* Unused                             */
 };
 
 struct mwl_tx_ba_hist {
-	u16 index;      /* Current buffer index               */
-	u8 type;        /* 0:SU, 1: MU                        */
+	u16 index; /* Current buffer index               */
+	u8 type; /* 0:SU, 1: MU                        */
 	bool enable;
 	struct mwl_tx_ba_stats *ba_stats;
 };
@@ -461,9 +461,8 @@ struct mwl_tx_hist_data {
 
 struct mwl_tx_hist {
 	struct mwl_tx_hist_data su_rate[MAX_SUPPORTED_RATES];
-	struct mwl_tx_hist_data mu_rate
-		[QS_NUM_SUPPORTED_11AC_NSS - 1][QS_NUM_SUPPORTED_11AC_BW]
-		[QS_NUM_SUPPORTED_GI][QS_NUM_SUPPORTED_11AC_MCS];
+	struct mwl_tx_hist_data mu_rate[QS_NUM_SUPPORTED_11AC_NSS - 1][QS_NUM_SUPPORTED_11AC_BW]
+				       [QS_NUM_SUPPORTED_GI][QS_NUM_SUPPORTED_11AC_MCS];
 	struct mwl_tx_hist_data custom_rate[TX_RATE_HISTO_CUSTOM_CNT];
 	/* Current rate for 0:SU, 1:MU         */
 	u32 cur_rate_info[SU_MU_TYPE_CNT];
@@ -499,7 +498,7 @@ struct mwl_sta {
 	bool is_key_set;
 	/* for amsdu aggregation */
 	struct {
-		spinlock_t amsdu_lock;   /* for amsdu */
+		spinlock_t amsdu_lock; /* for amsdu */
 		struct mwl_amsdu_ctrl amsdu_ctrl;
 	} ____cacheline_aligned_in_smp;
 	struct mwl_tx_hist tx_hist;
@@ -535,11 +534,8 @@ static inline struct ieee80211_sta *mwl_sta_to_ieee80211(struct mwl_sta *sta_inf
 	return container_of((void *)sta_info, struct ieee80211_sta, drv_priv);
 }
 
-struct ieee80211_hw *mwl_alloc_hw(int bus_type,
-				  int chip_type,
-				  struct device *dev,
-				  const struct mwl_hif_ops *ops,
-				  size_t hif_data_len);
+struct ieee80211_hw *mwl_alloc_hw(int bus_type, int chip_type, struct device *dev,
+				  const struct mwl_hif_ops *ops, size_t hif_data_len);
 
 void mwl_free_hw(struct mwl_priv *priv);
 

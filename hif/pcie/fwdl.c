@@ -28,30 +28,28 @@
 #include "hif/pcie/sc4_ddr.h"
 #include "hif/pcie/fwdl.h"
 
-#define FW_DOWNLOAD_BLOCK_SIZE          256
-#define FW_CHECK_MSECS                  3
+#define FW_DOWNLOAD_BLOCK_SIZE 256
+#define FW_CHECK_MSECS 3
 
 /* The bootrom acknowledges a block within microseconds; these are only
  * there so that a dead device can't hang the host.
  */
-#define FW_BOOTROM_READY_TIMEOUT_US     (5 * USEC_PER_SEC)
-#define FW_BLOCK_ACK_TIMEOUT_US         USEC_PER_SEC
-#define FW_BLOCK_ACK_POLL_US            2
-#define FW_BLOCK_START_TIMEOUT_US       100
-#define FW_READY_TIMEOUT_MS             (30 * MSEC_PER_SEC)
+#define FW_BOOTROM_READY_TIMEOUT_US (5 * USEC_PER_SEC)
+#define FW_BLOCK_ACK_TIMEOUT_US USEC_PER_SEC
+#define FW_BLOCK_ACK_POLL_US 2
+#define FW_BLOCK_START_TIMEOUT_US 100
+#define FW_READY_TIMEOUT_MS (30 * MSEC_PER_SEC)
 
 /* Copy the block the bootrom asked for into the command buffer. The size
  * comes from the device, so bound it by the buffer and zero-pad the last
  * block rather than reading past the end of the image.
  */
-static int pcie_fill_block(struct mwl_priv *priv, const u8 *data,
-			   size_t remaining, u32 len)
+static int pcie_fill_block(struct mwl_priv *priv, const u8 *data, size_t remaining, u32 len)
 {
 	u8 *buf = priv->pcmd_buf;
 
 	if (len > MWL_CMD_BUF_SIZE) {
-		wiphy_err(priv->hw->wiphy,
-			  "bootrom requested %u byte block\n", len);
+		wiphy_err(priv->hw->wiphy, "bootrom requested %u byte block\n", len);
 		return -EIO;
 	}
 
@@ -73,21 +71,17 @@ static int pcie_wait_block_ack(struct pcie_priv *pcie_priv)
 	void __iomem *reg = pcie_priv->iobase1 + 0xc1c;
 	u32 int_code;
 
-	readl_poll_timeout_atomic(reg, int_code, int_code != 0,
-				  0, FW_BLOCK_START_TIMEOUT_US);
+	readl_poll_timeout_atomic(reg, int_code, int_code != 0, 0, FW_BLOCK_START_TIMEOUT_US);
 
-	return readl_poll_timeout(reg, int_code,
-				  !(int_code & MACREG_H2ARIC_BIT_DOOR_BELL),
+	return readl_poll_timeout(reg, int_code, !(int_code & MACREG_H2ARIC_BIT_DOOR_BELL),
 				  FW_BLOCK_ACK_POLL_US, FW_BLOCK_ACK_TIMEOUT_US);
 }
 
 static void pcie_trigger_pcicmd_bootcode(struct pcie_priv *pcie_priv)
 {
-	writel(pcie_mwl_priv(pcie_priv)->pphys_cmd_buf,
-	       pcie_priv->iobase1 + MACREG_REG_GEN_PTR);
+	writel(pcie_mwl_priv(pcie_priv)->pphys_cmd_buf, pcie_priv->iobase1 + MACREG_REG_GEN_PTR);
 	writel(0x00, pcie_priv->iobase1 + MACREG_REG_INT_CODE);
-	writel(MACREG_H2ARIC_BIT_DOOR_BELL,
-	       pcie_priv->iobase1 + MACREG_REG_H2A_INTERRUPT_EVENTS);
+	writel(MACREG_H2ARIC_BIT_DOOR_BELL, pcie_priv->iobase1 + MACREG_REG_H2A_INTERRUPT_EVENTS);
 }
 
 static bool pcie_download_ddr_init(struct mwl_priv *priv)
@@ -108,16 +102,13 @@ static bool pcie_download_ddr_init(struct mwl_priv *priv)
 			break;
 
 		/* this copies the next chunk of fw binary to be delivered */
-		if (pcie_fill_block(priv, p,
-				    size_ddr_init - size_ddr_init_downloaded,
-				    len))
+		if (pcie_fill_block(priv, p, size_ddr_init - size_ddr_init_downloaded, len))
 			return false;
 		/* this function writes pdata to c10, then write 2 to c18 */
 		pcie_trigger_pcicmd_bootcode(pcie_priv);
 
 		if (pcie_wait_block_ack(pcie_priv)) {
-			wiphy_err(priv->hw->wiphy,
-				  "timeout waiting for ddr init block ack\n");
+			wiphy_err(priv->hw->wiphy, "timeout waiting for ddr init block ack\n");
 			return false;
 		}
 
@@ -175,12 +166,10 @@ int pcie_download_firmware(struct ieee80211_hw *hw)
 	writel(0x00, pcie_priv->iobase1 + MACREG_REG_A2H_INTERRUPT_MASK);
 	if (priv->chip_type == MWL8964) {
 		writel(MACREG_A2HRIC_BIT_MASK_NDP,
-		       pcie_priv->iobase1 +
-		       MACREG_REG_A2H_INTERRUPT_STATUS_MASK);
+		       pcie_priv->iobase1 + MACREG_REG_A2H_INTERRUPT_STATUS_MASK);
 	} else {
 		writel(MACREG_A2HRIC_BIT_MASK,
-		       pcie_priv->iobase1 +
-		       MACREG_REG_A2H_INTERRUPT_STATUS_MASK);
+		       pcie_priv->iobase1 + MACREG_REG_A2H_INTERRUPT_STATUS_MASK);
 	}
 
 	/* this routine interacts with SC2 bootrom to download firmware binary
@@ -195,16 +184,15 @@ int pcie_download_firmware(struct ieee80211_hw *hw)
 		writel(0x100, pcie_priv->iobase1 + 0xE0E4);
 
 	/* make sure SCRATCH2 C40 is clear, in case we are too quick */
-	if (readl_poll_timeout(pcie_priv->iobase1 + 0xc40, len, len != 0,
-			       10, FW_BOOTROM_READY_TIMEOUT_US)) {
+	if (readl_poll_timeout(pcie_priv->iobase1 + 0xc40, len, len != 0, 10,
+			       FW_BOOTROM_READY_TIMEOUT_US)) {
 		wiphy_err(hw->wiphy, "timeout waiting for bootrom\n");
 		goto err_download;
 	}
 
 	if (priv->chip_type == MWL8964) {
 		if (!pcie_download_ddr_init(priv)) {
-			wiphy_err(hw->wiphy,
-				  "ddr init: code download failed\n");
+			wiphy_err(hw->wiphy, "ddr init: code download failed\n");
 			goto err_download;
 		}
 	}
@@ -224,16 +212,14 @@ int pcie_download_firmware(struct ieee80211_hw *hw)
 		pcie_trigger_pcicmd_bootcode(pcie_priv);
 
 		if (pcie_wait_block_ack(pcie_priv)) {
-			wiphy_err(hw->wiphy,
-				  "timeout waiting for fw block ack\n");
+			wiphy_err(hw->wiphy, "timeout waiting for fw block ack\n");
 			goto err_download;
 		}
 
 		size_fw_downloaded += len;
 	}
 
-	wiphy_debug(hw->wiphy, "FwSize = %zu downloaded Size = %u\n",
-		    fw->size, size_fw_downloaded);
+	wiphy_debug(hw->wiphy, "FwSize = %zu downloaded Size = %u\n", fw->size, size_fw_downloaded);
 
 	/* Now firmware is downloaded successfully, so this part is to check
 	 * whether fw can properly execute to an extent that write back
@@ -246,17 +232,13 @@ int pcie_download_firmware(struct ieee80211_hw *hw)
 	pcie_trigger_pcicmd_bootcode(pcie_priv);
 	timeout = jiffies + msecs_to_jiffies(FW_READY_TIMEOUT_MS);
 	do {
-		writel(HOSTCMD_SOFTAP_MODE,
-		       pcie_priv->iobase1 + MACREG_REG_GEN_PTR);
+		writel(HOSTCMD_SOFTAP_MODE, pcie_priv->iobase1 + MACREG_REG_GEN_PTR);
 		usleep_range(FW_CHECK_MSECS * 1000, FW_CHECK_MSECS * 2000);
 		int_code = readl(pcie_priv->iobase1 + MACREG_REG_INT_CODE);
-	} while (int_code != fwreadysignature &&
-		 time_before(jiffies, timeout));
+	} while (int_code != fwreadysignature && time_before(jiffies, timeout));
 
 	if (int_code != fwreadysignature) {
-		wiphy_err(hw->wiphy,
-			  "timeout waiting for fw ready signature (0x%08x)\n",
-			  int_code);
+		wiphy_err(hw->wiphy, "timeout waiting for fw ready signature (0x%08x)\n", int_code);
 		goto err_download;
 	}
 

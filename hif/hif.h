@@ -19,13 +19,13 @@
 #define _HIF_H_
 
 /* memory/register access */
-#define MWL_ACCESS_MAC        1
-#define MWL_ACCESS_RF         2
-#define MWL_ACCESS_BBP        3
-#define MWL_ACCESS_CAU        4
-#define MWL_ACCESS_ADDR0      5
-#define MWL_ACCESS_ADDR1      6
-#define MWL_ACCESS_ADDR       7
+#define MWL_ACCESS_MAC 1
+#define MWL_ACCESS_RF 2
+#define MWL_ACCESS_BBP 3
+#define MWL_ACCESS_CAU 4
+#define MWL_ACCESS_ADDR0 5
+#define MWL_ACCESS_ADDR1 6
+#define MWL_ACCESS_ADDR 7
 
 struct mwl_survey_info {
 	struct ieee80211_channel channel;
@@ -58,25 +58,17 @@ struct mwl_hif_ops {
 	void (*irq_disable)(struct ieee80211_hw *hw);
 	int (*download_firmware)(struct ieee80211_hw *hw);
 	void (*timer_routine)(struct ieee80211_hw *hw);
-	void (*tx_xmit)(struct ieee80211_hw *hw,
-			struct ieee80211_tx_control *control,
+	void (*tx_xmit)(struct ieee80211_hw *hw, struct ieee80211_tx_control *control,
 			struct sk_buff *skb);
-	void (*tx_del_pkts_via_vif)(struct ieee80211_hw *hw,
-				    struct ieee80211_vif *vif);
-	void (*tx_del_pkts_via_sta)(struct ieee80211_hw *hw,
-				    struct ieee80211_sta *sta);
-	void (*tx_del_ampdu_pkts)(struct ieee80211_hw *hw,
-				  struct ieee80211_sta *sta, u8 desc_num);
-	void (*tx_del_sta_amsdu_pkts)(struct ieee80211_hw *hw,
-				      struct ieee80211_sta *sta);
+	void (*tx_del_pkts_via_vif)(struct ieee80211_hw *hw, struct ieee80211_vif *vif);
+	void (*tx_del_pkts_via_sta)(struct ieee80211_hw *hw, struct ieee80211_sta *sta);
+	void (*tx_del_ampdu_pkts)(struct ieee80211_hw *hw, struct ieee80211_sta *sta, u8 desc_num);
+	void (*tx_del_sta_amsdu_pkts)(struct ieee80211_hw *hw, struct ieee80211_sta *sta);
 	void (*tx_return_pkts)(struct ieee80211_hw *hw);
-	void (*wake_tx_queue)(struct ieee80211_hw *hw,
-			      struct ieee80211_txq *txq);
-	void (*get_survey)(struct ieee80211_hw *hw,
-			   struct mwl_survey_info *survey_info);
-	void (*set_sta_id)(struct ieee80211_hw *hw,
-			   struct ieee80211_sta *sta,
-			   bool sta_mode, bool set);
+	void (*wake_tx_queue)(struct ieee80211_hw *hw, struct ieee80211_txq *txq);
+	void (*get_survey)(struct ieee80211_hw *hw, struct mwl_survey_info *survey_info);
+	void (*set_sta_id)(struct ieee80211_hw *hw, struct ieee80211_sta *sta, bool sta_mode,
+			   bool set);
 	void (*process_account)(struct ieee80211_hw *hw);
 	int (*mcast_cts)(struct ieee80211_hw *hw, bool enable);
 };

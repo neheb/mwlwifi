@@ -64,8 +64,7 @@ static inline void mwl_hif_deinit(struct ieee80211_hw *hw)
 		priv->hif.ops->deinit(hw);
 }
 
-static inline void mwl_hif_get_info(struct ieee80211_hw *hw,
-				    struct seq_file *s)
+static inline void mwl_hif_get_info(struct ieee80211_hw *hw, struct seq_file *s)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -73,8 +72,7 @@ static inline void mwl_hif_get_info(struct ieee80211_hw *hw,
 		priv->hif.ops->get_info(hw, s);
 }
 
-static inline void mwl_hif_get_tx_status(struct ieee80211_hw *hw,
-					 struct seq_file *s)
+static inline void mwl_hif_get_tx_status(struct ieee80211_hw *hw, struct seq_file *s)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -82,8 +80,7 @@ static inline void mwl_hif_get_tx_status(struct ieee80211_hw *hw,
 		priv->hif.ops->get_tx_status(hw, s);
 }
 
-static inline void mwl_hif_get_rx_status(struct ieee80211_hw *hw,
-					 struct seq_file *s)
+static inline void mwl_hif_get_rx_status(struct ieee80211_hw *hw, struct seq_file *s)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -171,8 +168,7 @@ static inline void mwl_hif_timer_routine(struct ieee80211_hw *hw)
 		priv->hif.ops->timer_routine(hw);
 }
 
-static inline void mwl_hif_tx_xmit(struct ieee80211_hw *hw,
-				   struct ieee80211_tx_control *control,
+static inline void mwl_hif_tx_xmit(struct ieee80211_hw *hw, struct ieee80211_tx_control *control,
 				   struct sk_buff *skb)
 {
 	struct mwl_priv *priv = hw->priv;
@@ -181,8 +177,7 @@ static inline void mwl_hif_tx_xmit(struct ieee80211_hw *hw,
 		priv->hif.ops->tx_xmit(hw, control, skb);
 }
 
-static inline void mwl_hif_tx_del_pkts_via_vif(struct ieee80211_hw *hw,
-					       struct ieee80211_vif *vif)
+static inline void mwl_hif_tx_del_pkts_via_vif(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -190,8 +185,7 @@ static inline void mwl_hif_tx_del_pkts_via_vif(struct ieee80211_hw *hw,
 		priv->hif.ops->tx_del_pkts_via_vif(hw, vif);
 }
 
-static inline void mwl_hif_tx_del_pkts_via_sta(struct ieee80211_hw *hw,
-					       struct ieee80211_sta *sta)
+static inline void mwl_hif_tx_del_pkts_via_sta(struct ieee80211_hw *hw, struct ieee80211_sta *sta)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -199,8 +193,8 @@ static inline void mwl_hif_tx_del_pkts_via_sta(struct ieee80211_hw *hw,
 		priv->hif.ops->tx_del_pkts_via_sta(hw, sta);
 }
 
-static inline void mwl_hif_tx_del_ampdu_pkts(struct ieee80211_hw *hw,
-					     struct ieee80211_sta *sta, u8 desc_num)
+static inline void mwl_hif_tx_del_ampdu_pkts(struct ieee80211_hw *hw, struct ieee80211_sta *sta,
+					     u8 desc_num)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -208,8 +202,7 @@ static inline void mwl_hif_tx_del_ampdu_pkts(struct ieee80211_hw *hw,
 		priv->hif.ops->tx_del_ampdu_pkts(hw, sta, desc_num);
 }
 
-static inline void mwl_hif_tx_del_sta_amsdu_pkts(struct ieee80211_hw *hw,
-						 struct ieee80211_sta *sta)
+static inline void mwl_hif_tx_del_sta_amsdu_pkts(struct ieee80211_hw *hw, struct ieee80211_sta *sta)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -220,8 +213,7 @@ static inline void mwl_hif_tx_del_sta_amsdu_pkts(struct ieee80211_hw *hw,
 /* Without its own wake_tx_queue, a chip gets its frames through the .tx
  * op, from mac80211's TXQs.
  */
-static inline void mwl_hif_wake_tx_queue(struct ieee80211_hw *hw,
-					 struct ieee80211_txq *txq)
+static inline void mwl_hif_wake_tx_queue(struct ieee80211_hw *hw, struct ieee80211_txq *txq)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -239,8 +231,7 @@ static inline void mwl_hif_tx_return_pkts(struct ieee80211_hw *hw)
 		priv->hif.ops->tx_return_pkts(hw);
 }
 
-static inline void mwl_hif_get_survey(struct ieee80211_hw *hw,
-				      struct mwl_survey_info *survey_info)
+static inline void mwl_hif_get_survey(struct ieee80211_hw *hw, struct mwl_survey_info *survey_info)
 {
 	struct mwl_priv *priv = hw->priv;
 
@@ -248,8 +239,7 @@ static inline void mwl_hif_get_survey(struct ieee80211_hw *hw,
 		priv->hif.ops->get_survey(hw, survey_info);
 }
 
-static inline void mwl_hif_set_sta_id(struct ieee80211_hw *hw,
-				      struct ieee80211_sta *sta,
+static inline void mwl_hif_set_sta_id(struct ieee80211_hw *hw, struct ieee80211_sta *sta,
 				      bool sta_mode, bool set)
 {
 	struct mwl_priv *priv = hw->priv;
