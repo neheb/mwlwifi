@@ -372,7 +372,7 @@ struct beacon_info {
 	u8 *ie_rsnx_ptr;
 	u8 *ie_ht_ptr;
 	u8 *ie_vht_ptr;
-	u8 *ie_country_ptr;
+	void *ie_country_ptr;
 	u8 *ie_meshid_ptr;
 	u8 *ie_meshcfg_ptr;
 	u8 *ie_meshchsw_ptr;
@@ -385,7 +385,6 @@ struct beacon_info {
 	u16 ie_rsnx_len;
 	u16 ie_ht_len;
 	u16 ie_vht_len;
-	u16 ie_country_len;
 	u16 ie_meshid_len;
 	u16 ie_meshcfg_len;
 	u16 ie_meshchsw_len;
