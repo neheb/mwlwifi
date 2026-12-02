@@ -741,10 +741,14 @@ static int pcie_tx_prepare_ndp(struct ieee80211_hw *hw,
 		}
 
 		/* The firmware reports no ACK status, and can hold on to
-		 * probe responses for minutes, so report the status of a
-		 * copy right away.
+		 * probe responses for minutes and deauth/disassoc frames for
+		 * seconds, so report the status of a copy right away. A late
+		 * deauth status made hostapd remove a client that had
+		 * reconnected in the meantime.
 		 */
-		if (ieee80211_is_assoc_resp(wh->frame_control) ||
+		if (ieee80211_is_deauth(wh->frame_control) ||
+		    ieee80211_is_disassoc(wh->frame_control) ||
+		    ieee80211_is_assoc_resp(wh->frame_control) ||
 		    ieee80211_is_reassoc_resp(wh->frame_control) ||
 		    (ieee80211_is_probe_resp(wh->frame_control) &&
 		     (tx_info->flags & IEEE80211_TX_CTL_REQ_TX_STATUS))) {
