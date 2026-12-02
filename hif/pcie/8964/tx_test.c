@@ -5,11 +5,16 @@
 
 #define FAKE_BODY   40
 
-/* A management frame is sent with a DMA header, and with room for the MIC
- * when it is protected.  It comes back as mac80211 gave it.
+/* A management frame is sent with a DMA header, whose length includes the MIC
+ * when the frame is protected.  It comes back as mac80211 gave it.
  */
-static void expect_frame_back(struct kunit *test, __le16 fc, u8 mic_room)
+static void expect_frame_back(struct kunit *test, __le16 fc, u32 cipher,
+			      int mic_len)
 {
+	struct ieee80211_key_conf key = {
+		.cipher = cipher,
+		.flags = IEEE80211_KEY_FLAG_GENERATE_IV_MGMT,
+	};
 	struct mwl_priv *priv = kunit_kzalloc(test, sizeof(*priv), GFP_KERNEL);
 	struct sk_buff *skb = dev_alloc_skb(256);
 	u8 before[sizeof(struct ieee80211_hdr) + FAKE_BODY];
@@ -30,11 +35,13 @@ static void expect_frame_back(struct kunit *test, __le16 fc, u8 mic_room)
 	tx_ctrl = (void *)IEEE80211_SKB_CB(skb)->driver_data;
 	tx_ctrl->flags = 0;
 	tx_ctrl->hdrlen = hdrlen;
-	tx_ctrl->mic_room = mic_room;
 
-	KUNIT_ASSERT_EQ(test, pcie_tx_encapsulate_frame(priv, skb, NULL), 0);
-	KUNIT_EXPECT_EQ(test, get_unaligned_le16(skb->data), FAKE_BODY);
-	skb_put_zero(skb, mic_room);
+	KUNIT_ASSERT_EQ(test, pcie_tx_encapsulate_frame(priv, skb,
+							cipher ? &key : NULL), 0);
+	KUNIT_EXPECT_EQ(test, get_unaligned_le16(skb->data),
+			FAKE_BODY + mic_len);
+	KUNIT_EXPECT_EQ(test, skb->len,
+			sizeof(struct pcie_dma_data) + FAKE_BODY);
 	pcie_tx_restore_hdr_ndp(skb);
 
 	KUNIT_EXPECT_EQ(test, (int)skb->len, len);
@@ -47,9 +54,11 @@ static void returned_frame_is_unchanged(struct kunit *test)
 	__le16 action = cpu_to_le16(IEEE80211_FTYPE_MGMT |
 				    IEEE80211_STYPE_ACTION);
 
-	expect_frame_back(test, action, 0);
-	expect_frame_back(test, action, IEEE80211_CCMP_MIC_LEN);
-	expect_frame_back(test, action, IEEE80211_GCMP_MIC_LEN);
+	expect_frame_back(test, action, 0, 0);
+	expect_frame_back(test, action, WLAN_CIPHER_SUITE_CCMP,
+			  IEEE80211_CCMP_MIC_LEN);
+	expect_frame_back(test, action, WLAN_CIPHER_SUITE_GCMP,
+			  IEEE80211_GCMP_MIC_LEN);
 }
 
 static struct kunit_case tx_ndp_cases[] = {
