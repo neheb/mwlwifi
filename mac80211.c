@@ -1025,14 +1025,13 @@ static int mwl_mac80211_get_survey(struct ieee80211_hw *hw,
 	struct mwl_priv *priv = hw->priv;
 	struct mwl_survey_info *survey_info;
 
-	if (priv->survey_info_idx) {
-		if (idx >= priv->survey_info_idx) {
-			priv->survey_info_idx = 0;
-			return -ENOENT;
-		}
+	/* The last scan's results stay until the next scan starts, so
+	 * every dump sees them, followed by the operating channel.
+	 */
+	if (idx < priv->survey_info_idx) {
 		survey_info = &priv->survey_info[idx];
 	} else {
-		if (idx != 0)
+		if (idx != priv->survey_info_idx)
 			return -ENOENT;
 		mwl_fwcmd_get_survey(hw, 0);
 		survey_info = &priv->cur_survey_info;
