@@ -365,8 +365,12 @@ static void pcie_deinit_8997(struct ieee80211_hw *hw)
 	struct mwl_priv *priv = hw->priv;
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 
-	/* Stop the firmware before freeing the buffers it may still use. */
+	/* Stop the firmware before freeing the buffers it may still use,
+	 * and keep the device from writing to them: ISR_RESET doesn't stop
+	 * the DMA engines of firmware that is still running.
+	 */
 	pcie_reset(hw);
+	pci_clear_master(pcie_priv->pdev);
 
 	disable_work_sync(&pcie_priv->tx_done_work);
 	disable_work_sync(&pcie_priv->tx_work);
@@ -381,8 +385,12 @@ static void pcie_deinit_8864(struct ieee80211_hw *hw)
 	struct mwl_priv *priv = hw->priv;
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 
-	/* Stop the firmware before freeing the buffers it may still use. */
+	/* Stop the firmware before freeing the buffers it may still use,
+	 * and keep the device from writing to them: ISR_RESET doesn't stop
+	 * the DMA engines of firmware that is still running.
+	 */
 	pcie_reset(hw);
+	pci_clear_master(pcie_priv->pdev);
 
 	disable_work_sync(&pcie_priv->tx_done_work);
 	disable_work_sync(&pcie_priv->tx_work);
@@ -777,8 +785,12 @@ static void pcie_deinit_ndp(struct ieee80211_hw *hw)
 	struct mwl_priv *priv = hw->priv;
 	struct pcie_priv *pcie_priv = priv->hif.priv;
 
-	/* Stop the firmware before freeing the buffers it may still use. */
+	/* Stop the firmware before freeing the buffers it may still use,
+	 * and keep the device from writing to them: ISR_RESET doesn't stop
+	 * the DMA engines of firmware that is still running.
+	 */
 	pcie_reset(hw);
+	pci_clear_master(pcie_priv->pdev);
 
 	disable_work_sync(&pcie_priv->tx_work);
 	hrtimer_cancel(&pcie_priv->tx_poll_timer);
@@ -1555,6 +1567,31 @@ static const struct mwl_hif_ops pcie_hif_ops_ndp = {
 	.mcast_cts             = pcie_mcast_cts,
 };
 
+/* Fundamental reset of the device with PERST#, where the PCIe host
+ * implements it (pci_set_pcie_reset_state()). Once its firmware has run,
+ * the device doesn't go back to its boot ROM on ISR_RESET or on a hot
+ * reset, only on PERST# or power-on, and that firmware may still be doing
+ * DMA. PERST# resets the device's config space too, so save and restore
+ * it around the reset.
+ */
+static int pcie_perst_reset(struct pci_dev *pdev)
+{
+	int ret;
+
+	pci_save_state(pdev);
+	pci_cfg_access_lock(pdev);
+	ret = pci_set_pcie_reset_state(pdev, pcie_warm_reset);
+	if (!ret) {
+		/* PERST# must stay asserted for at least 100 us (Tperst) */
+		usleep_range(1000, 2000);
+		ret = pci_set_pcie_reset_state(pdev, pcie_deassert_reset);
+	}
+	pci_cfg_access_unlock(pdev);
+	pci_restore_state(pdev);
+
+	return ret;
+}
+
 static int pcie_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 {
 	struct ieee80211_hw *hw;
@@ -1576,6 +1613,14 @@ static int pcie_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	if (rc)
 		return dev_err_probe(&pdev->dev, rc,
 				     "32-bit DMA not supported\n");
+
+	/* Start from a device in its boot ROM, before it may do DMA into
+	 * memory allocated below. Where the host can't do it, a device
+	 * whose firmware already ran fails to download the firmware.
+	 */
+	rc = pcie_perst_reset(pdev);
+	if (rc && rc != -ENOTTY && rc != -EINVAL)
+		dev_warn(&pdev->dev, "PERST# reset failed: %d\n", rc);
 
 	pci_set_master(pdev);
 
