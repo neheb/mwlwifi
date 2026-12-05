@@ -679,6 +679,10 @@ static int mwl_fwcmd_set_country_code(struct mwl_priv *priv,
 	bool enable = false;
 
 	if (b_inf->ie_country_ptr) {
+		/* The element has at least a 3-byte country string. */
+		if (b_inf->ie_country_len < 5)
+			return -EINVAL;
+
 		if (bss_conf->chanreq.oper.chan->band == NL80211_BAND_2GHZ)
 			a_band = false;
 		else if (bss_conf->chanreq.oper.chan->band == NL80211_BAND_5GHZ)
