@@ -264,7 +264,7 @@ static inline int pcie_tx_skb_ndp(struct mwl_priv *priv,
 	 * allows far more than the firmware holds back, and without it a
 	 * local sender fills the driver's queue and adds latency.
 	 */
-	if (tx_skb->sk && !sk_is_tcp(tx_skb->sk) &&
+	if (tx_skb->sk && sk_fullsock(tx_skb->sk) && !sk_is_tcp(tx_skb->sk) &&
 	    !(tx_info->flags & IEEE80211_TX_CTL_REQ_TX_STATUS))
 		skb_orphan(tx_skb);
 
