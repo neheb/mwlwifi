@@ -29,4 +29,11 @@
 #define devm_kzalloc_objs(D, P, S)	devm_kcalloc(D, sizeof(P), (S), GFP_KERNEL)
 #endif
 
+/* netif_threaded_enable() appeared in 6.17; it is core networking, so the
+ * base kernel's version decides.
+ */
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 17, 0)
+#define netif_threaded_enable(dev)	dev_set_threaded(dev, true)
+#endif
+
 #endif /* _MWL_COMPAT_H_ */

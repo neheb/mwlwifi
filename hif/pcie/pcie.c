@@ -173,15 +173,24 @@ static int pcie_wait_complete(struct mwl_priv *priv, unsigned short cmd)
 }
 
 /* Setup shared by every chip's init: locks and the dummy NAPI device. */
-static int pcie_init_napi(struct pcie_priv *pcie_priv,
+static int pcie_init_napi(struct ieee80211_hw *hw,
 			  int (*poll)(struct napi_struct *, int))
 {
+	struct mwl_priv *priv = hw->priv;
+	struct pcie_priv *pcie_priv = priv->hif.priv;
+
 	spin_lock_init(&pcie_priv->int_mask_lock);
 	spin_lock_init(&pcie_priv->tx_desc_lock);
 	pcie_priv->napi_dev = alloc_netdev_dummy(0);
 	if (!pcie_priv->napi_dev)
 		return -ENOMEM;
+	/* Names the NAPI kthread napi/<phy>-<id>. */
+	strscpy(pcie_priv->napi_dev->name, wiphy_name(hw->wiphy));
 	netif_napi_add(pcie_priv->napi_dev, &pcie_priv->napi, poll);
+	/* Poll in a kthread, as mt76 does, so the scheduler can move it off
+	 * the CPU that takes the interrupt.
+	 */
+	netif_threaded_enable(pcie_priv->napi_dev);
 	return 0;
 }
 
@@ -235,7 +244,7 @@ static int pcie_init_8864(struct ieee80211_hw *hw)
 	disable_work(&pcie_priv->tx_work);
 	INIT_WORK(&pcie_priv->tx_done_work, pcie_8864_tx_done_task);
 	disable_work(&pcie_priv->tx_done_work);
-	rc = pcie_init_napi(pcie_priv, pcie_8864_poll_napi);
+	rc = pcie_init_napi(hw, pcie_8864_poll_napi);
 	if (rc)
 		return rc;
 	pcie_priv->txq_limit = PCIE_TX_QUEUE_LIMIT;
@@ -595,7 +604,7 @@ static int pcie_init_ndp(struct ieee80211_hw *hw)
 	hrtimer_setup(&pcie_priv->tx_poll_timer, pcie_tx_poll_timer_ndp,
 		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	pcie_priv->tx_poll_us = TX_POLL_US;
-	rc = pcie_init_napi(pcie_priv, pcie_rx_poll_ndp);
+	rc = pcie_init_napi(hw, pcie_rx_poll_ndp);
 	if (rc)
 		return rc;
 	pcie_priv->tx_inflight_max = TX_INFLIGHT_MAX;
