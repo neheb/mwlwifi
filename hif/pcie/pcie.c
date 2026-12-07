@@ -1437,6 +1437,8 @@ static int pcie_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	const struct mwl_hif_ops *hif_ops;
 	int rc = 0;
 
+	BUILD_BUG_ON(ARRAY_SIZE(pcie_chip_tbl) != MWLUNKNOWN);
+
 	if (id->driver_data >= MWLUNKNOWN)
 		return -ENODEV;
 

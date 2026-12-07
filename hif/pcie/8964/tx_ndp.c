@@ -411,12 +411,14 @@ static void pcie_tx_orphan_timer(struct timer_list *t)
 int pcie_tx_init_ndp(struct ieee80211_hw *hw)
 {
 	struct mwl_priv *priv = hw->priv;
-	struct sk_buff skb;
-	struct ieee80211_tx_info *tx_info = IEEE80211_SKB_CB(&skb);
 	int rc;
 
+	/* This may overwrite control.vif and control.hw_key, unlike on the
+	 * other chips: pcie_tx_prepare_ndp() reads them before it fills in
+	 * the driver data, and nothing uses them afterwards.
+	 */
 	BUILD_BUG_ON(sizeof(struct pcie_tx_ctrl_ndp) >
-		     sizeof(tx_info->driver_data));
+		     sizeof_field(struct ieee80211_tx_info, driver_data));
 
 	rc = pcie_tx_ring_alloc_ndp(priv);
 	if (rc) {

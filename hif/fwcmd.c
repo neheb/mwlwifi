@@ -2236,6 +2236,9 @@ int mwl_fwcmd_encryption_set_key(struct ieee80211_hw *hw,
 		return -ENOTSUPP;
 	}
 
+	BUILD_BUG_ON(sizeof(pcmd->key_param.key) <
+		     MAX_ENCR_KEY_LENGTH + 2 * MIC_KEY_LENGTH);
+	BUILD_BUG_ON(sizeof(pcmd->key_param.key) < WLAN_KEY_LEN_GCMP_256);
 	memcpy(&pcmd->key_param.key, key->key, keymlen);
 	pcmd->action_type = cpu_to_le32(action);
 
@@ -2906,6 +2909,8 @@ int mwl_fwcmd_get_device_pwr_tbl(struct ieee80211_hw *hw,
 		return -EIO;
 
 	device_ch_pwrtbl->channel = pcmd->channel_pwr_tbl.channel;
+	BUILD_BUG_ON(sizeof(pcmd->channel_pwr_tbl.tx_pwr) >
+		     sizeof(device_ch_pwrtbl->tx_pwr));
 	memcpy(device_ch_pwrtbl->tx_pwr, pcmd->channel_pwr_tbl.tx_pwr,
 	       sizeof(pcmd->channel_pwr_tbl.tx_pwr));
 	device_ch_pwrtbl->dfs_capable = pcmd->channel_pwr_tbl.dfs_capable;
@@ -3021,8 +3026,10 @@ int mwl_fwcmd_get_pwr_tbl_sc4(struct ieee80211_hw *hw,
 		return -EIO;
 
 	device_ch_pwrtbl->channel = pcmd->channel_pwr_tbl.channel;
+	BUILD_BUG_ON(sizeof(pcmd->channel_pwr_tbl.tx_pwr) !=
+		     sizeof(device_ch_pwrtbl->tx_pwr));
 	memcpy(device_ch_pwrtbl->tx_pwr, pcmd->channel_pwr_tbl.tx_pwr,
-	       SYSADPT_TX_PWR_LEVEL_TOTAL_SC4);
+	       sizeof(device_ch_pwrtbl->tx_pwr));
 	device_ch_pwrtbl->dfs_capable = pcmd->channel_pwr_tbl.dfs_capable;
 	device_ch_pwrtbl->ax_ant = pcmd->channel_pwr_tbl.ax_ant;
 	device_ch_pwrtbl->cdd = pcmd->channel_pwr_tbl.cdd;
