@@ -374,6 +374,9 @@ struct sk_buff *pcie_tx_do_amsdu(struct mwl_priv *priv,
 		tx_ctrl->qos_ctrl |= IEEE80211_QOS_CTL_A_MSDU_PRESENT;
 		amsdu_info = IEEE80211_SKB_CB(amsdu->skb);
 		memcpy(amsdu_info, tx_info, sizeof(*tx_info));
+		/* mac80211 returns the AQL airtime to this AC on completion */
+		skb_set_queue_mapping(amsdu->skb,
+				      skb_get_queue_mapping(tx_skb));
 		first = true;
 	} else if (amsdu->pad)
 			skb_put_zero(amsdu->skb, amsdu->pad);
