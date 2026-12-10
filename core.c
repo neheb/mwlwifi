@@ -861,6 +861,9 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	} else {
 		hw->wiphy->cipher_suites = cipher_suites;
 		hw->wiphy->n_cipher_suites = ARRAY_SIZE(cipher_suites);
+		if (priv->chip_type == MWL8864)
+			wiphy_ext_feature_set(hw->wiphy,
+					      NL80211_EXT_FEATURE_AQL);
 	}
 	hw->vif_data_size = sizeof(struct mwl_vif);
 	hw->sta_data_size = sizeof(struct mwl_sta);

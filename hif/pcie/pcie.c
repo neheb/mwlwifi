@@ -181,6 +181,7 @@ static int pcie_init_napi(struct ieee80211_hw *hw,
 
 	spin_lock_init(&pcie_priv->int_mask_lock);
 	spin_lock_init(&pcie_priv->tx_desc_lock);
+	spin_lock_init(&pcie_priv->tx_pull_lock);
 	pcie_priv->napi_dev = alloc_netdev_dummy(0);
 	if (!pcie_priv->napi_dev)
 		return -ENOMEM;
@@ -571,6 +572,7 @@ static struct mwl_hif_ops pcie_hif_ops_8864 = {
 	.download_firmware     = pcie_download_firmware,
 	.timer_routine         = pcie_timer_routine,
 	.tx_xmit               = pcie_8864_tx_xmit,
+	.wake_tx_queue         = pcie_8864_wake_tx_queue,
 	.tx_del_pkts_via_vif   = pcie_8864_tx_del_pkts_via_vif,
 	.tx_del_pkts_via_sta   = pcie_8864_tx_del_pkts_via_sta,
 	.tx_del_ampdu_pkts     = pcie_8864_tx_del_ampdu_pkts,

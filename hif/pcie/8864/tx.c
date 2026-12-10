@@ -595,13 +595,52 @@ void pcie_8864_tx_skbs(struct work_struct *work)
 	}
 }
 
+/* Pull the frames AQL lets through from mac80211's TXQs of an AC. */
+static void pcie_8864_tx_pull(struct ieee80211_hw *hw, u8 ac)
+{
+	struct mwl_priv *priv = hw->priv;
+	struct pcie_priv *pcie_priv = priv->hif.priv;
+	struct ieee80211_tx_control control = {};
+	struct ieee80211_txq *txq;
+	struct sk_buff *skb;
+
+	if (!priv->radio_on)
+		return;
+
+	guard(spinlock_bh)(&pcie_priv->tx_pull_lock);
+	/* mac80211 requires RCU to be held from dequeueing a frame until the
+	 * driver is done with its key.
+	 */
+	guard(rcu)();
+	ieee80211_txq_schedule_start(hw, ac);
+	while ((txq = ieee80211_next_txq(hw, ac))) {
+		control.sta = txq->sta;
+		while ((skb = ieee80211_tx_dequeue(hw, txq)))
+			pcie_8864_tx_xmit(hw, &control, skb);
+		ieee80211_return_txq(hw, txq, false);
+	}
+	ieee80211_txq_schedule_end(hw, ac);
+}
+
+void pcie_8864_wake_tx_queue(struct ieee80211_hw *hw,
+			     struct ieee80211_txq *txq)
+{
+	pcie_8864_tx_pull(hw, txq->ac);
+}
+
 void pcie_8864_tx_done_task(struct work_struct *work)
 {
 	struct pcie_priv *pcie_priv = from_work(pcie_priv, work, tx_done_work);
 	struct mwl_priv *priv = pcie_mwl_priv(pcie_priv);
 	struct ieee80211_hw *hw = priv->hw;
+	int ac;
 
 	pcie_non_pfu_tx_done(priv);
+	/* The completions made room in the airtime limits. mac80211 doesn't
+	 * call wake_tx_queue again for the frames they held back.
+	 */
+	for (ac = 0; ac < IEEE80211_NUM_ACS; ac++)
+		pcie_8864_tx_pull(hw, ac);
 	pcie_schedule_tx(pcie_priv);
 	priv->hif.ops->irq_enable(hw);
 }
