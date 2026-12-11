@@ -343,7 +343,7 @@ static_assert((MAX_NUM_RX_DESC & (MAX_NUM_RX_DESC - 1)) == 0);
 #define RATECODE_LDPC           0x0002  /* Use Low Density Parity Codes       */
 #define RATECODE_SGI            0x0001  /* Use Short Guard Interval           */
 
-#define TXRING_CTRL_LEN_MASK    GENMASK(13, 0)  /* PCIe Payload size (Starts w/ SNAP) */
+#define TXRING_CTRL_LEN_MASK    GENMASK(13, 0)  /* PCIe Payload size          */
 #define TXRING_CTRL_QID_MASK    GENMASK(25, 14) /* Queue ID (STA*UP, Mcast, MC2UC, etc) */
 #define TXRING_CTRL_TAG_MASK    GENMASK(31, 26) /* Tags for special Processing */
 #define TXRING_CTRL_TAG_MGMT    0x01   /* Has Host generated dot11 Header     */
@@ -409,9 +409,10 @@ static_assert(sizeof(struct tx_ring_done) == 4);
  *
  * Fmt1 is used for fast path Data packets in the run state, where all rx
  * processing of dot11 headers is performed from radio FW. It has an AMSDU
- * centric format of DA/SA/Len followed by SNAP, with the Length in Big Endian
- * Format. In most cases conversion to Ethernet format is accomplished by
- * copying 12 bytes to drop 8 bytes in the middle.
+ * centric format of DA/SA/Len followed by LLC, with the Length in Big Endian
+ * Format. In most cases the SNAP extension is present, in which case conversion
+ * to Ethernet format is accomplished by copying 12 bytes to drop 8 bytes in the
+ * middle.
  *
  * Fmt2 is used for fast path AMSDU packets that are malformed. They just
  * contain the dot11 header (dot11_t) containing the residual Len (Little
