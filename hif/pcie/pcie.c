@@ -120,8 +120,8 @@ static bool pcie_chk_adapter(struct pcie_priv *pcie_priv)
 	}
 
 	if (priv->cmd_timeouts)
-		wiphy_debug(priv->hw->wiphy, "MACREG_REG_INT_CODE: 0x%04x\n",
-			    regval);
+		wiphy_dbg(priv->hw->wiphy, "MACREG_REG_INT_CODE: 0x%04x\n",
+			  regval);
 
 	return true;
 }
@@ -369,8 +369,8 @@ static int pcie_exec_cmd(struct ieee80211_hw *hw, unsigned short cmd)
 
 	priv->in_send_cmd = true;
 	if (priv->dump_hostcmd)
-		wiphy_debug(priv->hw->wiphy, "send cmd 0x%04x=%s\n",
-			    cmd, mwl_fwcmd_get_cmd_string(cmd));
+		wiphy_dbg(priv->hw->wiphy, "send cmd 0x%04x=%s\n",
+			  cmd, mwl_fwcmd_get_cmd_string(cmd));
 	pcie_send_cmd(pcie_priv);
 	rc = pcie_wait_complete(priv, 0x8000 | cmd);
 	priv->in_send_cmd = false;
@@ -484,7 +484,7 @@ static void pcie_timer_routine(struct ieee80211_hw *hw)
 			    tx_stats->pkts < SYSADPT_AMPDU_PACKET_THRESHOLD) {
 				ieee80211_stop_tx_ba_session(stream->sta, stream->tid);
 				if (priv->debug_ampdu)
-					wiphy_debug(hw->wiphy, "Stop BA %pM\n", stream->sta->addr);
+					wiphy_dbg(hw->wiphy, "Stop BA %pM\n", stream->sta->addr);
 			}
 
 			if (tx_stats->pkts > SYSADPT_AMPDU_PACKET_THRESHOLD)

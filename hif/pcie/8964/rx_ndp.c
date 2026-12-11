@@ -536,7 +536,7 @@ int pcie_rx_poll_ndp(struct napi_struct *napi, int budget)
 		pcie_rx_update_ndp_cnts(priv, ctrl_case);
 
 		if (ctrl_case == RXRING_CASE_SLOW_DEL_DONE) {
-			wiphy_debug(hw->wiphy, "staid %d deleted\n", stnid);
+			wiphy_dbg(hw->wiphy, "staid %d deleted\n", stnid);
 			utils_free_stnid(priv, stnid);
 		}
 

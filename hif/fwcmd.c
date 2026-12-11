@@ -774,8 +774,8 @@ int mwl_fwcmd_get_hw_specs(struct ieee80211_hw *hw,
 		}
 
 		msleep(1000);
-		wiphy_debug(hw->wiphy,
-			    "repeat command = %p\n", pcmd);
+		wiphy_dbg(hw->wiphy,
+			  "repeat command = %p\n", pcmd);
 	}
 
 	/* Copy the result out: the command buffer is reused by the next
@@ -3128,8 +3128,8 @@ int mwl_fwcmd_set_slot_time(struct ieee80211_hw *hw, bool short_slot)
 	struct mwl_priv *priv = hw->priv;
 	struct hostcmd_cmd_802_11_slot_time *pcmd;
 
-	wiphy_debug(priv->hw->wiphy, "%s(): short_slot_time=%d\n",
-		    __func__, short_slot);
+	wiphy_dbg(priv->hw->wiphy, "%s(): short_slot_time=%d\n",
+		  __func__, short_slot);
 
 	pcmd = priv->pcmd_buf;
 

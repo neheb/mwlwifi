@@ -346,7 +346,7 @@ static int mwl_mac80211_config(struct ieee80211_hw *hw, int radio_idx,
 	struct ieee80211_conf *conf = &hw->conf;
 	int rc;
 
-	wiphy_debug(hw->wiphy, "change: 0x%x\n", changed);
+	wiphy_dbg(hw->wiphy, "change: 0x%x\n", changed);
 
 	/* Copy decrypted frames to monitor interfaces only while there
 	 * are any: it costs a copy of each frame.
@@ -1194,8 +1194,8 @@ static int mwl_mac80211_ampdu_action(struct ieee80211_hw *hw,
 	struct mwl_vif *mwl_vif = mwl_dev_get_vif(vif);
 
 	if (priv->debug_ampdu)
-		wiphy_debug(hw->wiphy, "ampdu macid %i sta %pM tid %u action %d\n",
-			    mwl_vif->macid, sta->addr, tid, action);
+		wiphy_dbg(hw->wiphy, "ampdu macid %i sta %pM tid %u action %d\n",
+			  mwl_vif->macid, sta->addr, tid, action);
 
 	sta_info = mwl_dev_get_sta(sta);
 

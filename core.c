@@ -175,9 +175,9 @@ static int mwl_prepare_cmd_buf(struct mwl_priv *priv)
 			  "cannot alloc memory for command buffer\n");
 		return -ENOMEM;
 	}
-	wiphy_debug(priv->hw->wiphy,
-		    "priv->pcmd_buf = %p  priv->pphys_cmd_buf = %pad\n",
-		    priv->pcmd_buf, &priv->pphys_cmd_buf);
+	wiphy_dbg(priv->hw->wiphy,
+		  "priv->pcmd_buf = %p  priv->pphys_cmd_buf = %pad\n",
+		  priv->pcmd_buf, &priv->pphys_cmd_buf);
 
 	return 0;
 }
@@ -278,19 +278,19 @@ static void mwl_dump_pwr_tbl(struct mwl_priv *priv, struct fwnode_handle *fw,
 	char buf[SYSADPT_TX_POWER_LEVEL_TOTAL * 5 + 1];
 	int i, j, len;
 
-	wiphy_debug(priv->hw->wiphy, "power table: %pfw\n", fw);
+	wiphy_dbg(priv->hw->wiphy, "power table: %pfw\n", fw);
 	for (i = 0; i < entries; i++) {
 		struct mwl_tx_pwr_tbl *tbl = &priv->tx_pwr_tbl[i];
 
-		wiphy_debug(priv->hw->wiphy, "Channel: %d: 0x%x 0x%x 0x%x\n",
-			    tbl->channel, tbl->setcap, tbl->cdd,
-			    tbl->txantenna2);
+		wiphy_dbg(priv->hw->wiphy, "Channel: %d: 0x%x 0x%x 0x%x\n",
+			  tbl->channel, tbl->setcap, tbl->cdd,
+			  tbl->txantenna2);
 		buf[0] = '\0';
 		len = 0;
 		for (j = 0; j < SYSADPT_TX_POWER_LEVEL_TOTAL; j++)
 			len += scnprintf(buf + len, sizeof(buf) - len, "%x ",
 					 tbl->tx_power[j]);
-		wiphy_debug(priv->hw->wiphy, "%s\n", buf);
+		wiphy_dbg(priv->hw->wiphy, "%s\n", buf);
 	}
 }
 
