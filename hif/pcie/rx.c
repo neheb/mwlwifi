@@ -336,9 +336,8 @@ int pcie_rx_poll_napi(struct napi_struct *napi, int budget)
 	int hdrlen;
 	struct ieee80211_rx_status *status;
 	struct ieee80211_hdr *wh;
-	u8 *_data;
+	__be16 ethertype;
 	u8 *qc;
-	const u8 eapol[] = {0x88, 0x8e};
 
 	desc = &pcie_priv->desc_data[0];
 	curr_hndl = desc->pnext_rx_hndl;
@@ -440,10 +439,12 @@ int pcie_rx_poll_napi(struct napi_struct *napi, int budget)
 		if (ieee80211_is_data_qos(wh->frame_control)) {
 			qc = ieee80211_get_qos_ctl(wh);
 			hdrlen = ieee80211_hdrlen(wh->frame_control);
-			_data = prx_skb->data + hdrlen + 6;
 
-			if (prx_skb->len >= hdrlen + 6 + sizeof(eapol) &&
-			    !memcmp(_data, eapol, sizeof(eapol)))
+			if (prx_skb->len < hdrlen + sizeof(rfc1042_header) + sizeof(ethertype) ||
+			    !ieee80211_get_8023_tunnel_proto(prx_skb->data + hdrlen, &ethertype))
+				ethertype = cpu_to_be16(ETH_P_802_2);
+
+			if (ethertype == cpu_to_be16(ETH_P_PAE))
 				*qc |= 7;
 
 			if ((*qc & IEEE80211_QOS_CTL_A_MSDU_PRESENT) && (ieee80211_has_a4(wh->frame_control))) {
